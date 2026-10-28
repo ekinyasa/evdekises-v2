@@ -49,13 +49,24 @@
   let autoplayTimer = null;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function getAlignLeft() {
+    const textBlock = document.querySelector('.final-testi-header-text');
+    if (textBlock) {
+      return Math.max(0, textBlock.getBoundingClientRect().left);
+    }
+    const container = document.querySelector('.final-container');
+    if (container) {
+      return Math.max(0, container.getBoundingClientRect().left);
+    }
+    return 0;
+  }
+
   function getCardOffset(pos) {
     if (!allCards[pos]) return 0;
     const card = allCards[pos];
-    const vpWidth = viewport.offsetWidth;
-    const cardWidth = card.offsetWidth;
     const cardLeft = card.offsetLeft;
-    return cardLeft - (vpWidth - cardWidth) / 2;
+    const alignLeft = getAlignLeft();
+    return cardLeft - alignLeft;
   }
 
   function getRealIndex(pos) {
@@ -220,17 +231,40 @@
 
 
   // ══════════════════════════════════════════════════════════════════
-  // PRACTICAL INFORMATION: ACCORDION LOGIC
+  // ÖNEMLİ KATILIM KOŞULLARI MODAL
   // ══════════════════════════════════════════════════════════════════
-  const conditionItems = document.querySelectorAll('.condition-item');
-  conditionItems.forEach(item => {
-    item.addEventListener('toggle', () => {
-      if (item.open) {
-        conditionItems.forEach(other => {
-          if (other !== item && other.open) other.open = false;
-        });
-      }
-    });
+  const modal = document.getElementById('conditionsModal');
+  const btnOpen = document.getElementById('btnOpenConditionsModal');
+  const btnClose = document.getElementById('btnCloseConditionsModal');
+  const btnDismiss = document.getElementById('btnDismissConditionsModal');
+  const backdrop = document.getElementById('conditionsModalBackdrop');
+
+  function openConditionsModal(e) {
+    if (e) e.preventDefault();
+    if (!modal) return;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if (btnClose) btnClose.focus();
+  }
+
+  function closeConditionsModal() {
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (btnOpen) btnOpen.focus();
+  }
+
+  if (btnOpen) btnOpen.addEventListener('click', openConditionsModal);
+  if (btnClose) btnClose.addEventListener('click', closeConditionsModal);
+  if (btnDismiss) btnDismiss.addEventListener('click', closeConditionsModal);
+  if (backdrop) backdrop.addEventListener('click', closeConditionsModal);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+      closeConditionsModal();
+    }
   });
 
 })();

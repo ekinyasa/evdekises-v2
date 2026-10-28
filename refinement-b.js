@@ -48,13 +48,24 @@
   let autoplayTimer = null;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function getAlignLeft() {
+    const textBlock = document.querySelector('.refine-testi-kicker') || document.querySelector('.refine-testi-header-text');
+    if (textBlock) {
+      return Math.max(0, textBlock.getBoundingClientRect().left);
+    }
+    const container = document.querySelector('.refine-container');
+    if (container) {
+      return Math.max(0, container.getBoundingClientRect().left);
+    }
+    return 0;
+  }
+
   function getCardOffset(pos) {
     if (!allCards[pos]) return 0;
     const card = allCards[pos];
-    const vpWidth = viewport.offsetWidth;
-    const cardWidth = card.offsetWidth;
     const cardLeft = card.offsetLeft;
-    return cardLeft - (vpWidth - cardWidth) / 2;
+    const alignLeft = getAlignLeft();
+    return cardLeft - alignLeft;
   }
 
   function getRealIndex(pos) {
