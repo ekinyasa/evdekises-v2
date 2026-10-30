@@ -359,10 +359,15 @@ body.final-revision-page {
   display: block;
 }
 
-/* Right Column: Dossier (Details Table + Connected Pricing/CTA) */
+/* Right Column: Dossier (Details Table + Connected Pricing/CTA - Max 590px) */
 .practical-right-dossier {
   display: flex;
   flex-direction: column;
+  max-width: 590px;
+}
+
+.practical-right-dossier .practical-title {
+  margin: 0 0 24px 0;
 }
 
 /* Details Table (Unbordered, Clean List) */
@@ -398,9 +403,17 @@ body.final-revision-page {
   line-height: 1.5;
 }
 
+.table-val-primary {
+  display: block;
+  color: #111519;
+}
+
 .table-note {
+  display: block;
   color: rgba(17, 21, 25, 0.46);
   font-size: 0.8125rem;
+  line-height: 1.4;
+  margin-top: 2px;
 }
 
 /* Pricing & Registration CTA (Directly connected to details, clean & unboxed) */

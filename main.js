@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Universal Section Array for Edge Peeking Prevention across all sections
   const snapSections = Array.from(document.querySelectorAll(
-    '.hero-frame-wrapper, .scene-hero-continuation, .scene-recognition, .scene-method, .scene-inside-world, .scene-program-timeline, .scene-program-ritim, .scene-fit, .scene-nilufer, .scene-testimonials, .scene-practical, .scene-close'
+    '.hero-frame-wrapper, .scene-hero-continuation, .scene-recognition, .scene-method, .scene-inside-world, .scene-program-timeline, .scene-program-ritim, .scene-fit, .scene-nilufer, .scene-testimonials, .scene-practical'
   ));
 
   const journeyWrapper = document.getElementById('journeyCarouselWrapper');
@@ -50,6 +50,76 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightSurfaceSections = document.querySelectorAll('[data-slide-theme="light"]');
   const journeyTracker = document.getElementById('journeyTracker');
   const trackerLinks = document.querySelectorAll('.tracker-link');
+
+  const updateJourneyParallax = () => {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const vh = window.innerHeight || 1;
+    const isMobileView = window.innerWidth <= 768;
+    const factor = 0.22;
+
+    // Fullpage vertical image sections (1: Hero, 3: Recognition, 5: Inside-World, 6: Encounter, 7: Conceptual, Programın Ritmi, Nilüfer)
+    const fullpageTargets = [
+      { sec: document.getElementById('hero'), selector: '.hero-photo-picture' },
+      { sec: document.getElementById('recognition'), selector: '.recognition-photo' },
+      { sec: document.getElementById('inside-world'), selector: '.editorial-photo' },
+      { sec: document.getElementById('encounter'), selector: '.encounter-photo' },
+      { sec: document.getElementById('conceptual-scene'), selector: '.conceptual-photo' },
+      { sec: document.getElementById('program-ritim'), selector: '.program-ritim-photo' },
+      { sec: document.getElementById('nilufer'), selector: '.nilufer-photo-picture' }
+    ];
+
+    for (let i = 0; i < fullpageTargets.length; i++) {
+      const item = fullpageTargets[i];
+      if (!item.sec) continue;
+      const rect = item.sec.getBoundingClientRect();
+      if (rect.bottom >= -150 && rect.top <= vh + 150) {
+        const slideCenter = rect.top + rect.height / 2;
+        const viewportCenter = vh / 2;
+        const diff = viewportCenter - slideCenter;
+        const offset = Math.round(diff * factor);
+        const photo = item.sec.querySelector(item.selector);
+        if (photo) {
+          photo.style.transform = 'translate3d(0, ' + offset + 'px, 0)';
+        }
+      }
+    }
+
+    // Journey week sections (vertical on desktop, horizontal carousel on mobile)
+    if (!isMobileView) {
+      for (let i = 0; i < weekSections.length; i++) {
+        const slide = weekSections[i];
+        const rect = slide.getBoundingClientRect();
+        if (rect.bottom >= -150 && rect.top <= vh + 150) {
+          const slideCenter = rect.top + rect.height / 2;
+          const viewportCenter = vh / 2;
+          const diff = viewportCenter - slideCenter;
+          const offset = Math.round(diff * factor);
+          const photo = slide.querySelector('.journey-slide-photo');
+          if (photo) {
+            photo.style.transform = 'translate3d(0, ' + offset + 'px, 0)';
+          }
+        }
+      }
+    } else {
+      const track = document.getElementById('journeyCarouselTrack');
+      if (track) {
+        const trackScrollLeft = track.scrollLeft;
+        const trackWidth = track.clientWidth || 1;
+        for (let i = 0; i < weekSections.length; i++) {
+          const slide = weekSections[i];
+          const slideLeft = slide.offsetLeft;
+          const diffX = (slideLeft + trackWidth / 2) - (trackScrollLeft + trackWidth / 2);
+          const offsetX = Math.round(-diffX * factor);
+          const photo = slide.querySelector('.journey-slide-photo');
+          if (photo) {
+            photo.style.transform = 'translate3d(' + offsetX + 'px, 0, 0)';
+          }
+        }
+      }
+    }
+  };
 
   const handleScroll = () => {
     if (!header) return;
@@ -116,13 +186,66 @@ document.addEventListener('DOMContentLoaded', () => {
       const headerRect = header.getBoundingClientRect();
       const headerMidY = headerRect.top + headerRect.height / 2;
 
+      let activeSectionKey = null;
+
+      // Check specific dark sections first
+      const specificSections = [
+        { id: 'recognition', key: 'sect-3' },
+        { id: 'inside-world', key: 'sect-5' },
+        { id: 'encounter', key: 'sect-6' },
+        { id: 'conceptual-scene', key: 'sect-7' },
+        { id: 'program-ritim', key: 'program-ritim' },
+        { id: 'nilufer', key: 'nilufer' }
+      ];
+
+      for (let i = 0; i < specificSections.length; i++) {
+        const targetEl = document.getElementById(specificSections[i].id);
+        if (targetEl) {
+          const rect = targetEl.getBoundingClientRect();
+          if (rect.top <= headerMidY && rect.bottom >= headerMidY) {
+            activeSectionKey = specificSections[i].key;
+            break;
+          }
+        }
+      }
+
+      // Check journey slides if not matched yet
+      let isJourneyActive = false;
+      if (!activeSectionKey) {
+        for (let i = 0; i < weekSections.length; i++) {
+          const wRect = weekSections[i].getBoundingClientRect();
+          if (wRect.top <= headerMidY && wRect.bottom >= headerMidY) {
+            activeSectionKey = weekSections[i].id || 'journey';
+            isJourneyActive = true;
+            break;
+          }
+        }
+      }
+
       let onLight = false;
-      for (let i = 0; i < lightSurfaceSections.length; i++) {
-        const section = lightSurfaceSections[i];
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= headerMidY && rect.bottom >= headerMidY) {
-          onLight = true;
-          break;
+      if (!activeSectionKey) {
+        for (let i = 0; i < lightSurfaceSections.length; i++) {
+          const section = lightSurfaceSections[i];
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= headerMidY && rect.bottom >= headerMidY) {
+            onLight = true;
+            activeSectionKey = 'light';
+            break;
+          }
+        }
+      }
+
+      const sectionKeys = [
+        'sect-3', 'sect-5', 'sect-6', 'sect-7', 'journey',
+        'hafta-0', 'hafta-1', 'hafta-2', 'hafta-3', 'hafta-4', 'hafta-5', 'hafta-6',
+        'program-ritim', 'nilufer'
+      ];
+      for (let i = 0; i < sectionKeys.length; i++) {
+        const cls = 'is-on-' + sectionKeys[i];
+        if (activeSectionKey === sectionKeys[i] || (sectionKeys[i] === 'journey' && isJourneyActive)) {
+          if (!header.classList.contains(cls)) header.classList.add(cls);
+        } else {
+          if (header.classList.contains(cls)) header.classList.remove(cls);
         }
       }
 
@@ -131,6 +254,12 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         if (header.classList.contains('is-on-light')) header.classList.remove('is-on-light');
       }
+
+      if (activeSectionKey) {
+        header.setAttribute('data-active-section', activeSectionKey);
+      } else {
+        header.removeAttribute('data-active-section');
+      }
     } else {
       if (header.classList.contains('is-scrolled')) {
         header.classList.remove('is-scrolled');
@@ -138,11 +267,19 @@ document.addEventListener('DOMContentLoaded', () => {
       if (header.classList.contains('is-on-light')) {
         header.classList.remove('is-on-light');
       }
+      const sectionKeys = [
+        'sect-3', 'sect-5', 'sect-6', 'sect-7', 'journey',
+        'hafta-0', 'hafta-1', 'hafta-2', 'hafta-3', 'hafta-4', 'hafta-5', 'hafta-6',
+        'program-ritim', 'nilufer'
+      ];
+      for (let i = 0; i < sectionKeys.length; i++) {
+        header.classList.remove('is-on-' + sectionKeys[i]);
+      }
+      header.removeAttribute('data-active-section');
     }
 
-    // Dynamic Deep Black theme adaptation for Journey Slides (7 slides) and Closing Section
+    // Dynamic Deep Black theme adaptation for Journey Slides (7 slides)
     const journeyWrapper = document.getElementById('journeyCarouselWrapper');
-    const closeSection = document.getElementById('kapanis');
     const metaTheme = document.getElementById('metaThemeColor');
 
     let isDarkActive = false;
@@ -151,13 +288,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (journeyWrapper) {
       const jRect = journeyWrapper.getBoundingClientRect();
       if (jRect.top < vh * 0.5 && jRect.bottom > vh * 0.5) {
-        isDarkActive = true;
-      }
-    }
-
-    if (closeSection) {
-      const cRect = closeSection.getBoundingClientRect();
-      if (cRect.top < vh * 0.5 && cRect.bottom > vh * 0.5) {
         isDarkActive = true;
       }
     }
@@ -173,6 +303,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (metaTheme) metaTheme.setAttribute('content', '#ffffff');
       }
     }
+
+    updateJourneyParallax();
 
     ticking = false;
   };
@@ -920,6 +1052,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
+      // Sync mobile navbar week active section
+      if (header && header.classList.contains('is-on-journey')) {
+        header.setAttribute('data-active-section', 'hafta-' + currentIdx);
+        for (let w = 0; w <= 6; w++) {
+          header.classList.toggle('is-on-hafta-' + w, w === currentIdx);
+        }
+      }
+
+      updateJourneyParallax();
       carouselTicking = false;
     };
 
@@ -1171,6 +1312,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const docUrls = {
       'on-bilgilendirme': 'legal/on-bilgilendirme.html',
       'mesafeli-satis': 'legal/mesafeli-satis.html',
+      'iptal-iade': 'legal/iptal-iade.html',
       'katilim-kosullari': 'legal/katilim-kosullari.html',
       'gizlilik': 'legal/gizlilik.html',
       'kvkk': 'legal/gizlilik.html',
@@ -1427,229 +1569,263 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ═══════════════════════════════════════════════════════════
-  // TESTIMONIALS (NİLÜFER'LE ÇALIŞANLARDAN) EDITORIAL CAROUSEL
-  // Supports Touch Swipe, Trackpad, Keyboard & Controls
+  // TESTIMONIALS (NİLÜFER'LE ÇALIŞANLARDAN) FULL-VIEWPORT CAROUSEL
+  // Full-viewport seamless infinite loop with left-aligned active card
   // ═══════════════════════════════════════════════════════════
   const initTestimonialsCarousel = () => {
-    const wrapper = document.getElementById('testimonialsCarouselWrapper');
-    const track = document.getElementById('testimonialsTrack');
-    const btnPrev = document.getElementById('btnTestimonialPrev');
-    const btnNext = document.getElementById('btnTestimonialNext');
-    const indicatorsContainer = document.getElementById('testimonialsIndicators');
-    const counterEl = document.getElementById('testimonialsCounter');
+    const viewport = document.getElementById('finalCarouselViewport');
+    const track = document.getElementById('finalCarouselTrack');
+    const btnPrev = document.getElementById('btnFinalPrev');
+    const btnNext = document.getElementById('btnFinalNext');
+    const progressBar = document.getElementById('finalProgressBar');
+    const counter = document.getElementById('finalTestiCounter');
 
-    if (!wrapper || !track) return;
+    if (!viewport || !track) return;
 
-    const cards = Array.from(track.querySelectorAll('.testimonial-card'));
-    if (!cards.length) return;
+    const originalCards = Array.from(track.children);
+    const totalOriginal = originalCards.length;
+    if (totalOriginal < 2) return;
 
-    const totalCards = cards.length;
-    let currentIndex = 0;
+    // Clone 2 cards at start, 2 cards at end for seamless infinite loop
+    const cloneStart1 = originalCards[totalOriginal - 2].cloneNode(true);
+    const cloneStart2 = originalCards[totalOriginal - 1].cloneNode(true);
+    cloneStart1.setAttribute('aria-hidden', 'true');
+    cloneStart2.setAttribute('aria-hidden', 'true');
+    cloneStart1.classList.add('is-clone');
+    cloneStart2.classList.add('is-clone');
 
+    const cloneEnd1 = originalCards[0].cloneNode(true);
+    const cloneEnd2 = originalCards[1].cloneNode(true);
+    cloneEnd1.setAttribute('aria-hidden', 'true');
+    cloneEnd2.setAttribute('aria-hidden', 'true');
+    cloneEnd1.classList.add('is-clone');
+    cloneEnd2.classList.add('is-clone');
+
+    track.insertBefore(cloneStart2, track.firstChild);
+    track.insertBefore(cloneStart1, track.firstChild);
+    track.appendChild(cloneEnd1);
+    track.appendChild(cloneEnd2);
+
+    const allCards = Array.from(track.children);
+    const offsetIndex = 2; // Real Card 0 is at index 2
+    let currentPos = offsetIndex;
+    let isTransitioning = false;
+    let autoplayTimer = null;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const updateControls = () => {
-      const wrapperScrollLeft = wrapper.scrollLeft;
-      const maxScrollLeft = Math.max(0, wrapper.scrollWidth - wrapper.clientWidth);
-      const isAtEnd = maxScrollLeft > 0 && wrapperScrollLeft >= maxScrollLeft - 10;
-      const isAtStart = wrapperScrollLeft <= 10;
-
-      let closestIdx = 0;
-      let minDiff = Infinity;
-
-      cards.forEach((card, idx) => {
-        const cardOffset = card.offsetLeft - track.offsetLeft;
-        const diff = Math.abs(cardOffset - wrapperScrollLeft);
-        if (diff < minDiff) {
-          minDiff = diff;
-          closestIdx = idx;
-        }
-      });
-
-      if (isAtEnd) {
-        currentIndex = totalCards - 1;
-      } else if (isAtStart) {
-        currentIndex = 0;
-      } else {
-        currentIndex = closestIdx;
+    function getAlignLeft() {
+      const textBlock = document.querySelector('.final-testi-header-text');
+      if (textBlock) {
+        return Math.max(0, textBlock.getBoundingClientRect().left);
       }
-
-      // Update Prev / Next button disabled state
-      if (btnPrev) {
-        btnPrev.disabled = isAtStart;
-        btnPrev.setAttribute('aria-disabled', String(isAtStart));
-      }
-      if (btnNext) {
-        btnNext.disabled = isAtEnd;
-        btnNext.setAttribute('aria-disabled', String(isAtEnd));
-      }
-
-      // Update Indicators
-      if (indicatorsContainer) {
-        const dots = indicatorsContainer.querySelectorAll('.indicator-dot');
-        dots.forEach((dot, idx) => {
-          const isActive = idx === currentIndex;
-          dot.classList.toggle('active', isActive);
-          dot.setAttribute('aria-selected', String(isActive));
-        });
-      }
-
-      // Update Counter
-      if (counterEl) {
-        counterEl.textContent = `${currentIndex + 1} / ${totalCards}`;
-      }
-    };
-
-    const scrollToPosition = (targetScroll) => {
-      const maxScrollLeft = Math.max(0, wrapper.scrollWidth - wrapper.clientWidth);
-      const bounded = Math.max(0, Math.min(targetScroll, maxScrollLeft));
-      wrapper.scrollTo({
-        left: bounded,
-        behavior: prefersReducedMotion ? 'auto' : 'smooth'
-      });
-    };
-
-    const getPrevTargetScroll = () => {
-      const currentScroll = wrapper.scrollLeft;
-      // Find all card offsets that are visibly before current scroll position
-      const candidateOffsets = cards
-        .map(c => c.offsetLeft - track.offsetLeft)
-        .filter(offset => offset < currentScroll - 15);
-
-      if (candidateOffsets.length > 0) {
-        return candidateOffsets[candidateOffsets.length - 1];
+      const container = document.querySelector('.final-container');
+      if (container) {
+        return Math.max(0, container.getBoundingClientRect().left);
       }
       return 0;
-    };
-
-    const getNextTargetScroll = () => {
-      const currentScroll = wrapper.scrollLeft;
-      const maxScrollLeft = Math.max(0, wrapper.scrollWidth - wrapper.clientWidth);
-      // Find all card offsets that are visibly after current scroll position
-      const candidateOffsets = cards
-        .map(c => c.offsetLeft - track.offsetLeft)
-        .filter(offset => offset > currentScroll + 15);
-
-      if (candidateOffsets.length > 0) {
-        return Math.min(candidateOffsets[0], maxScrollLeft);
-      }
-      return maxScrollLeft;
-    };
-
-    const scrollToCard = (index) => {
-      if (index < 0 || index >= totalCards) return;
-      const maxScrollLeft = Math.max(0, wrapper.scrollWidth - wrapper.clientWidth);
-
-      if (index >= totalCards - 1) {
-        scrollToPosition(maxScrollLeft);
-        return;
-      }
-
-      if (index <= 0) {
-        scrollToPosition(0);
-        return;
-      }
-
-      const targetCard = cards[index];
-      if (!targetCard) return;
-
-      scrollToPosition(targetCard.offsetLeft - track.offsetLeft);
-    };
-
-    // Button Click Listeners
-    if (btnPrev) {
-      btnPrev.addEventListener('click', () => {
-        if (wrapper.scrollLeft > 10) {
-          scrollToPosition(getPrevTargetScroll());
-        }
-      });
     }
 
-    if (btnNext) {
-      btnNext.addEventListener('click', () => {
-        const maxScrollLeft = Math.max(0, wrapper.scrollWidth - wrapper.clientWidth);
-        if (wrapper.scrollLeft < maxScrollLeft - 10) {
-          scrollToPosition(getNextTargetScroll());
-        }
-      });
+    function getCardOffset(pos) {
+      if (!allCards[pos]) return 0;
+      const card = allCards[pos];
+      const cardLeft = card.offsetLeft;
+      const alignLeft = getAlignLeft();
+      return cardLeft - alignLeft;
     }
 
-    // Indicator Dot Click Listeners
-    if (indicatorsContainer) {
-      indicatorsContainer.addEventListener('click', (e) => {
-        const dot = e.target.closest('.indicator-dot');
-        if (!dot) return;
-        const targetIdx = parseInt(dot.getAttribute('data-slide-index'), 10);
-        if (!isNaN(targetIdx)) {
-          scrollToCard(targetIdx);
-        }
-      });
+    function getRealIndex(pos) {
+      let r = (pos - offsetIndex) % totalOriginal;
+      if (r < 0) r += totalOriginal;
+      return r;
     }
 
-    // Keyboard Navigation (ArrowLeft / ArrowRight)
-    wrapper.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        if (wrapper.scrollLeft > 10) scrollToPosition(getPrevTargetScroll());
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        const maxScrollLeft = Math.max(0, wrapper.scrollWidth - wrapper.clientWidth);
-        if (wrapper.scrollLeft < maxScrollLeft - 10) scrollToPosition(getNextTargetScroll());
+    function updateVisuals(pos) {
+      const realIdx = getRealIndex(pos);
+
+      allCards.forEach((card, idx) => {
+        card.classList.toggle('is-active', idx === pos);
+        card.classList.toggle('is-inactive', idx !== pos);
+      });
+
+      if (progressBar) {
+        const percent = ((realIdx + 1) / totalOriginal) * 100;
+        progressBar.style.width = `${percent}%`;
+      }
+
+      if (counter) {
+        const cur = String(realIdx + 1).padStart(2, '0');
+        const tot = String(totalOriginal).padStart(2, '0');
+        counter.textContent = `${cur} / ${tot}`;
+      }
+    }
+
+    function moveTo(pos, animated = true) {
+      isTransitioning = animated;
+      const offset = getCardOffset(pos);
+
+      if (animated && !prefersReducedMotion) {
+        track.style.transition = 'transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)';
+      } else {
+        track.style.transition = 'none';
+      }
+
+      track.style.transform = `translate3d(-${offset}px, 0, 0)`;
+      currentPos = pos;
+      updateVisuals(pos);
+    }
+
+    function goNext() {
+      if (isTransitioning) return;
+      moveTo(currentPos + 1, true);
+    }
+
+    function goPrev() {
+      if (isTransitioning) return;
+      moveTo(currentPos - 1, true);
+    }
+
+    track.addEventListener('transitionend', (e) => {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      isTransitioning = false;
+
+      // Handle wrapping from clones
+      if (currentPos >= offsetIndex + totalOriginal) {
+        const resetPos = currentPos - totalOriginal;
+        moveTo(resetPos, false);
+      } else if (currentPos < offsetIndex) {
+        const resetPos = currentPos + totalOriginal;
+        moveTo(resetPos, false);
       }
     });
 
-    // Scroll Listener with RAF
-    let isTicking = false;
-    wrapper.addEventListener('scroll', () => {
-      if (!isTicking) {
-        window.requestAnimationFrame(() => {
-          updateControls();
-          isTicking = false;
-        });
-        isTicking = true;
-      }
+    if (btnNext) btnNext.addEventListener('click', () => { goNext(); resetAutoplay(); });
+    if (btnPrev) btnPrev.addEventListener('click', () => { goPrev(); resetAutoplay(); });
+
+    // Click on cards
+    allCards.forEach((card, idx) => {
+      card.addEventListener('click', () => {
+        if (idx !== currentPos) {
+          moveTo(idx, true);
+          resetAutoplay();
+        }
+      });
+    });
+
+    // Touch & Swipe
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchDeltaX = 0;
+
+    viewport.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchDeltaX = 0;
+      stopAutoplay();
     }, { passive: true });
 
-    // Initial sync
-    updateControls();
+    viewport.addEventListener('touchmove', (e) => {
+      touchDeltaX = e.touches[0].clientX - touchStartX;
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', () => {
+      if (Math.abs(touchDeltaX) > 40) {
+        if (touchDeltaX < 0) {
+          goNext();
+        } else {
+          goPrev();
+        }
+      }
+      resetAutoplay();
+    }, { passive: true });
+
+    // Autoplay
+    function startAutoplay() {
+      if (prefersReducedMotion) return;
+      stopAutoplay();
+      autoplayTimer = setInterval(() => {
+        goNext();
+      }, 7000);
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+    }
+
+    function resetAutoplay() {
+      stopAutoplay();
+      startAutoplay();
+    }
+
+    const testiSection = document.getElementById('deneyimler');
+    if (testiSection) {
+      testiSection.addEventListener('mouseenter', stopAutoplay);
+      testiSection.addEventListener('mouseleave', startAutoplay);
+      testiSection.addEventListener('focusin', stopAutoplay);
+      testiSection.addEventListener('focusout', startAutoplay);
+    }
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.closest('#deneyimler')) {
+        if (e.key === 'ArrowRight') { goNext(); resetAutoplay(); }
+        if (e.key === 'ArrowLeft') { goPrev(); resetAutoplay(); }
+      }
+    });
+
+    // Responsive Resize Alignment
+    window.addEventListener('resize', () => {
+      moveTo(currentPos, false);
+    });
+
+    // Initial position
+    moveTo(offsetIndex, false);
+    startAutoplay();
+    setTimeout(() => moveTo(offsetIndex, false), 150);
   };
 
   // ═══════════════════════════════════════════════════════════
-  // PRATİK BİLGİLER ACCORDION (EXCLUSIVE EXPANSION)
-  // Ensures only one condition item is open at a time across all browsers
+  // ÖNEMLİ KATILIM KOŞULLARI MODAL
   // ═══════════════════════════════════════════════════════════
-  const initPracticalAccordion = () => {
-    const accordion = document.querySelector('.practical-conditions-accordion');
-    if (!accordion) return;
+  const initConditionsModal = () => {
+    const modal = document.getElementById('conditionsModal');
+    const btnOpen = document.getElementById('btnOpenConditionsModal');
+    const btnClose = document.getElementById('btnCloseConditionsModal');
+    const btnDismiss = document.getElementById('btnDismissConditionsModal');
+    const backdrop = document.getElementById('conditionsModalBackdrop');
 
-    const items = accordion.querySelectorAll('details.practical-condition-item');
-    items.forEach((item) => {
-      const summary = item.querySelector('summary');
-      if (summary) {
-        summary.addEventListener('click', () => {
-          if (!item.open) {
-            items.forEach((other) => {
-              if (other !== item && other.open) {
-                other.open = false;
-              }
-            });
-          }
-        });
+    if (!modal) return;
+
+    const openConditionsModal = (e) => {
+      if (e) e.preventDefault();
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      if (btnClose) btnClose.focus();
+    };
+
+    const closeConditionsModal = () => {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (btnOpen) btnOpen.focus();
+    };
+
+    if (btnOpen) btnOpen.addEventListener('click', openConditionsModal);
+    if (btnClose) btnClose.addEventListener('click', closeConditionsModal);
+    if (btnDismiss) btnDismiss.addEventListener('click', closeConditionsModal);
+    if (backdrop) backdrop.addEventListener('click', closeConditionsModal);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeConditionsModal();
       }
-
-      item.addEventListener('toggle', () => {
-        if (item.open) {
-          items.forEach((other) => {
-            if (other !== item && other.open) {
-              other.open = false;
-            }
-          });
-        }
-      });
     });
   };
 
   initCookiePreferencesModal();
   initTestimonialsCarousel();
-  initPracticalAccordion();
+  initConditionsModal();
 });

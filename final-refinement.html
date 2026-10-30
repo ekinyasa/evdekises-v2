@@ -58,19 +58,6 @@
             <h2 id="testiTitle" class="final-testi-title">Nilüfer’le çalışanlardan</h2>
             <p class="final-testi-desc">Nilüfer Ormanlı’nın önceki bireysel çalışmalarına ve eğitimlerine katılan kişilerin kendi sözleriyle deneyimleri.</p>
           </div>
-
-          <div class="final-testi-nav-group" aria-label="Gezinti Butonları">
-            <button type="button" class="final-btn-circle-nav" id="btnFinalPrev" aria-label="Önceki yorum">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12.5 15L7.5 10L12.5 5"/>
-              </svg>
-            </button>
-            <button type="button" class="final-btn-circle-nav" id="btnFinalNext" aria-label="Sonraki yorum">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7.5 5L12.5 10L7.5 15"/>
-              </svg>
-            </button>
-          </div>
         </header>
       </div>
 
@@ -193,10 +180,20 @@
       <div class="final-container">
         <footer class="final-testi-footer-bar">
           <div class="final-progress-group">
+            <button type="button" class="final-testi-arrow-btn" id="btnFinalPrev" aria-label="Önceki yorum">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.5 15L7.5 10L12.5 5"/>
+              </svg>
+            </button>
             <div class="final-progress-track">
               <div class="final-progress-bar" id="finalProgressBar"></div>
             </div>
             <span class="final-testi-counter" id="finalTestiCounter">01 / 06</span>
+            <button type="button" class="final-testi-arrow-btn" id="btnFinalNext" aria-label="Sonraki yorum">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7.5 5L12.5 10L7.5 15"/>
+              </svg>
+            </button>
           </div>
         </footer>
       </div>
@@ -209,11 +206,6 @@
     <section class="final-practical-section" id="karar" aria-labelledby="practicalTitle">
       <div class="final-container">
         
-        <!-- Top Section Header -->
-        <header class="practical-top-header">
-          <h2 id="practicalTitle" class="practical-title">Pratik Bilgiler</h2>
-        </header>
-
         <!-- Balanced Two-Column Layout -->
         <div class="practical-grid">
           
@@ -224,9 +216,11 @@
             </div>
           </div>
 
-          <!-- Right Column: Details Table + Connected Pricing/CTA -->
+          <!-- Right Column: Details Table + Connected Pricing/CTA (Max 590px) -->
           <div class="practical-right-dossier">
             
+            <h2 id="practicalTitle" class="practical-title">Pratik Bilgiler</h2>
+
             <!-- A. Details Table -->
             <dl class="practical-table">
               <div class="table-row">
@@ -247,7 +241,10 @@
               </div>
               <div class="table-row">
                 <dt>Son kayıt</dt>
-                <dd>10 Kasım 2026, 23.59 (TSİ) <span class="table-note">(Kontenjan dolarsa erken kapanır)</span></dd>
+                <dd>
+                  <span class="table-val-primary">10 Kasım 2026</span>
+                  <span class="table-note">Kontenjan dolarsa erken kapanır</span>
+                </dd>
               </div>
             </dl>
 
