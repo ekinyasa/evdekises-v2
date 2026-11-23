@@ -27,6 +27,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (conceptualImg) {
       conceptualImg.src = 'assets/scene-07-mobile.webp';
     }
+
+    // Strip is-section-hidden on mobile to guarantee immediate visibility on swipe
+    document.querySelectorAll('.is-section-hidden').forEach(el => el.classList.remove('is-section-hidden'));
   }
 
   const header = document.getElementById('siteHeader');
@@ -38,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Universal Section Array for Edge Peeking Prevention across all sections
   const snapSections = Array.from(document.querySelectorAll(
-    '.hero-frame-wrapper, .scene-hero-continuation, .scene-recognition, .scene-method, .scene-inside-world, .scene-program-timeline, .scene-program-ritim, .scene-fit, .scene-nilufer, .scene-testimonials, .scene-practical'
+    '.hero-frame-wrapper, .scene-hero-continuation, .scene-recognition, .scene-method, .scene-inside-world, .scene-program-timeline, .scene-program-ritim, .scene-fit, .scene-nilufer, .scene-testimonials, .scene-faq-section, .scene-practical'
   ));
 
   const journeyWrapper = document.getElementById('journeyCarouselWrapper');
@@ -51,54 +54,166 @@ document.addEventListener('DOMContentLoaded', () => {
   const journeyTracker = document.getElementById('journeyTracker');
   const trackerLinks = document.querySelectorAll('.tracker-link');
 
+  // ══════════════════════════════════════════════════════════════════════
+  // 🎛️ BÖLÜM VE EKRAN BOYUTU BAZLI PARALAKS / GÖRSEL BOYUTU AYARLARI
+  // Her ekran boyutu bloğunda, her section'ın ve her haftanın hızını/boyutunu ayrı ayrı ayarlayabilirsiniz:
+  // - hiz:  Paralaks hareket katsayısı (0 = hareketsiz, 0.04 = sakin, 0.10 = hızlı)
+  // - size: Görselin ekrandaki boyutu / ölçeği (1.0 = orijinal, 1.06 = %6 daha büyük taşmalı)
+  // ══════════════════════════════════════════════════════════════════════
+  window.EVDEKISES_PARALLAX_CONFIG = {
+
+    // ─────────────────────────────────────────────────────────────
+    // EKRAN BOYU 1: MASAÜSTÜ (Desktop - 1024px üstü)
+    // ─────────────────────────────────────────────────────────────
+    desktop: {
+      hero:         { hiz: 0.60, size: 1.05 },
+      tanima:       { hiz: 0.60, size: 1.05 },
+      icDunya:      { hiz: 0.60, size: 1 },
+      karsilasma:   { hiz: 0.60, size: 1 },
+      kavramsal:    { hiz: 0.60, size: 1 },
+      // 6 Hafta Yolculuk — her hafta bağımsız ayarlanabilir:
+      hafta0:       { hiz: 0.60, size: 1 },    // Başlangıç (Prologue)
+      hafta1:       { hiz: 0.60, size: 1.1 },    // 1. Hafta: Kazı & Çağrı
+      hafta2:       { hiz: 0.60, size: 1 },    // 2. Hafta: Beden & Ses
+      hafta3:       { hiz: 0.60, size: 1 },    // 3. Hafta: Ritim & Odak
+      hafta4:       { hiz: 0.60, size: 1 },    // 4. Hafta: Form & Alan
+      hafta5:       { hiz: 0.60, size: 1 },    // 5. Hafta: Eşik & Paylaşım
+      hafta6:       { hiz: 0.60, size: 1 },    // 6. Hafta: Dünya & Yankı
+      programRitim: { hiz: 0.60, size: 1 },
+      nilufer:      { hiz: 0.60, size: 1 }
+    },
+
+    // ─────────────────────────────────────────────────────────────
+    // EKRAN BOYU 2: TABLET (Tablet - 769px ile 1024px arası)
+    // ─────────────────────────────────────────────────────────────
+    tablet: {
+      hero:         { hiz: 0.05, size: 1.03 },
+      tanima:       { hiz: 0.05, size: 1.03 },
+      icDunya:      { hiz: 0.05, size: 1.03 },
+      karsilasma:   { hiz: 0.05, size: 1.03 },
+      kavramsal:    { hiz: 0.05, size: 1.03 },
+      // 6 Hafta Yolculuk (Tablet):
+      hafta0:       { hiz: 0.05, size: 1.03 },
+      hafta1:       { hiz: 0.05, size: 1.03 },
+      hafta2:       { hiz: 0.05, size: 1 },
+      hafta3:       { hiz: 0.05, size: 1.03 },
+      hafta4:       { hiz: 0.05, size: 1.03 },
+      hafta5:       { hiz: 0.05, size: 1.03 },
+      hafta6:       { hiz: 0.05, size: 1.03 },
+      programRitim: { hiz: 0.05, size: 1.03 },
+      nilufer:      { hiz: 0.05, size: 1.05 }
+    },
+
+    // ─────────────────────────────────────────────────────────────
+    // EKRAN BOYU 3: MOBİL (Mobil - 768px ve altı)
+    // ─────────────────────────────────────────────────────────────
+    mobile: {
+      hero:         { hiz: 0.04, size: 1.02 },
+      tanima:       { hiz: 0.04, size: 1.02 },
+      icDunya:      { hiz: 0.04, size: 1.02 },
+      karsilasma:   { hiz: 0.04, size: 1.02 },
+      kavramsal:    { hiz: 0.04, size: 1.02 },
+      // 6 Hafta Yolculuk (Mobil):
+      hafta0:       { hiz: 0.04, size: 1.02 },
+      hafta1:       { hiz: 0.04, size: 1.02 },
+      hafta2:       { hiz: 0.04, size: 1.02 },
+      hafta3:       { hiz: 0.04, size: 1.02 },
+      hafta4:       { hiz: 0.04, size: 1.02 },
+      hafta5:       { hiz: 0.04, size: 1.02 },
+      hafta6:       { hiz: 0.04, size: 1.02 },
+      programRitim: { hiz: 0.04, size: 1.02 },
+      nilufer:      { hiz: 0.04, size: 1.02 }
+    }
+  };
+
   const updateJourneyParallax = () => {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
     const vh = window.innerHeight || 1;
-    const isMobileView = window.innerWidth <= 768;
-    const factor = 0.22;
+    const width = window.innerWidth;
+    const isMobileView = width <= 768;
 
-    // Fullpage vertical image sections (1: Hero, 3: Recognition, 5: Inside-World, 6: Encounter, 7: Conceptual, Programın Ritmi, Nilüfer)
+    // Aktif ekran boyu bloğunu seç (desktop, tablet, mobile)
+    const config = window.EVDEKISES_PARALLAX_CONFIG || {};
+    let block = config.desktop;
+    if (width <= 768) {
+      block = config.mobile;
+    } else if (width <= 1024) {
+      block = config.tablet;
+    }
+    if (!block) return;
+
+    // Fullpage dikey görsel hedefleri ve config anahtarları
     const fullpageTargets = [
-      { sec: document.getElementById('hero'), selector: '.hero-photo-picture' },
-      { sec: document.getElementById('recognition'), selector: '.recognition-photo' },
-      { sec: document.getElementById('inside-world'), selector: '.editorial-photo' },
-      { sec: document.getElementById('encounter'), selector: '.encounter-photo' },
-      { sec: document.getElementById('conceptual-scene'), selector: '.conceptual-photo' },
-      { sec: document.getElementById('program-ritim'), selector: '.program-ritim-photo' },
-      { sec: document.getElementById('nilufer'), selector: '.nilufer-photo-picture' }
+      { key: 'hero', sec: document.getElementById('hero'), selector: '.hero-photo-picture' },
+      { key: 'tanima', sec: document.getElementById('recognition'), selector: '.recognition-photo' },
+      { key: 'icDunya', sec: document.getElementById('inside-world'), selector: '.editorial-photo' },
+      { key: 'karsilasma', sec: document.getElementById('encounter'), selector: '.encounter-photo' },
+      { key: 'kavramsal', sec: document.getElementById('conceptual-scene'), selector: '.conceptual-photo' },
+      { key: 'programRitim', sec: document.getElementById('program-ritim'), selector: '.program-ritim-photo' },
+      { key: 'nilufer', sec: document.getElementById('nilufer'), selector: '.nilufer-photo-picture' }
     ];
 
     for (let i = 0; i < fullpageTargets.length; i++) {
       const item = fullpageTargets[i];
       if (!item.sec) continue;
       const rect = item.sec.getBoundingClientRect();
-      if (rect.bottom >= -150 && rect.top <= vh + 150) {
+      if (rect.bottom >= -100 && rect.top <= vh + 100) {
         const slideCenter = rect.top + rect.height / 2;
         const viewportCenter = vh / 2;
         const diff = viewportCenter - slideCenter;
-        const offset = Math.round(diff * factor);
+
+        // İlgili section için hız ve boyut değerlerini al
+        const secConfig = block[item.key] || { hiz: 0.07, size: 1.05 };
+        const hiz = secConfig.hiz !== undefined ? secConfig.hiz : 0.07;
+        const size = secConfig.size !== undefined ? secConfig.size : 1.05;
+        const maxOffset = Math.max(20, Math.round(hiz * 650));
+
+        let offset = Math.round(diff * hiz);
+        if (offset > maxOffset) offset = maxOffset;
+        if (offset < -maxOffset) offset = -maxOffset;
         const photo = item.sec.querySelector(item.selector);
         if (photo) {
-          photo.style.transform = 'translate3d(0, ' + offset + 'px, 0)';
+          if (width <= 860 && item.key === 'programRitim') {
+            photo.style.transform = 'scale(1)';
+          } else if (isMobileView && (item.key === 'hero' || item.key === 'tanima')) {
+            photo.style.transform = 'none';
+          } else {
+            photo.style.transform = `translate3d(0, ${offset}px, 0) scale(${size})`;
+          }
         }
       }
     }
 
-    // Journey week sections (vertical on desktop, horizontal carousel on mobile)
-    if (!isMobileView) {
+    // 6 Hafta Yolculuk slaytları ayarları (Her haftaya bağımsız müdahale)
+    if (width <= 860) {
+      for (let i = 0; i < weekSections.length; i++) {
+        const photo = weekSections[i].querySelector('.journey-slide-photo');
+        if (photo) {
+          photo.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
+        }
+      }
+    } else if (!isMobileView) {
       for (let i = 0; i < weekSections.length; i++) {
         const slide = weekSections[i];
+        const weekIdx = slide.getAttribute('data-week-index') || i;
+        const wConfig = block['hafta' + weekIdx] || block.haftalar || { hiz: 0.07, size: 1.05 };
+        const wHiz = wConfig.hiz !== undefined ? wConfig.hiz : 0.07;
+        const wSize = wConfig.size !== undefined ? wConfig.size : 1.05;
+        const wMaxOffset = Math.max(20, Math.round(wHiz * 650));
+
         const rect = slide.getBoundingClientRect();
-        if (rect.bottom >= -150 && rect.top <= vh + 150) {
+        if (rect.bottom >= -100 && rect.top <= vh + 100) {
           const slideCenter = rect.top + rect.height / 2;
           const viewportCenter = vh / 2;
           const diff = viewportCenter - slideCenter;
-          const offset = Math.round(diff * factor);
+          let offset = Math.round(diff * wHiz);
+          if (offset > wMaxOffset) offset = wMaxOffset;
+          if (offset < -wMaxOffset) offset = -wMaxOffset;
           const photo = slide.querySelector('.journey-slide-photo');
           if (photo) {
-            photo.style.transform = 'translate3d(0, ' + offset + 'px, 0)';
+            photo.style.transform = `translate3d(0, ${offset}px, 0) scale(${wSize})`;
           }
         }
       }
@@ -109,12 +224,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const trackWidth = track.clientWidth || 1;
         for (let i = 0; i < weekSections.length; i++) {
           const slide = weekSections[i];
+          const weekIdx = slide.getAttribute('data-week-index') || i;
+          const wConfig = block['hafta' + weekIdx] || block.haftalar || { hiz: 0.04, size: 1.02 };
+          const wHiz = wConfig.hiz !== undefined ? wConfig.hiz : 0.04;
+          const wSize = wConfig.size !== undefined ? wConfig.size : 1.02;
+          const wMaxOffset = Math.max(16, Math.round(wHiz * 600));
+          const horizMax = Math.round(wMaxOffset * 0.85);
+
           const slideLeft = slide.offsetLeft;
           const diffX = (slideLeft + trackWidth / 2) - (trackScrollLeft + trackWidth / 2);
-          const offsetX = Math.round(-diffX * factor);
+          let offsetX = Math.round(-diffX * wHiz);
+          if (offsetX > horizMax) offsetX = horizMax;
+          if (offsetX < -horizMax) offsetX = -horizMax;
           const photo = slide.querySelector('.journey-slide-photo');
           if (photo) {
-            photo.style.transform = 'translate3d(' + offsetX + 'px, 0, 0)';
+            photo.style.transform = `translate3d(${offsetX}px, 0, 0) scale(${wSize})`;
           }
         }
       }
@@ -123,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const handleScroll = () => {
     if (!header) return;
-    const currentScrollY = isMobile && mainContainer ? mainContainer.scrollTop : (window.scrollY || window.pageYOffset);
+    const currentScrollY = window.scrollY || window.pageYOffset;
 
     // Smooth Universal Section Isolation (Active strictly on Desktop/Tablets)
     // On mobile devices (<=768px), 100dvh pure CSS snap handles section alignment natively
@@ -309,25 +433,16 @@ document.addEventListener('DOMContentLoaded', () => {
     ticking = false;
   };
 
-  if (isMobile && mainContainer) {
-    mainContainer.addEventListener('scroll', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(handleScroll);
-        ticking = true;
-      }
-    }, { passive: true });
-  } else {
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(handleScroll);
-        ticking = true;
-      }
-    }, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(handleScroll);
+      ticking = true;
+    }
+  }, { passive: true });
 
-    window.addEventListener('scrollend', () => {
-      handleScroll();
-    }, { passive: true });
-  }
+  window.addEventListener('scrollend', () => {
+    handleScroll();
+  }, { passive: true });
 
   handleScroll();
 
@@ -367,17 +482,31 @@ document.addEventListener('DOMContentLoaded', () => {
         const isAtBottom = initialScrollTop >= (maxScroll - 10);
         const isAtTop = initialScrollTop <= 10;
 
+        const scrollToSection = (target) => {
+          if (!target) return;
+          if (target.classList.contains('is-section-hidden')) {
+            target.classList.remove('is-section-hidden');
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
         if (deltaY > threshold && isAtBottom) {
           isTransitioning = true;
-          nextEl.scrollIntoView({ behavior: 'smooth' });
+          scrollToSection(nextEl);
           setTimeout(() => { isTransitioning = false; }, 700);
         } else if (deltaY < -threshold && isAtTop) {
           isTransitioning = true;
-          prevEl.scrollIntoView({ behavior: 'smooth' });
+          scrollToSection(prevEl);
           setTimeout(() => { isTransitioning = false; }, 700);
         }
       }, { passive: true });
     };
+
+    // 0. Scene Encounter (Section 6)
+    const encounterInner = document.querySelector('.scene-encounter .encounter-stage-container');
+    const encounterPrev = document.getElementById('inside-world');
+    const encounterNext = document.getElementById('conceptual-scene');
+    setupBoundarySwipe(encounterInner, encounterPrev, encounterNext);
 
     // 1. Scene Conceptual (Section 7)
     const conceptualInner = document.querySelector('.scene-conceptual .conceptual-stage-container');
@@ -408,6 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
           if (programInner) programInner.scrollTop = 0;
         }
+
         targetEl.scrollIntoView({
           behavior: 'smooth',
           block: 'start'
@@ -477,7 +607,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const faqModal = document.getElementById('faqModal');
   let lastFocusedTrigger = null;
 
-  const getActiveSectionTheme = () => {
+  const getActiveSectionTheme = (triggerEl) => {
+    // 1. Check if the trigger itself is inside a themed section
+    const el = triggerEl || lastFocusedTrigger || document.activeElement;
+    if (el && typeof el.closest === 'function') {
+      const parentSection = el.closest('section[data-slide-theme]');
+      if (parentSection) {
+        return parentSection.getAttribute('data-slide-theme') || 'dark';
+      }
+    }
+
+    // 2. Check viewport center section
     const sections = document.querySelectorAll('section[data-slide-theme]');
     const centerY = window.innerHeight / 2;
     for (const sec of sections) {
@@ -491,10 +631,11 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'dark';
   };
 
-  const openFaqModal = (targetFaqId) => {
+  const openFaqModal = (targetFaqId, triggerEl) => {
     if (!faqModal) return;
-    lastFocusedTrigger = document.activeElement;
-    faqModal.setAttribute('data-modal-theme', getActiveSectionTheme());
+    lastFocusedTrigger = triggerEl || document.activeElement;
+    const currentTheme = getActiveSectionTheme(lastFocusedTrigger);
+    faqModal.setAttribute('data-modal-theme', currentTheme);
     faqModal.classList.add('is-open');
     faqModal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
@@ -551,7 +692,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (trigger) {
       e.preventDefault();
       const faqId = trigger.getAttribute('data-open-faq');
-      openFaqModal(faqId);
+      openFaqModal(faqId, trigger);
     }
   });
 
@@ -587,6 +728,48 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ═══════════════════════════════════════════════════════════
+  // SSS SECTION ACCORDION & CATEGORY FILTER (#sss)
+  // ═══════════════════════════════════════════════════════════
+  const faqAccordionList = document.getElementById('faqAccordionList');
+  if (faqAccordionList) {
+    const faqHeaders = faqAccordionList.querySelectorAll('.faq-accordion-header');
+    faqHeaders.forEach(header => {
+      header.addEventListener('click', () => {
+        const isCurrentlyExpanded = header.getAttribute('aria-expanded') === 'true';
+        // Exclusive accordion: close all headers first
+        faqHeaders.forEach(otherHeader => {
+          otherHeader.setAttribute('aria-expanded', 'false');
+        });
+        // If it was closed, open it now
+        if (!isCurrentlyExpanded) {
+          header.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    // Category Filter Buttons
+    const filterButtons = document.querySelectorAll('[data-faq-filter]');
+    const accordionItems = faqAccordionList.querySelectorAll('.faq-accordion-item');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-faq-filter');
+        filterButtons.forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+
+        accordionItems.forEach(item => {
+          const cat = item.getAttribute('data-category');
+          if (filter === 'all' || cat === filter) {
+            item.classList.remove('is-hidden');
+          } else {
+            item.classList.add('is-hidden');
+          }
+        });
+      });
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════
   // MOBILE FULL-SCREEN NAVIGATION CONTROLLER
   // ═══════════════════════════════════════════════════════════
   const mobileMenuToggle = document.getElementById('mobileMenuToggle');
@@ -600,7 +783,7 @@ document.addEventListener('DOMContentLoaded', () => {
     isMobileNavOpen = true;
 
     // Record exact current scroll position before locking
-    savedScrollTop = isMobile && mainContainer ? mainContainer.scrollTop : (window.scrollY || window.pageYOffset);
+    savedScrollTop = window.scrollY || window.pageYOffset;
 
     mobileNavOverlay.classList.add('is-open');
     mobileNavOverlay.setAttribute('aria-hidden', 'false');
@@ -636,11 +819,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.classList.remove('mobile-nav-open');
 
     if (options.restoreScroll) {
-      if (isMobile && mainContainer) {
-        mainContainer.scrollTop = savedScrollTop;
-      } else {
-        window.scrollTo(0, savedScrollTop);
-      }
+      window.scrollTo(0, savedScrollTop);
     }
   };
 
@@ -670,11 +849,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (targetSelector === '#hero') {
-        if (isMobile && mainContainer) {
-          mainContainer.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
@@ -691,20 +866,10 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
-        if (isMobile && mainContainer) {
-          const mainRect = mainContainer.getBoundingClientRect();
-          const targetRect = targetEl.getBoundingClientRect();
-          const targetOffset = targetRect.top - mainRect.top + mainContainer.scrollTop;
-          mainContainer.scrollTo({
-            top: targetOffset,
-            behavior: 'smooth'
-          });
-        } else {
-          targetEl.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-          });
-        }
+        targetEl.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
       }
     });
   };
@@ -1340,14 +1505,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (body) body.scrollTop = 0;
     };
 
-    const openLegalModal = (docKey) => {
+    const openLegalModal = (docKey, triggerEl) => {
       // If mobile navigation is open, close it first cleanly
       if (typeof closeMobileNav === 'function' && typeof isMobileNavOpen !== 'undefined' && isMobileNavOpen) {
         closeMobileNav({ restoreScroll: false });
       }
 
       activateTab(docKey);
-      legalModal.setAttribute('data-modal-theme', getActiveSectionTheme());
+      const theme = getActiveSectionTheme(triggerEl);
+      legalModal.setAttribute('data-modal-theme', theme);
       legalModal.classList.add('is-open');
       legalModal.setAttribute('aria-hidden', 'false');
       updateModalScrollLock();
@@ -1365,7 +1531,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.button === 1 || e.ctrlKey || e.metaKey) return;
         e.preventDefault();
         const docKey = link.getAttribute('data-legal');
-        openLegalModal(docKey);
+        openLegalModal(docKey, link);
       });
     });
 
@@ -1524,6 +1690,20 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // ═══════════════════════════════════════════════════════════
+  // DISABLE TAB KEY AUTO-JUMP & OUTLINE FOCUS LEAPS
+  // Prevents Tab key from causing erratic scroll jumping to testimonials or other sections
+  // ═══════════════════════════════════════════════════════════
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      const isInput = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+      if (!isInput) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+  }, { capture: true, passive: false });
+
+  // ═══════════════════════════════════════════════════════════
   // STACKED MODAL ESCAPE KEY CONTROLLER
   // Closes only the topmost open modal without closing lower modals
   // ═══════════════════════════════════════════════════════════
@@ -1614,13 +1794,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function getAlignLeft() {
+      const extraShift = window.innerWidth <= 860 ? 20 : 0;
       const textBlock = document.querySelector('.final-testi-header-text');
       if (textBlock) {
-        return Math.max(0, textBlock.getBoundingClientRect().left);
+        return Math.max(0, textBlock.getBoundingClientRect().left - extraShift);
       }
       const container = document.querySelector('.final-container');
       if (container) {
-        return Math.max(0, container.getBoundingClientRect().left);
+        return Math.max(0, container.getBoundingClientRect().left - extraShift);
       }
       return 0;
     }
@@ -1646,11 +1827,6 @@ document.addEventListener('DOMContentLoaded', () => {
         card.classList.toggle('is-active', idx === pos);
         card.classList.toggle('is-inactive', idx !== pos);
       });
-
-      if (progressBar) {
-        const percent = ((realIdx + 1) / totalOriginal) * 100;
-        progressBar.style.width = `${percent}%`;
-      }
 
       if (counter) {
         const cur = String(realIdx + 1).padStart(2, '0');
@@ -1720,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', () => {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
       touchDeltaX = 0;
-      stopAutoplay();
+      pauseAutoplay();
     }, { passive: true });
 
     viewport.addEventListener('touchmove', (e) => {
@@ -1738,33 +1914,127 @@ document.addEventListener('DOMContentLoaded', () => {
       resetAutoplay();
     }, { passive: true });
 
-    // Autoplay
-    function startAutoplay() {
-      if (prefersReducedMotion) return;
-      stopAutoplay();
-      autoplayTimer = setInterval(() => {
+    // Autoplay & Smooth Progress Timer
+    const AUTOPLAY_DURATION = 7000;
+    let animFrameId = null;
+    let animStartTime = null;
+    let animPausedElapsed = 0;
+    let isAutoplayPaused = false;
+    let isSlideHovered = false;
+    let isSectionInView = true;
+
+    function renderProgress(ratio) {
+      if (progressBar) {
+        const clamped = Math.max(0, Math.min(1, ratio));
+        progressBar.style.transform = `scaleX(${clamped})`;
+      }
+    }
+
+    function animTick(timestamp) {
+      if (isAutoplayPaused) return;
+      if (!animStartTime) animStartTime = timestamp - animPausedElapsed;
+
+      const elapsed = timestamp - animStartTime;
+      const ratio = elapsed / AUTOPLAY_DURATION;
+      renderProgress(ratio);
+
+      if (elapsed >= AUTOPLAY_DURATION) {
+        animStartTime = timestamp;
+        animPausedElapsed = 0;
+        renderProgress(0);
         goNext();
-      }, 7000);
+        animFrameId = requestAnimationFrame(animTick);
+      } else {
+        animFrameId = requestAnimationFrame(animTick);
+      }
+    }
+
+    function startAutoplay() {
+      if (prefersReducedMotion || isSlideHovered) return;
+      stopAutoplay();
+      isAutoplayPaused = false;
+      animStartTime = null;
+      animPausedElapsed = 0;
+      animFrameId = requestAnimationFrame(animTick);
     }
 
     function stopAutoplay() {
-      if (autoplayTimer) {
-        clearInterval(autoplayTimer);
-        autoplayTimer = null;
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
       }
+    }
+
+    function pauseAutoplay() {
+      if (isAutoplayPaused) return;
+      isAutoplayPaused = true;
+      if (animStartTime) {
+        animPausedElapsed = performance.now() - animStartTime;
+      }
+      stopAutoplay();
+    }
+
+    function resumeAutoplay() {
+      if (isSlideHovered) return;
+      if (!isSectionInView) return;
+      if (!isAutoplayPaused || prefersReducedMotion) return;
+      isAutoplayPaused = false;
+      animStartTime = performance.now() - animPausedElapsed;
+      animFrameId = requestAnimationFrame(animTick);
     }
 
     function resetAutoplay() {
       stopAutoplay();
-      startAutoplay();
+      animPausedElapsed = 0;
+      animStartTime = null;
+      renderProgress(0);
+      if (isSlideHovered) {
+        isAutoplayPaused = true;
+      } else if (isSectionInView) {
+        isAutoplayPaused = false;
+        startAutoplay();
+      }
     }
 
+    // Hover on current slide / carousel viewport pauses the timer; mouseout resumes
+    if (viewport) {
+      viewport.addEventListener('mouseenter', () => {
+        isSlideHovered = true;
+        pauseAutoplay();
+      });
+      viewport.addEventListener('mouseleave', () => {
+        isSlideHovered = false;
+        resumeAutoplay();
+      });
+    }
+
+    allCards.forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        isSlideHovered = true;
+        pauseAutoplay();
+      });
+      card.addEventListener('mouseleave', () => {
+        isSlideHovered = false;
+        resumeAutoplay();
+      });
+    });
+
     const testiSection = document.getElementById('deneyimler');
-    if (testiSection) {
-      testiSection.addEventListener('mouseenter', stopAutoplay);
-      testiSection.addEventListener('mouseleave', startAutoplay);
-      testiSection.addEventListener('focusin', stopAutoplay);
-      testiSection.addEventListener('focusout', startAutoplay);
+    if (testiSection && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            isSectionInView = true;
+            if (!isSlideHovered) {
+              resumeAutoplay();
+            }
+          } else {
+            isSectionInView = false;
+            pauseAutoplay();
+          }
+        });
+      }, { threshold: 0.1 });
+      observer.observe(testiSection);
     }
 
     // Keyboard navigation

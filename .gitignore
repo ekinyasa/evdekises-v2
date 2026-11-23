@@ -1,5 +1,6 @@
 # OS metadata
 .DS_Store
+**/.DS_Store
 .DS_Store?
 ._*
 .Spotlight-V100
@@ -20,3 +21,12 @@ Thumbs.db
 *.log
 /tmp/chrome-*
 .npm
+
+assets/**/.DS_Store
+assets/.DS_Store
+
+# Scratch debug images
+scratch/*.png
+scratch/*.jpg
+scratch/*.bmp
+scratch/thumbs/

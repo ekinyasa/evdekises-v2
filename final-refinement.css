@@ -63,6 +63,13 @@ body.final-revision-page {
   overflow: hidden; /* Prevents page-level scroll while carousel track is full-viewport */
 }
 
+/* Consecutive Comparison Section Divider */
+.final-testi-section--var-b {
+  border-top: 1px solid rgba(22, 24, 27, 0.08);
+  margin-top: clamp(28px, 4vh, 52px);
+  padding-top: clamp(44px, 5.5vh, 68px);
+}
+
 /* Section Header (Aligned to landing content grid) */
 .final-testi-header {
   display: flex;
@@ -149,19 +156,13 @@ body.final-revision-page {
   will-change: transform;
 }
 
-/* Dominant Superpower Testimonial Card */
+/* Base Card Attributes */
 .final-testi-card {
-  flex: 0 0 clamp(760px, 64vw, 980px);
-  max-width: 90vw;
-  height: clamp(460px, 54vh, 620px);
-  min-height: 440px;
   box-sizing: border-box;
   background: #ffffff;
   border-radius: 12px;
   border: 1px solid rgba(22, 24, 27, 0.08);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
-  display: grid;
-  grid-template-columns: clamp(280px, 35%, 340px) 1fr;
   overflow: hidden;
   transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
               opacity 0.55s ease,
@@ -190,61 +191,141 @@ body.final-revision-page {
   transform: scale(0.98);
 }
 
-/* Media Column */
-.final-testi-media {
+/* ─────────────────────────────────────────────────────────────
+   VARIATION A: WIDER IMAGE, EXISTING HORIZONTAL CARD (48% / 52%)
+   ───────────────────────────────────────────────────────────── */
+.final-testi-card--var-a {
+  flex: 0 0 clamp(820px, 68vw, 1020px);
+  max-width: 90vw;
+  height: clamp(470px, 54vh, 590px);
+  min-height: 450px;
+  display: grid;
+  grid-template-columns: 48% 52%; /* 48% image share (previously ~35%) */
+}
+
+.final-testi-card--var-a .final-testi-media {
   position: relative;
   height: 100%;
-  min-height: 380px;
+  width: 100%;
   background-color: #ede8e1;
 }
 
-.final-testi-img {
+.final-testi-card--var-a .final-testi-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-/* Portrait Crop Alignment */
-.final-testi-img--aslinur { object-position: center 25%; }
-.final-testi-img--ozge { object-position: center 22%; }
-.final-testi-img--ceren { object-position: center 25%; }
-.final-testi-img--esma { object-position: center 30%; }
-.final-testi-img--mukerrem { object-position: center 22%; }
-.final-testi-img--merve-g { object-position: center 25%; }
+.final-testi-card--var-a .final-testi-img--aslinur { object-position: center 25%; }
+.final-testi-card--var-a .final-testi-img--ozge { object-position: center 22%; }
+.final-testi-card--var-a .final-testi-img--ceren { object-position: center 25%; }
+.final-testi-card--var-a .final-testi-img--esma { object-position: center 30%; }
+.final-testi-card--var-a .final-testi-img--mukerrem { object-position: center 22%; }
+.final-testi-card--var-a .final-testi-img--merve-g { object-position: center 25%; }
 
-/* Content Column */
-.final-testi-content {
-  padding: clamp(32px, 3.8vw, 48px);
+.final-testi-card--var-a .final-testi-content {
+  padding: clamp(28px, 3.2vw, 44px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  box-sizing: border-box;
 }
 
-.final-testi-quote-wrap {
+.final-testi-card--var-a .final-testi-quote-wrap {
   flex: 1;
   display: flex;
   align-items: center;
 }
 
-.final-testi-quote {
+.final-testi-card--var-a .final-testi-quote {
   font-family: var(--font-sans);
-  font-size: clamp(1.0625rem, 1.32vw, 1.25rem);
-  line-height: 1.75;
+  font-size: clamp(0.9375rem, 1.12vw, 1.125rem);
+  line-height: 1.72;
   color: #111519;
   font-weight: 400;
   margin: 0;
 }
 
-.final-testi-card-footer {
-  margin-top: 28px;
-  padding-top: 18px;
+.final-testi-card--var-a .final-testi-card-footer {
+  margin-top: 24px;
+  padding-top: 16px;
   border-top: 1px solid rgba(22, 24, 27, 0.08);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
 }
 
+/* ─────────────────────────────────────────────────────────────
+   VARIATION B: WIDE IMAGE ABOVE, TESTIMONIAL BELOW (SUPERPOWER)
+   ───────────────────────────────────────────────────────────── */
+.final-testi-card--var-b {
+  flex: 0 0 clamp(480px, 42vw, 600px);
+  max-width: 88vw;
+  height: clamp(540px, 60vh, 600px);
+  display: flex;
+  flex-direction: column;
+}
+
+.final-testi-card--var-b .final-testi-media {
+  position: relative;
+  width: 100%;
+  height: clamp(280px, 32vh, 340px);
+  min-height: 270px;
+  max-height: 350px;
+  flex-shrink: 0;
+  background-color: #ede8e1;
+  overflow: hidden;
+}
+
+.final-testi-card--var-b .final-testi-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.final-testi-card--var-b .final-testi-img--aslinur { object-position: center 25%; }
+.final-testi-card--var-b .final-testi-img--ozge { object-position: center 22%; }
+.final-testi-card--var-b .final-testi-img--ceren { object-position: center 25%; }
+.final-testi-card--var-b .final-testi-img--esma { object-position: center 30%; }
+.final-testi-card--var-b .final-testi-img--mukerrem { object-position: center 22%; }
+.final-testi-card--var-b .final-testi-img--merve-g { object-position: center 25%; }
+
+.final-testi-card--var-b .final-testi-content {
+  padding: clamp(22px, 2.4vw, 32px) clamp(24px, 2.8vw, 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  box-sizing: border-box;
+}
+
+.final-testi-card--var-b .final-testi-quote-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.final-testi-card--var-b .final-testi-quote {
+  font-family: var(--font-sans);
+  font-size: clamp(0.9375rem, 1.05vw, 1.0625rem);
+  line-height: 1.66;
+  color: #111519;
+  font-weight: 400;
+  margin: 0;
+}
+
+.final-testi-card--var-b .final-testi-card-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(22, 24, 27, 0.08);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+/* Shared Card Elements */
 .final-testi-author {
   font-weight: 600;
   font-size: 1rem;
@@ -256,7 +337,7 @@ body.final-revision-page {
   color: rgba(17, 21, 25, 0.52);
 }
 
-/* Carousel Bottom Bar (Centered Numerator) */
+/* Carousel Bottom Bar (Centered Numerator & Navigation Arrows) */
 .final-testi-footer-bar {
   margin-top: auto;
   padding-top: clamp(16px, 2.2vh, 32px);
@@ -270,8 +351,26 @@ body.final-revision-page {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
   margin: 0 auto;
+}
+
+.final-testi-arrow-btn {
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  color: rgba(17, 21, 25, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.final-testi-arrow-btn:hover {
+  color: #111519;
+  background-color: rgba(17, 21, 25, 0.06);
 }
 
 .final-progress-track {
@@ -717,9 +816,13 @@ body.final-revision-page {
    ══════════════════════════════════════════════════════════════════════ */
 /* Tablet (1024px) */
 @media (max-width: 1024px) {
-  .final-testi-card {
-    flex: 0 0 clamp(680px, 76vw, 780px);
-    grid-template-columns: 260px 1fr;
+  .final-testi-card--var-a {
+    flex: 0 0 clamp(720px, 76vw, 840px);
+    grid-template-columns: 46% 54%;
+  }
+
+  .final-testi-card--var-b {
+    flex: 0 0 clamp(440px, 48vw, 560px);
   }
 
   .practical-grid {
@@ -737,7 +840,7 @@ body.final-revision-page {
   .final-testi-section {
     min-height: auto;
     display: block;
-    padding: clamp(52px, 7vw, 76px) 0 clamp(44px, 6vw, 64px);
+    padding: clamp(48px, 6vw, 68px) 0 clamp(40px, 5vw, 56px);
   }
 
   .final-carousel-fullwidth-viewport {
@@ -746,15 +849,25 @@ body.final-revision-page {
     padding: 12px 0 20px;
   }
 
-  .final-testi-card {
+  .final-testi-card--var-a {
     height: auto;
-    min-height: auto;
-    flex: 0 0 84vw;
-    grid-template-columns: 240px 1fr;
+    min-height: 440px;
+    flex: 0 0 clamp(640px, 82vw, 760px);
+    grid-template-columns: 45% 55%;
   }
 
-  .final-testi-media {
+  .final-testi-card--var-a .final-testi-media {
     min-height: 320px;
+  }
+
+  .final-testi-card--var-b {
+    height: auto;
+    min-height: 460px;
+    flex: 0 0 clamp(420px, 55vw, 520px);
+  }
+
+  .final-testi-card--var-b .final-testi-media {
+    height: 220px;
   }
 
   .practical-grid {
@@ -779,8 +892,8 @@ body.final-revision-page {
     gap: 16px;
   }
 
-  /* Full-bleed stacked card on mobile */
-  .final-testi-card {
+  /* Variation A: Stacks on narrow screens */
+  .final-testi-card--var-a {
     flex: 0 0 85vw;
     grid-template-columns: 1fr;
     height: auto;
@@ -788,13 +901,30 @@ body.final-revision-page {
     max-height: none;
   }
 
-  .final-testi-media {
-    height: 210px;
-    min-height: 210px;
+  .final-testi-card--var-a .final-testi-media {
+    height: 220px;
+    min-height: 220px;
   }
 
-  .final-testi-content {
+  .final-testi-card--var-a .final-testi-content {
     padding: 24px 20px;
+  }
+
+  /* Variation B: Maintains image-first landscape top */
+  .final-testi-card--var-b {
+    flex: 0 0 85vw;
+    height: auto;
+    min-height: auto;
+    max-height: none;
+  }
+
+  .final-testi-card--var-b .final-testi-media {
+    height: 200px;
+    min-height: 200px;
+  }
+
+  .final-testi-card--var-b .final-testi-content {
+    padding: 22px 20px;
   }
 
   /* Robust handling for long quotes like Merve G. (370 chars) */
