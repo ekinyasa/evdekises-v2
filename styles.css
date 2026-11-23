@@ -14604,3 +14604,286 @@ html.is-mobile .scene-practical.final-practical-section .practical-left-media {
     text-align: center !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   UNIVERSAL SECTION ISOLATION ENGINE (MOBILE & DESKTOP)
+   Ensures neighbor sections are cleanly hidden when settled on any section,
+   preventing top/bottom edge peeking across all 15 top-level sections.
+   ══════════════════════════════════════════════════════════════════════ */
+.hero-frame-wrapper.is-section-hidden,
+.scene-hero-continuation.is-section-hidden,
+.scene-recognition.is-section-hidden,
+.scene-method.is-section-hidden,
+.scene-inside-world.is-section-hidden,
+.scene-encounter.is-section-hidden,
+.scene-conceptual.is-section-hidden,
+.journey-carousel-wrapper.is-section-hidden,
+.scene-program-timeline.is-section-hidden,
+.scene-program-ritim.is-section-hidden,
+.scene-fit.is-section-hidden,
+.scene-nilufer.is-section-hidden,
+.scene-testimonials.is-section-hidden,
+.scene-faq-section.is-section-hidden,
+.scene-practical.is-section-hidden,
+.scene-close.is-section-hidden,
+html.is-mobile .is-section-hidden,
+html.is-mobile .hero-frame-wrapper.is-section-hidden,
+html.is-mobile .scene-hero-continuation.is-section-hidden,
+html.is-mobile .scene-recognition.is-section-hidden,
+html.is-mobile .scene-method.is-section-hidden,
+html.is-mobile .scene-inside-world.is-section-hidden,
+html.is-mobile .scene-encounter.is-section-hidden,
+html.is-mobile .scene-conceptual.is-section-hidden,
+html.is-mobile .journey-carousel-wrapper.is-section-hidden,
+html.is-mobile .scene-program-timeline.is-section-hidden,
+html.is-mobile .scene-program-ritim.is-section-hidden,
+html.is-mobile .scene-fit.is-section-hidden,
+html.is-mobile .scene-nilufer.is-section-hidden,
+html.is-mobile .scene-testimonials.is-section-hidden,
+html.is-mobile .scene-faq-section.is-section-hidden,
+html.is-mobile .scene-practical.is-section-hidden,
+.is-section-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.is-preview-mode .is-section-hidden {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MOBILE SECTION SWIPE TRANSITION EASING CALIBRATION
+   Softens and reduces the rapid-acceleration-to-slow-settle easing effect
+   during section swipe transitions on mobile devices.
+   ══════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  html.is-mobile .hero-frame-wrapper,
+  html.is-mobile .scene-hero-continuation,
+  html.is-mobile .scene-recognition,
+  html.is-mobile .scene-method,
+  html.is-mobile .scene-inside-world,
+  html.is-mobile .scene-encounter,
+  html.is-mobile .scene-conceptual,
+  html.is-mobile .journey-carousel-wrapper,
+  html.is-mobile .scene-program-timeline,
+  html.is-mobile .scene-program-ritim,
+  html.is-mobile .scene-fit,
+  html.is-mobile .scene-nilufer,
+  html.is-mobile .scene-testimonials,
+  html.is-mobile .scene-faq-section,
+  html.is-mobile .scene-practical,
+  .hero-frame-wrapper,
+  .scene-hero-continuation,
+  .scene-recognition,
+  .scene-method,
+  .scene-inside-world,
+  .scene-encounter,
+  .scene-conceptual,
+  .journey-carousel-wrapper,
+  .scene-program-timeline,
+  .scene-program-ritim,
+  .scene-fit,
+  .scene-nilufer,
+  .scene-testimonials,
+  .scene-faq-section,
+  .scene-practical {
+    transition: opacity 0.35s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.35s !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MOBILE TYPOGRAPHY FLOOR CALIBRATION (MINIMUM 18px / .movement-text)
+   Applies strictly to mobile devices (<= 768px).
+   Guarantees all body texts are >= 18px (matching Section 4 paragraph 2).
+   Excludes: Headings, Footer texts, and Handwriting/scripts.
+   Larger texts remain untouched; smaller texts are elevated to 18px.
+   ══════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Section 1: Hero Subcopy */
+  .scene-hero .hero-subcopy,
+  html.is-mobile .scene-hero .hero-subcopy,
+  .scene-hero .hero-subcopy-phrase,
+  html.is-mobile .scene-hero .hero-subcopy-phrase {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Section 2: Continuation Body, Evidence & Definition Texts */
+  .scene-hero-continuation .continuation-body-evidence,
+  html.is-mobile .scene-hero-continuation .continuation-body-evidence,
+  .scene-hero-continuation .continuation-pivot-1,
+  html.is-mobile .scene-hero-continuation .continuation-pivot-1,
+  .scene-hero-continuation .continuation-pivot-2,
+  html.is-mobile .scene-hero-continuation .continuation-pivot-2,
+  .scene-hero-continuation .continuation-pivot-action,
+  html.is-mobile .scene-hero-continuation .continuation-pivot-action,
+  .scene-hero-continuation .continuation-def-core,
+  html.is-mobile .scene-hero-continuation .continuation-def-core,
+  .scene-hero-continuation .continuation-def-kicker,
+  html.is-mobile .scene-hero-continuation .continuation-def-kicker,
+  .scene-hero-continuation .continuation-def-sub,
+  html.is-mobile .scene-hero-continuation .continuation-def-sub {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Section 3: Recognition Closing Line */
+  .scene-recognition .rec-closing-line,
+  html.is-mobile .scene-recognition .rec-closing-line {
+    font-size: 18px !important;
+    line-height: 26px !important;
+    max-width: 320px !important;
+  }
+
+  /* Section 5: Inside World Stream Texts */
+  .scene-inside-world .form-stream-item,
+  .scene-inside-world .forms-stream-second,
+  .scene-inside-world .forms-stream-open,
+  html.is-mobile .scene-inside-world .form-stream-item,
+  html.is-mobile .scene-inside-world .forms-stream-second,
+  html.is-mobile .scene-inside-world .forms-stream-open {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Section 6: Encounter Thesis & Sub */
+  .scene-encounter .discernment-thesis,
+  .scene-encounter .discernment-sub,
+  html.is-mobile .scene-encounter .discernment-thesis,
+  html.is-mobile .scene-encounter .discernment-sub {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Section 7: Conceptual Prose & Echoes */
+  .scene-conceptual .conceptual-lead-prose,
+  .scene-conceptual .prose-p,
+  .scene-conceptual .prose-accent-orange,
+  .scene-conceptual .echo-item,
+  .scene-conceptual .closing-lead,
+  .scene-conceptual .closing-sub,
+  .scene-conceptual .closing-accent,
+  html.is-mobile .scene-conceptual .conceptual-lead-prose,
+  html.is-mobile .scene-conceptual .prose-p,
+  html.is-mobile .scene-conceptual .prose-accent-orange,
+  html.is-mobile .scene-conceptual .echo-item,
+  html.is-mobile .scene-conceptual .closing-lead,
+  html.is-mobile .scene-conceptual .closing-sub,
+  html.is-mobile .scene-conceptual .closing-accent {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Sections 8-14: Journey Carousel Weeks Subtitle & Takeaways */
+  .journey-carousel-track .journey-slide-subtitle,
+  .journey-carousel-track .takeaway-val,
+  .journey-carousel-track .takeaway-label,
+  html.is-mobile .journey-carousel-track .journey-slide-subtitle,
+  html.is-mobile .journey-carousel-track .takeaway-val,
+  html.is-mobile .journey-carousel-track .takeaway-label,
+  .journey-carousel-track .downward-text,
+  html.is-mobile .journey-carousel-track .downward-text {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Section 15: Program Timeline Intro & Card Body */
+  .program-timeline-intro,
+  .timeline-body,
+  html.is-mobile .program-timeline-intro,
+  html.is-mobile .timeline-body {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Section 16: Program Ritim Paragraphs */
+  .program-body-17,
+  .program-body-17 p,
+  html.is-mobile .program-body-17,
+  html.is-mobile .program-body-17 p {
+    font-size: 18px !important;
+    line-height: 28px !important;
+  }
+
+  /* Section 17: Fit Prose Texts */
+  .scene-fit .fit-p-bold,
+  .scene-fit .fit-p-body,
+  html.is-mobile .scene-fit .fit-p-bold,
+  html.is-mobile .scene-fit .fit-p-body {
+    font-size: 18px !important;
+    line-height: 28px !important;
+  }
+
+  /* Section 18: Nilüfer Narrative & More Link */
+  .scene-nilufer .nilufer-narrative p,
+  html.is-mobile .scene-nilufer .nilufer-narrative p,
+  .scene-nilufer .nilufer-more-link,
+  html.is-mobile .scene-nilufer .nilufer-more-link {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Section 19: Testimonials Quote, Author & Role */
+  .final-testi-quote,
+  html.is-mobile .final-testi-quote,
+  .final-testi-author,
+  html.is-mobile .final-testi-author,
+  .final-testi-role,
+  html.is-mobile .final-testi-role {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Section 20: FAQ Description, Questions & Answers */
+  .faq-section-desc,
+  html.is-mobile .faq-section-desc,
+  .faq-contact-label,
+  html.is-mobile .faq-contact-label,
+  .faq-contact-link,
+  html.is-mobile .faq-contact-link,
+  .faq-accordion-question,
+  html.is-mobile .faq-accordion-question,
+  .faq-accordion-content p,
+  html.is-mobile .faq-accordion-content p {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* Section 21: Practical Table Rows & Purchase Summary */
+  .practical-dates-list,
+  html.is-mobile .practical-dates-list,
+  .practical-table .table-row dt,
+  .practical-table .table-row dd,
+  .table-row dt,
+  .table-row dd,
+  html.is-mobile .practical-table .table-row dt,
+  html.is-mobile .practical-table .table-row dd,
+  .table-val-primary,
+  html.is-mobile .table-val-primary,
+  .table-note,
+  html.is-mobile .table-note,
+  .purchase-summary,
+  html.is-mobile .purchase-summary {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  /* FAQ Section Mobile Expansion Guarantee (< 768px) */
+  .scene-faq-section,
+  .scene-program.scene-faq-section,
+  html.is-mobile .scene-faq-section {
+    height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .faq-section-grid {
+    min-height: 85vh !important;
+    height: auto !important;
+  }
+}

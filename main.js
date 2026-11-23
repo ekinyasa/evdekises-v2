@@ -27,9 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (conceptualImg) {
       conceptualImg.src = 'assets/scene-07-mobile.webp';
     }
-
-    // Strip is-section-hidden on mobile to guarantee immediate visibility on swipe
-    document.querySelectorAll('.is-section-hidden').forEach(el => el.classList.remove('is-section-hidden'));
   }
 
   const header = document.getElementById('siteHeader');
@@ -39,9 +36,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let ticking = false;
   const SCROLL_THRESHOLD = 90;
 
-  // Universal Section Array for Edge Peeking Prevention across all sections
+  // Universal Section Array for Edge Peeking Prevention across all 15 sections
   const snapSections = Array.from(document.querySelectorAll(
-    '.hero-frame-wrapper, .scene-hero-continuation, .scene-recognition, .scene-method, .scene-inside-world, .scene-program-timeline, .scene-program-ritim, .scene-fit, .scene-nilufer, .scene-testimonials, .scene-faq-section, .scene-practical'
+    '.hero-frame-wrapper, .scene-hero-continuation, .scene-recognition, .scene-method, .scene-inside-world, .scene-encounter, .scene-conceptual, .journey-carousel-wrapper, .scene-program-timeline, .scene-program-ritim, .scene-fit, .scene-nilufer, .scene-testimonials, .scene-faq-section, .scene-practical'
   ));
 
   const journeyWrapper = document.getElementById('journeyCarouselWrapper');
@@ -249,9 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!header) return;
     const currentScrollY = window.scrollY || window.pageYOffset;
 
-    // Smooth Universal Section Isolation (Active strictly on Desktop/Tablets)
-    // On mobile devices (<=768px), 100dvh pure CSS snap handles section alignment natively
-    if (!isMobile && snapSections.length > 0) {
+    // Smooth Universal Section Isolation (Active across all devices to prevent edge peeking)
+    if (snapSections.length > 0) {
       const viewCenter = currentScrollY + window.innerHeight * 0.5;
 
       let activeIdx = 0;
@@ -433,11 +429,34 @@ document.addEventListener('DOMContentLoaded', () => {
     ticking = false;
   };
 
+  // Touch initiation: reveal adjacent sections immediately when user touches screen
+  window.addEventListener('touchstart', () => {
+    if (snapSections.length > 0) {
+      const currentScrollY = window.scrollY || window.pageYOffset;
+      const viewCenter = currentScrollY + window.innerHeight * 0.5;
+      let activeIdx = 0;
+      for (let i = 0; i < snapSections.length; i++) {
+        const sec = snapSections[i];
+        if (viewCenter >= sec.offsetTop && viewCenter < sec.offsetTop + sec.offsetHeight) {
+          activeIdx = i;
+          break;
+        }
+      }
+      if (activeIdx > 0) snapSections[activeIdx - 1].classList.remove('is-section-hidden');
+      if (activeIdx < snapSections.length - 1) snapSections[activeIdx + 1].classList.remove('is-section-hidden');
+    }
+  }, { passive: true });
+
+  let scrollSettleTimeout = null;
   window.addEventListener('scroll', () => {
     if (!ticking) {
       window.requestAnimationFrame(handleScroll);
       ticking = true;
     }
+    clearTimeout(scrollSettleTimeout);
+    scrollSettleTimeout = setTimeout(() => {
+      handleScroll();
+    }, 100);
   }, { passive: true });
 
   window.addEventListener('scrollend', () => {
@@ -502,19 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }, { passive: true });
     };
 
-    // 0. Scene Encounter (Section 6)
-    const encounterInner = document.querySelector('.scene-encounter .encounter-stage-container');
-    const encounterPrev = document.getElementById('inside-world');
-    const encounterNext = document.getElementById('conceptual-scene');
-    setupBoundarySwipe(encounterInner, encounterPrev, encounterNext);
-
-    // 1. Scene Conceptual (Section 7)
-    const conceptualInner = document.querySelector('.scene-conceptual .conceptual-stage-container');
-    const conceptualPrev = document.getElementById('encounter');
-    const conceptualNext = document.getElementById('journeyCarouselWrapper') || document.getElementById('hafta-0');
-    setupBoundarySwipe(conceptualInner, conceptualPrev, conceptualNext);
-
-    // 2. Scene Program Timeline (Section 13: Programın içinde neler var?)
+    // Scene Program Timeline (Section 15: Programın içinde neler var?)
     const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
     const programPrev = document.getElementById('journeyCarouselWrapper') || document.getElementById('hafta-6');
     const programNext = document.getElementById('program-ritim');
