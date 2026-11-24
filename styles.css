@@ -14695,13 +14695,21 @@ body.is-preview-mode .is-section-hidden {
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   MOBILE TYPOGRAPHY FLOOR CALIBRATION (MINIMUM 18px / .movement-text)
+   MOBILE TYPOGRAPHY FLOOR & SECTION BEHAVIOR CALIBRATION
    Applies strictly to mobile devices (<= 768px).
-   Guarantees all body texts are >= 18px (matching Section 4 paragraph 2).
-   Excludes: Headings, Footer texts, and Handwriting/scripts.
-   Larger texts remain untouched; smaller texts are elevated to 18px.
    ══════════════════════════════════════════════════════════════════════ */
+.mobile-text {
+  display: none;
+}
+
 @media (max-width: 768px) {
+  .desktop-text {
+    display: none !important;
+  }
+  .mobile-text {
+    display: inline !important;
+  }
+
   /* Section 1: Hero Subcopy */
   .scene-hero .hero-subcopy,
   html.is-mobile .scene-hero .hero-subcopy,
@@ -14724,13 +14732,32 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .scene-hero-continuation .continuation-def-core,
   .scene-hero-continuation .continuation-def-kicker,
   html.is-mobile .scene-hero-continuation .continuation-def-kicker,
+  .continuation-grid > .continuation-def-sub,
+  .scene-hero-continuation .continuation-grid > .continuation-def-sub,
   .scene-hero-continuation .continuation-def-sub,
+  html.is-mobile .scene-hero-continuation .continuation-grid > .continuation-def-sub,
   html.is-mobile .scene-hero-continuation .continuation-def-sub {
     font-size: 18px !important;
     line-height: 26px !important;
   }
 
-  /* Section 3: Recognition Closing Line */
+  /* Section 3: Recognition Initial Paragraph & Handwriting */
+  .scene-recognition .rec-line,
+  html.is-mobile .scene-recognition .rec-line {
+    font-size: 18px !important;
+    line-height: 26px !important;
+  }
+
+  .scene-recognition .rec-thought-row--first,
+  .scene-recognition .rec-thought-row--second,
+  .scene-recognition .rec-thought-phrase,
+  html.is-mobile .scene-recognition .rec-thought-row--first,
+  html.is-mobile .scene-recognition .rec-thought-row--second,
+  html.is-mobile .scene-recognition .rec-thought-phrase {
+    font-size: 48px !important;
+    line-height: 1.15 !important;
+  }
+
   .scene-recognition .rec-closing-line,
   html.is-mobile .scene-recognition .rec-closing-line {
     font-size: 18px !important;
@@ -14749,7 +14776,14 @@ body.is-preview-mode .is-section-hidden {
     line-height: 26px !important;
   }
 
-  /* Section 6: Encounter Thesis & Sub */
+  /* Section 6: Encounter Thesis, Sub & Reaction Line */
+  .scene-encounter .reaction-line,
+  html.is-mobile .scene-encounter .reaction-line,
+  .reaction-line {
+    font-size: 17px !important;
+    line-height: 25px !important;
+  }
+
   .scene-encounter .discernment-thesis,
   .scene-encounter .discernment-sub,
   html.is-mobile .scene-encounter .discernment-thesis,
@@ -14758,7 +14792,26 @@ body.is-preview-mode .is-section-hidden {
     line-height: 26px !important;
   }
 
-  /* Section 7: Conceptual Prose & Echoes */
+  /* Section 7: Conceptual Scrollable Section & Typography */
+  .scene-conceptual,
+  html.is-mobile .scene-conceptual {
+    height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: normal !important;
+  }
+
+  .scene-conceptual .conceptual-stage-container,
+  html.is-mobile .scene-conceptual .conceptual-stage-container {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+    padding: clamp(2rem, 5vh, 3.5rem) clamp(1rem, 4vw, 1.5rem) clamp(3rem, 6vh, 4rem) !important;
+  }
+
   .scene-conceptual .conceptual-lead-prose,
   .scene-conceptual .prose-p,
   .scene-conceptual .prose-accent-orange,
@@ -14777,7 +14830,7 @@ body.is-preview-mode .is-section-hidden {
     line-height: 26px !important;
   }
 
-  /* Sections 8-14: Journey Carousel Weeks Subtitle & Takeaways */
+  /* Sections 8-15: Journey Carousel Weeks Subtitle, Takeaways & Descriptions */
   .journey-carousel-track .journey-slide-subtitle,
   .journey-carousel-track .takeaway-val,
   .journey-carousel-track .takeaway-label,
@@ -14785,12 +14838,46 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .journey-carousel-track .takeaway-val,
   html.is-mobile .journey-carousel-track .takeaway-label,
   .journey-carousel-track .downward-text,
-  html.is-mobile .journey-carousel-track .downward-text {
+  html.is-mobile .journey-carousel-track .downward-text,
+  .journey-carousel-track .journey-slide-desc p,
+  .scene-journey-week .journey-slide-desc p,
+  html.is-mobile .journey-carousel-track .journey-slide-desc p,
+  html.is-mobile .scene-journey-prologue .journey-slide-desc p {
     font-size: 18px !important;
     line-height: 26px !important;
   }
 
-  /* Section 15: Program Timeline Intro & Card Body */
+  .journey-carousel-track .journey-week-container,
+  html.is-mobile .journey-carousel-track .journey-week-container,
+  .journey-week-container {
+    padding: 0px 20px 30px 20px !important;
+  }
+
+  .journey-carousel-track .journey-slide-body,
+  html.is-mobile .journey-slide-body,
+  .journey-slide-body {
+    padding: 2rem 0 !important;
+  }
+
+  /* Section 15 / 16: Program Timeline Natural Item-by-Item Scrolling */
+  .scene-program-timeline,
+  html.is-mobile .scene-program-timeline {
+    scroll-snap-align: start !important;
+    scroll-snap-stop: normal !important;
+  }
+
+  .program-timeline-item,
+  html.is-mobile .program-timeline-item {
+    scroll-snap-align: start !important;
+    scroll-snap-stop: normal !important;
+  }
+
+  .program-timeline-bottom-snap,
+  html.is-mobile .program-timeline-bottom-snap {
+    scroll-snap-align: end !important;
+    scroll-snap-stop: normal !important;
+  }
+
   .program-timeline-intro,
   .timeline-body,
   html.is-mobile .program-timeline-intro,
@@ -14799,7 +14886,13 @@ body.is-preview-mode .is-section-hidden {
     line-height: 26px !important;
   }
 
-  /* Section 16: Program Ritim Paragraphs */
+  /* Section 16 / 17: Program Ritim */
+  .scene-program-ritim .program-ritim-photo,
+  html.is-mobile .scene-program-ritim .program-ritim-photo,
+  .program-ritim-photo {
+    object-position: 25% 0px !important;
+  }
+
   .program-body-17,
   .program-body-17 p,
   html.is-mobile .program-body-17,
@@ -14808,7 +14901,7 @@ body.is-preview-mode .is-section-hidden {
     line-height: 28px !important;
   }
 
-  /* Section 17: Fit Prose Texts */
+  /* Section 17 / 18: Fit Prose Texts */
   .scene-fit .fit-p-bold,
   .scene-fit .fit-p-body,
   html.is-mobile .scene-fit .fit-p-bold,
@@ -14817,7 +14910,58 @@ body.is-preview-mode .is-section-hidden {
     line-height: 28px !important;
   }
 
-  /* Section 18: Nilüfer Narrative & More Link */
+  /* Section 18: Ben Nilüfer Sticky Photo & 710px Offset Scrollable Narrative */
+  .scene-nilufer .nilufer-photo,
+  html.is-mobile .scene-nilufer .nilufer-photo,
+  .nilufer-photo {
+    object-position: 85% 0px !important;
+  }
+
+  .nilufer-photo-picture,
+  html.is-mobile .nilufer-photo-picture {
+    transform: scale(1) !important;
+  }
+
+  .scene-nilufer,
+  html.is-mobile .scene-nilufer {
+    height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: normal !important;
+  }
+
+  .scene-nilufer .program-frame-media,
+  html.is-mobile .scene-nilufer .program-frame-media {
+    position: sticky !important;
+    top: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    height: calc(100dvh - 16px) !important;
+    z-index: 1 !important;
+  }
+
+  .scene-nilufer .nilufer-container,
+  html.is-mobile .scene-nilufer .nilufer-container {
+    position: relative !important;
+    z-index: 2 !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    padding-top: 710px !important;
+    padding-bottom: 50px !important;
+    overflow: visible !important;
+    justify-content: flex-start !important;
+  }
+
+  .scene-nilufer .nilufer-content-col,
+  html.is-mobile .scene-nilufer .nilufer-content-col {
+    background: linear-gradient(to bottom, transparent 0%, rgba(8, 10, 12, 0.88) 80px, rgba(8, 10, 12, 0.98) 100%) !important;
+    padding: 24px 16px 20px !important;
+    border-radius: 16px !important;
+  }
+
   .scene-nilufer .nilufer-narrative p,
   html.is-mobile .scene-nilufer .nilufer-narrative p,
   .scene-nilufer .nilufer-more-link,
@@ -14837,41 +14981,50 @@ body.is-preview-mode .is-section-hidden {
     line-height: 26px !important;
   }
 
-  /* Section 20: FAQ Description, Questions & Answers */
+  /* Section 20: FAQ Compact Clean Mobile View */
   .faq-section-desc,
+  .faq-section-nav,
+  .faq-section-contact-box,
   html.is-mobile .faq-section-desc,
-  .faq-contact-label,
-  html.is-mobile .faq-contact-label,
-  .faq-contact-link,
-  html.is-mobile .faq-contact-link,
+  html.is-mobile .faq-section-nav,
+  html.is-mobile .faq-section-contact-box {
+    display: none !important;
+  }
+
+  .faq-section-title,
+  html.is-mobile .faq-section-title {
+    text-transform: uppercase !important;
+    font-size: 16.5px !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.25 !important;
+    margin: 0 0 8px 0 !important;
+  }
+
   .faq-accordion-question,
-  html.is-mobile .faq-accordion-question,
+  html.is-mobile .faq-accordion-question {
+    font-size: 16.5px !important;
+    line-height: 1.35 !important;
+  }
+
   .faq-accordion-content p,
   html.is-mobile .faq-accordion-content p {
-    font-size: 18px !important;
-    line-height: 26px !important;
+    font-size: 16.5px !important;
+    line-height: 1.4 !important;
+    margin: 0 0 6px 0 !important;
   }
 
-  /* Section 21: Practical Table Rows & Purchase Summary */
-  .practical-dates-list,
-  html.is-mobile .practical-dates-list,
-  .practical-table .table-row dt,
-  .practical-table .table-row dd,
-  .table-row dt,
-  .table-row dd,
-  html.is-mobile .practical-table .table-row dt,
-  html.is-mobile .practical-table .table-row dd,
-  .table-val-primary,
-  html.is-mobile .table-val-primary,
-  .table-note,
-  html.is-mobile .table-note,
-  .purchase-summary,
-  html.is-mobile .purchase-summary {
-    font-size: 18px !important;
-    line-height: 26px !important;
+  .faq-accordion-header,
+  html.is-mobile .faq-accordion-header {
+    padding: 5px 0 !important;
   }
 
-  /* FAQ Section Mobile Expansion Guarantee (< 768px) */
+  .faq-section-grid,
+  html.is-mobile .faq-section-grid {
+    gap: 6px !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
   .scene-faq-section,
   .scene-program.scene-faq-section,
   html.is-mobile .scene-faq-section {
@@ -14880,10 +15033,80 @@ body.is-preview-mode .is-section-hidden {
     min-height: 100dvh !important;
     max-height: none !important;
     overflow: visible !important;
+    padding: 12px 0 !important;
   }
 
-  .faq-section-grid {
-    min-height: 85vh !important;
-    height: auto !important;
+  /* Section 21: Practical Information Mobile Alignment */
+  .practical-title,
+  html.is-mobile .practical-title {
+    display: none !important;
+  }
+
+  .practical-table .table-row dt,
+  html.is-mobile .practical-table .table-row dt,
+  .table-row dt,
+  html.is-mobile .table-row dt {
+    font-size: 14px !important;
+    line-height: 21px !important;
+    text-transform: uppercase !important;
+  }
+
+  .practical-table .table-row dd,
+  html.is-mobile .practical-table .table-row dd,
+  .table-row dd,
+  html.is-mobile .table-row dd {
+    font-size: 16px !important;
+    line-height: 21px !important;
+  }
+
+  .practical-table .table-note,
+  html.is-mobile .practical-table .table-note,
+  .table-note,
+  html.is-mobile .table-note {
+    text-transform: uppercase !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+    background: #ece8e1 !important;
+    padding: 2px 5px !important;
+    border-radius: 2px !important;
+    width: fit-content !important;
+    display: inline-block !important;
+    color: #111519 !important;
+  }
+
+  .practical-table,
+  html.is-mobile .practical-table {
+    margin-bottom: 0px !important;
+  }
+
+  .scene-practical .brand-statement--practical,
+  html.is-mobile .scene-practical .brand-statement--practical {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 4px 6px !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .scene-practical .brand-statement__bottom,
+  html.is-mobile .scene-practical .brand-statement__bottom {
+    flex-basis: 100% !important;
+    width: 100% !important;
+    text-align: center !important;
+    display: block !important;
+    margin-top: 2px !important;
+  }
+
+  .practical-dates-list,
+  html.is-mobile .practical-dates-list,
+  .table-val-primary,
+  html.is-mobile .table-val-primary,
+  .purchase-summary,
+  html.is-mobile .purchase-summary {
+    font-size: 18px !important;
+    line-height: 26px !important;
   }
 }

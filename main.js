@@ -263,7 +263,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const activeSec = snapSections[activeIdx];
       const activeTop = activeSec.offsetTop;
-      const isSettled = Math.abs(currentScrollY - activeTop) <= 60;
+      const activeBottom = activeTop + activeSec.offsetHeight - window.innerHeight;
+      const isSettled = (activeSec.offsetHeight <= window.innerHeight + 10)
+        ? Math.abs(currentScrollY - activeTop) <= 60
+        : (Math.abs(currentScrollY - activeTop) <= 60 || Math.abs(currentScrollY - activeBottom) <= 60 || (currentScrollY > activeTop + 60 && currentScrollY < activeBottom - 60));
 
       for (let i = 0; i < snapSections.length; i++) {
         const sec = snapSections[i];
@@ -429,21 +432,39 @@ document.addEventListener('DOMContentLoaded', () => {
     ticking = false;
   };
 
-  // Touch initiation: reveal adjacent sections immediately when user touches screen
-  window.addEventListener('touchstart', () => {
-    if (snapSections.length > 0) {
-      const currentScrollY = window.scrollY || window.pageYOffset;
-      const viewCenter = currentScrollY + window.innerHeight * 0.5;
-      let activeIdx = 0;
-      for (let i = 0; i < snapSections.length; i++) {
-        const sec = snapSections[i];
-        if (viewCenter >= sec.offsetTop && viewCenter < sec.offsetTop + sec.offsetHeight) {
-          activeIdx = i;
-          break;
+  // Touch directional detection: only reveal vertical neighbor sections during genuine VERTICAL scroll,
+  // keeping vertical neighbors hidden while user swipes horizontally through weeks or testimonials.
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  window.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length > 0) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!e.touches || e.touches.length === 0) return;
+    const deltaX = Math.abs(e.touches[0].clientX - touchStartX);
+    const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
+
+    // Only unhide vertical neighbors if movement is genuinely vertical (deltaY > deltaX and deltaY > 8)
+    if (deltaY > deltaX && deltaY > 8) {
+      if (snapSections.length > 0) {
+        const currentScrollY = window.scrollY || window.pageYOffset;
+        const viewCenter = currentScrollY + window.innerHeight * 0.5;
+        let activeIdx = 0;
+        for (let i = 0; i < snapSections.length; i++) {
+          const sec = snapSections[i];
+          if (viewCenter >= sec.offsetTop && viewCenter < sec.offsetTop + sec.offsetHeight) {
+            activeIdx = i;
+            break;
+          }
         }
+        if (activeIdx > 0) snapSections[activeIdx - 1].classList.remove('is-section-hidden');
+        if (activeIdx < snapSections.length - 1) snapSections[activeIdx + 1].classList.remove('is-section-hidden');
       }
-      if (activeIdx > 0) snapSections[activeIdx - 1].classList.remove('is-section-hidden');
-      if (activeIdx < snapSections.length - 1) snapSections[activeIdx + 1].classList.remove('is-section-hidden');
     }
   }, { passive: true });
 
@@ -464,69 +485,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 
   handleScroll();
-
-  // ══════════════════════════════════════════════════════════════════════
-  // UNIVERSAL MOBILE: SMART BOUNDARY SWAP (CONCEPTUAL & PROGRAM TIMELINE)
-  // 1. Kart/bölüm içi doğal ve pürüzsüz kayar.
-  // 2. İçerik sonundayken aşağı kaydırma -> sonraki bölüme geçer.
-  // 3. İçerik başındayken yukarı kaydırma -> önceki bölüme döner.
-  // ══════════════════════════════════════════════════════════════════════
-  if (isMobile) {
-    const setupBoundarySwipe = (container, prevEl, nextEl) => {
-      if (!container || !prevEl || !nextEl) return;
-
-      let touchStartY = 0;
-      let touchStartX = 0;
-      let initialScrollTop = 0;
-      let isTransitioning = false;
-
-      container.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
-        touchStartY = e.touches[0].clientY;
-        touchStartX = e.touches[0].clientX;
-        initialScrollTop = container.scrollTop;
-      }, { passive: true });
-
-      container.addEventListener('touchend', (e) => {
-        if (isTransitioning) return;
-        const touchEndY = e.changedTouches[0].clientY;
-        const touchEndX = e.changedTouches[0].clientX;
-        const deltaY = touchStartY - touchEndY; // > 0: swipe up (scroll down), < 0: swipe down (scroll up)
-        const deltaX = Math.abs(touchStartX - touchEndX);
-
-        if (deltaX > Math.abs(deltaY)) return;
-
-        const threshold = 40;
-        const maxScroll = container.scrollHeight - container.clientHeight;
-        const isAtBottom = initialScrollTop >= (maxScroll - 10);
-        const isAtTop = initialScrollTop <= 10;
-
-        const scrollToSection = (target) => {
-          if (!target) return;
-          if (target.classList.contains('is-section-hidden')) {
-            target.classList.remove('is-section-hidden');
-          }
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-
-        if (deltaY > threshold && isAtBottom) {
-          isTransitioning = true;
-          scrollToSection(nextEl);
-          setTimeout(() => { isTransitioning = false; }, 700);
-        } else if (deltaY < -threshold && isAtTop) {
-          isTransitioning = true;
-          scrollToSection(prevEl);
-          setTimeout(() => { isTransitioning = false; }, 700);
-        }
-      }, { passive: true });
-    };
-
-    // Scene Program Timeline (Section 15: Programın içinde neler var?)
-    const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
-    const programPrev = document.getElementById('journeyCarouselWrapper') || document.getElementById('hafta-6');
-    const programNext = document.getElementById('program-ritim');
-    setupBoundarySwipe(programInner, programPrev, programNext);
-  }
 
   // Smooth scroll for internal anchor links (excluding FAQ and Checkout modal triggers and pending destinations)
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -892,17 +850,6 @@ document.addEventListener('DOMContentLoaded', () => {
         navigateFromMobileMenu(target, resetCarousel);
       });
     });
-
-    // FAQ handler: Close mobile menu cleanly first, then open FAQ modal
-    if (mobileNavFaqBtn) {
-      mobileNavFaqBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        closeMobileNav({ restoreScroll: true });
-        setTimeout(() => {
-          openFaqModal('all');
-        }, 180);
-      });
-    }
 
     // Pending legal & contact links (prevent default; do not silently redirect)
     const pendingLinks = mobileNavOverlay.querySelectorAll('[data-pending="true"]');
