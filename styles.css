@@ -14809,7 +14809,8 @@ body.is-preview-mode .is-section-hidden {
     height: auto !important;
     min-height: 100dvh !important;
     overflow: visible !important;
-    padding: clamp(2rem, 5vh, 3.5rem) clamp(1rem, 4vw, 1.5rem) clamp(3rem, 6vh, 4rem) !important;
+    padding: clamp(2rem, 5vh, 3.5rem) clamp(1rem, 4vw, 1.5rem) 25vh !important;
+    padding-bottom: 25vh !important;
   }
 
   .scene-conceptual .conceptual-lead-prose,
@@ -14862,8 +14863,15 @@ body.is-preview-mode .is-section-hidden {
   /* Section 15 / 16: Program Timeline Natural Item-by-Item Scrolling */
   .scene-program-timeline,
   html.is-mobile .scene-program-timeline {
+    height: auto !important;
+    overflow: visible !important;
     scroll-snap-align: start !important;
     scroll-snap-stop: normal !important;
+  }
+
+  .scene-program-timeline .program-timeline-container,
+  html.is-mobile .scene-program-timeline .program-timeline-container {
+    padding-bottom: 25vh !important;
   }
 
   .program-timeline-item,
@@ -14874,8 +14882,12 @@ body.is-preview-mode .is-section-hidden {
 
   .program-timeline-bottom-snap,
   html.is-mobile .program-timeline-bottom-snap {
+    display: block !important;
+    height: 25vh !important;
+    width: 100% !important;
     scroll-snap-align: end !important;
     scroll-snap-stop: normal !important;
+    pointer-events: none !important;
   }
 
   .program-timeline-intro,
@@ -14910,78 +14922,241 @@ body.is-preview-mode .is-section-hidden {
     line-height: 28px !important;
   }
 
-  /* Section 18: Ben Nilüfer Sticky Photo & 710px Offset Scrollable Narrative */
-  .scene-nilufer .nilufer-photo,
-  html.is-mobile .scene-nilufer .nilufer-photo,
-  .nilufer-photo {
-    object-position: 85% 0px !important;
-  }
-
-  .nilufer-photo-picture,
-  html.is-mobile .nilufer-photo-picture {
-    transform: scale(1) !important;
-  }
-
+  /* Section 18: Ben Nilüfer Framed Portrait & Narrative (ss1 Target Alignment) */
   .scene-nilufer,
   html.is-mobile .scene-nilufer {
-    height: auto !important;
-    min-height: 100vh !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
     min-height: 100dvh !important;
-    max-height: none !important;
-    overflow: visible !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
     scroll-snap-align: start !important;
-    scroll-snap-stop: normal !important;
+    scroll-snap-stop: always !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    background-color: #000000 !important;
   }
 
   .scene-nilufer .program-frame-media,
   html.is-mobile .scene-nilufer .program-frame-media {
-    position: sticky !important;
-    top: 8px !important;
-    left: 8px !important;
-    right: 8px !important;
-    height: calc(100dvh - 16px) !important;
+    position: absolute !important;
+    inset: 8px !important;
+    width: calc(100% - 16px) !important;
+    height: calc(100% - 16px) !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    background: #000000 !important;
     z-index: 1 !important;
+  }
+
+  .scene-nilufer .nilufer-image-wrap,
+  html.is-mobile .scene-nilufer .nilufer-image-wrap {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .scene-nilufer .nilufer-photo-picture,
+  html.is-mobile .scene-nilufer .nilufer-photo-picture {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    transform: none !important;
+  }
+
+  .scene-nilufer .nilufer-photo,
+  html.is-mobile .scene-nilufer .nilufer-photo,
+  .nilufer-photo {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: 85% 0px !important;
+    opacity: 1 !important;
+    transform: none !important;
+    display: block !important;
+    filter: contrast(1.05) brightness(0.95) !important;
+  }
+
+  .scene-nilufer .nilufer-gradient-overlay,
+  html.is-mobile .scene-nilufer .nilufer-gradient-overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    background: linear-gradient(
+      to bottom,
+      rgba(8, 10, 12, 0.05) 0%,
+      rgba(8, 10, 12, 0.25) 35%,
+      rgba(8, 10, 12, 0.88) 65%,
+      rgba(8, 10, 12, 0.98) 100%
+    ) !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
   }
 
   .scene-nilufer .nilufer-container,
   html.is-mobile .scene-nilufer .nilufer-container {
     position: relative !important;
-    z-index: 2 !important;
-    height: auto !important;
-    min-height: 100dvh !important;
-    padding-top: 710px !important;
-    padding-bottom: 50px !important;
-    overflow: visible !important;
-    justify-content: flex-start !important;
+    z-index: 3 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 1.25rem 1.25rem !important;
+    padding-top: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
   }
 
   .scene-nilufer .nilufer-content-col,
   html.is-mobile .scene-nilufer .nilufer-content-col {
-    background: linear-gradient(to bottom, transparent 0%, rgba(8, 10, 12, 0.88) 80px, rgba(8, 10, 12, 0.98) 100%) !important;
-    padding: 24px 16px 20px !important;
-    border-radius: 16px !important;
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .scene-nilufer .program-title-34,
+  html.is-mobile .scene-nilufer .program-title-34 {
+    font-size: 21px !important;
+    line-height: 1.3 !important;
+    margin: 0 0 8px 0 !important;
+    color: #ffffff !important;
+    letter-spacing: -0.01em !important;
+  }
+
+  .scene-nilufer .nilufer-narrative,
+  html.is-mobile .scene-nilufer .nilufer-narrative {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
   }
 
   .scene-nilufer .nilufer-narrative p,
-  html.is-mobile .scene-nilufer .nilufer-narrative p,
+  html.is-mobile .scene-nilufer .nilufer-narrative p {
+    font-size: 13.5px !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+    color: rgba(246, 243, 237, 0.95) !important;
+  }
+
+  .scene-nilufer .nilufer-more-wrap,
+  html.is-mobile .scene-nilufer .nilufer-more-wrap {
+    margin-top: 4px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
   .scene-nilufer .nilufer-more-link,
   html.is-mobile .scene-nilufer .nilufer-more-link {
-    font-size: 18px !important;
-    line-height: 26px !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    color: #C07F53 !important;
+    text-decoration: none !important;
   }
 
-  /* Section 19: Testimonials Quote, Author & Role */
+  /* Section 19: Testimonials Card Expansion & Space Reduction (ss3, ss4) */
+  .scene-testimonials.final-testi-section,
+  html.is-mobile .scene-testimonials.final-testi-section {
+    border: none !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    padding: clamp(10px, 1.8vh, 18px) 0 clamp(8px, 1.5vh, 14px) 0 !important;
+    justify-content: center !important;
+  }
+
+  .final-testi-header,
+  html.is-mobile .final-testi-header {
+    margin-bottom: 8px !important;
+  }
+
+  .final-testi-card,
+  html.is-mobile .final-testi-card {
+    height: clamp(380px, 58vh, 480px) !important;
+    min-height: 380px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  .final-testi-media,
+  html.is-mobile .final-testi-media {
+    height: clamp(140px, 22vh, 180px) !important;
+    min-height: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .final-testi-content,
+  html.is-mobile .final-testi-content {
+    padding: 14px 16px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    flex: 1 !important;
+  }
+
+  .final-testi-quote-wrap,
+  html.is-mobile .final-testi-quote-wrap {
+    flex: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
   .final-testi-quote,
-  html.is-mobile .final-testi-quote,
+  html.is-mobile .final-testi-quote {
+    font-size: 16px !important;
+    line-height: 1.45 !important;
+  }
+
+  .final-testi-card-footer,
+  html.is-mobile .final-testi-card-footer {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 2px 8px !important;
+  }
+
   .final-testi-author,
-  html.is-mobile .final-testi-author,
+  html.is-mobile .final-testi-author {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+  }
+
   .final-testi-role,
   html.is-mobile .final-testi-role {
-    font-size: 18px !important;
-    line-height: 26px !important;
+    font-size: 15px !important;
+    color: rgba(17, 21, 25, 0.6) !important;
   }
 
-  /* Section 20: FAQ Compact Clean Mobile View */
+  /* Section 20: FAQ Compact Clean Mobile View & Border Elimination */
+  .scene-faq-section,
+  .scene-program.scene-faq-section,
+  html.is-mobile .scene-faq-section {
+    border: none !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 12px 0 !important;
+  }
+
   .faq-section-desc,
   .faq-section-nav,
   .faq-section-contact-box,
@@ -14994,7 +15169,7 @@ body.is-preview-mode .is-section-hidden {
   .faq-section-title,
   html.is-mobile .faq-section-title {
     text-transform: uppercase !important;
-    font-size: 16.5px !important;
+    font-size: 15.5px !important;
     letter-spacing: 0.04em !important;
     line-height: 1.25 !important;
     margin: 0 0 8px 0 !important;
@@ -15002,44 +15177,69 @@ body.is-preview-mode .is-section-hidden {
 
   .faq-accordion-question,
   html.is-mobile .faq-accordion-question {
-    font-size: 16.5px !important;
+    font-size: 15.5px !important;
     line-height: 1.35 !important;
   }
 
   .faq-accordion-content p,
   html.is-mobile .faq-accordion-content p {
-    font-size: 16.5px !important;
+    font-size: 15.5px !important;
     line-height: 1.4 !important;
     margin: 0 0 6px 0 !important;
   }
 
   .faq-accordion-header,
   html.is-mobile .faq-accordion-header {
-    padding: 5px 0 !important;
+    padding: 4px 0 !important;
   }
 
   .faq-section-grid,
   html.is-mobile .faq-section-grid {
-    gap: 6px !important;
+    gap: 4px !important;
     min-height: 0 !important;
     height: auto !important;
-  }
-
-  .scene-faq-section,
-  .scene-program.scene-faq-section,
-  html.is-mobile .scene-faq-section {
-    height: auto !important;
-    min-height: 100vh !important;
-    min-height: 100dvh !important;
-    max-height: none !important;
-    overflow: visible !important;
-    padding: 12px 0 !important;
   }
 
   /* Section 21: Practical Information Mobile Alignment */
   .practical-title,
   html.is-mobile .practical-title {
     display: none !important;
+  }
+
+  .scene-practical .practical-motto-date,
+  html.is-mobile .scene-practical .practical-motto-date {
+    display: none !important;
+  }
+
+  .scene-practical .brand-statement--practical,
+  html.is-mobile .scene-practical .brand-statement--practical {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 4px 6px !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .scene-practical .brand-statement--practical .brand-statement__top,
+  .scene-practical .brand-statement--practical .brand-statement__bottom,
+  html.is-mobile .scene-practical .brand-statement--practical .brand-statement__top,
+  html.is-mobile .scene-practical .brand-statement--practical .brand-statement__bottom {
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+    font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif !important;
+    font-weight: 500 !important;
+  }
+
+  .scene-practical .brand-statement__bottom,
+  html.is-mobile .scene-practical .brand-statement__bottom {
+    flex-basis: 100% !important;
+    width: 100% !important;
+    text-align: center !important;
+    display: block !important;
+    margin-top: 2px !important;
   }
 
   .practical-table .table-row dt,
@@ -15055,8 +15255,8 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .practical-table .table-row dd,
   .table-row dd,
   html.is-mobile .table-row dd {
-    font-size: 16px !important;
-    line-height: 21px !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
   }
 
   .practical-table .table-note,
@@ -15079,34 +15279,29 @@ body.is-preview-mode .is-section-hidden {
     margin-bottom: 0px !important;
   }
 
-  .scene-practical .brand-statement--practical,
-  html.is-mobile .scene-practical .brand-statement--practical {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: baseline !important;
-    justify-content: center !important;
-    flex-wrap: wrap !important;
-    gap: 4px 6px !important;
-    margin: 0 !important;
-    width: 100% !important;
-  }
-
-  .scene-practical .brand-statement__bottom,
-  html.is-mobile .scene-practical .brand-statement__bottom {
-    flex-basis: 100% !important;
-    width: 100% !important;
-    text-align: center !important;
-    display: block !important;
-    margin-top: 2px !important;
+  .practical-purchase-block .price-main,
+  html.is-mobile .practical-purchase-block .price-main,
+  .price-main {
+    font-size: 20px !important;
   }
 
   .practical-dates-list,
   html.is-mobile .practical-dates-list,
   .table-val-primary,
-  html.is-mobile .table-val-primary,
+  html.is-mobile .table-val-primary {
+    font-size: 16px !important;
+    line-height: 24px !important;
+  }
+
   .purchase-summary,
   html.is-mobile .purchase-summary {
-    font-size: 18px !important;
-    line-height: 26px !important;
+    font-size: 16px !important;
+    line-height: 24px !important;
+  }
+
+  .scene-practical .purchase-cta-wrap,
+  html.is-mobile .scene-practical .purchase-cta-wrap {
+    margin-top: 0px !important;
+    padding-bottom: 15px !important;
   }
 }
