@@ -423,29 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       if (document.documentElement.classList.contains('is-theme-journey')) {
         document.documentElement.classList.remove('is-theme-journey');
-        if (!isNiluferActive && metaTheme) metaTheme.setAttribute('content', '#ffffff');
-      }
-    }
-
-    // Dynamic Deep Black theme for Nilüfer Section
-    const niluferSection = document.getElementById('nilufer');
-    let isNiluferActive = false;
-    if (niluferSection) {
-      const nRect = niluferSection.getBoundingClientRect();
-      if (nRect.top < vh * 0.7 && nRect.bottom > vh * 0.3) {
-        isNiluferActive = true;
-      }
-    }
-
-    if (isNiluferActive) {
-      if (!document.documentElement.classList.contains('is-theme-nilufer')) {
-        document.documentElement.classList.add('is-theme-nilufer');
-        if (metaTheme) metaTheme.setAttribute('content', '#080A0C');
-      }
-    } else {
-      if (document.documentElement.classList.contains('is-theme-nilufer')) {
-        document.documentElement.classList.remove('is-theme-nilufer');
-        if (!isDarkActive && metaTheme) metaTheme.setAttribute('content', '#ffffff');
+        if (metaTheme) metaTheme.setAttribute('content', '#ffffff');
       }
     }
 
@@ -454,8 +432,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ticking = false;
   };
 
-  // Touch directional detection: reveal vertical neighbor sections so native scroll-snap targeting succeeds,
-  // while keeping vertical neighbors hidden while user swipes horizontally through weeks or testimonials.
+  // Touch directional detection: only reveal vertical neighbor sections during genuine VERTICAL scroll,
+  // keeping vertical neighbors hidden while user swipes horizontally through weeks or testimonials.
   let touchStartX = 0;
   let touchStartY = 0;
 
@@ -463,21 +441,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.touches && e.touches.length > 0) {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
-
-      if (snapSections.length > 0) {
-        const currentScrollY = window.scrollY || window.pageYOffset;
-        const viewCenter = currentScrollY + window.innerHeight * 0.5;
-        let activeIdx = 0;
-        for (let i = 0; i < snapSections.length; i++) {
-          const sec = snapSections[i];
-          if (viewCenter >= sec.offsetTop && viewCenter < sec.offsetTop + sec.offsetHeight) {
-            activeIdx = i;
-            break;
-          }
-        }
-        if (activeIdx > 0) snapSections[activeIdx - 1].classList.remove('is-section-hidden');
-        if (activeIdx < snapSections.length - 1) snapSections[activeIdx + 1].classList.remove('is-section-hidden');
-      }
     }
   }, { passive: true });
 
@@ -486,8 +449,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const deltaX = Math.abs(e.touches[0].clientX - touchStartX);
     const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
 
-    // Only unhide vertical neighbors if movement is genuinely vertical (deltaY > deltaX and deltaY > 8)
-    if (deltaY > deltaX && deltaY > 8) {
+    // Only unhide vertical neighbors if movement is genuinely vertical (deltaY > deltaX and deltaY > 15)
+    if (deltaY > deltaX && deltaY > 15) {
       if (snapSections.length > 0) {
         const currentScrollY = window.scrollY || window.pageYOffset;
         const viewCenter = currentScrollY + window.innerHeight * 0.5;
@@ -2086,38 +2049,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
-  // ═══════════════════════════════════════════════════════════
-  // PROGRAM TIMELINE TO PROGRAM RİTİM BOUNDARY SWIPE
-  // Ensures upward swipe at the end of Program Timeline swaps smoothly to Programın Ritmi
-  // ═══════════════════════════════════════════════════════════
-  const initProgramTimelineSwipe = () => {
-    const timelineSec = document.querySelector('.scene-program-timeline');
-    if (!timelineSec) return;
-
-    let tlStartY = 0;
-    timelineSec.addEventListener('touchstart', (e) => {
-      if (e.touches && e.touches.length > 0) {
-        tlStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    timelineSec.addEventListener('touchend', (e) => {
-      if (!e.changedTouches || e.changedTouches.length === 0) return;
-      const deltaY = tlStartY - e.changedTouches[0].clientY;
-      const rect = timelineSec.getBoundingClientRect();
-      // When at the bottom boundary of the timeline and user swipes up
-      if (rect.bottom <= window.innerHeight + 150 && deltaY > 30) {
-        const ritimSec = document.querySelector('.scene-program-ritim');
-        if (ritimSec) {
-          ritimSec.classList.remove('is-section-hidden');
-          ritimSec.scrollIntoView({ behavior: 'smooth' });
-        }
-      }
-    }, { passive: true });
-  };
-
   initCookiePreferencesModal();
   initTestimonialsCarousel();
   initConditionsModal();
-  initProgramTimelineSwipe();
 });

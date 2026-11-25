@@ -1013,6 +1013,10 @@ top: -51vh;
   filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.45)) contrast(98%);
 }
 
+.hero-handwritten-text {
+  display: none;
+}
+
 /* ───────────────────────────────────────────────────────────
    RIGHT FIELD: Brand Statement + EVDEKİ SES + Subcopy + CTA
    ─────────────────────────────────────────────────────────── */
@@ -8076,13 +8080,10 @@ body.modal-open .floating-chat-anchor {
   /* ═══════════════════════════════════════════════════════════
      JOURNEY CAROUSEL (6 HAFTA) FULL-HEIGHT MOBILE ENGINE
      ═══════════════════════════════════════════════════════════ */
-  /* Deep Black Theme for Journey Slides & Nilüfer Slide (Removes harsh white contrast at status bar & URL bar) */
+  /* Deep Black Theme for Journey Slides (Removes harsh white contrast at status bar & URL bar) */
   html.is-theme-journey,
   html.is-theme-journey body,
-  html.is-theme-journey main,
-  html.is-theme-nilufer,
-  html.is-theme-nilufer body,
-  html.is-theme-nilufer main {
+  html.is-theme-journey main {
     background-color: var(--bg-dark-0) !important;
   }
 
@@ -14711,7 +14712,28 @@ body.is-preview-mode .is-section-hidden {
     display: inline !important;
   }
 
-  /* Section 1: Hero Subcopy */
+  /* Section 1: Hero Handwritten Text & Subcopy */
+  .hero-handwritten-img,
+  html.is-mobile .hero-handwritten-img {
+    display: none !important;
+  }
+
+  .hero-handwritten-text,
+  html.is-mobile .hero-handwritten-text {
+    display: block !important;
+    font-family: 'ekinBOHO', cursive, sans-serif !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.2px !important;
+    font-size: 40.1px !important;
+    line-height: 37px !important;
+    color: rgb(226, 91, 1) !important;
+    rotate: -5deg !important;
+    text-shadow: rgb(98, 39, 0) 0.4px 0px !important;
+    margin: 0 auto !important;
+    text-align: left !important;
+    width: fit-content !important;
+  }
+
   .scene-hero .hero-subcopy,
   html.is-mobile .scene-hero .hero-subcopy,
   .scene-hero .hero-subcopy-phrase,
@@ -14720,7 +14742,18 @@ body.is-preview-mode .is-section-hidden {
     line-height: 26px !important;
   }
 
-  /* Section 2: Continuation Body, Evidence & Definition Texts */
+  /* Section 2: Continuation Body, Spacing, Evidence & Definition Texts */
+  .scene-hero-continuation .continuation-grid,
+  html.is-mobile .scene-hero-continuation .continuation-grid {
+    margin: 14px auto 0 !important;
+    gap: 12px !important;
+  }
+
+  .scene-hero-continuation .continuation-pivot-1,
+  html.is-mobile .scene-hero-continuation .continuation-pivot-1 {
+    margin-bottom: 20px !important;
+  }
+
   .scene-hero-continuation .continuation-body-evidence,
   html.is-mobile .scene-hero-continuation .continuation-body-evidence,
   .scene-hero-continuation .continuation-pivot-1,
@@ -14766,7 +14799,7 @@ body.is-preview-mode .is-section-hidden {
     max-width: 320px !important;
   }
 
-  /* Section 5: Inside World Stream Texts */
+  /* Section 5: Inside World Stream Texts & Bold Orange Accent */
   .scene-inside-world .form-stream-item,
   .scene-inside-world .forms-stream-second,
   .scene-inside-world .forms-stream-open,
@@ -14775,6 +14808,11 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .scene-inside-world .forms-stream-open {
     font-size: 18px !important;
     line-height: 26px !important;
+  }
+
+  .scene-inside-world .release-headline-italic,
+  html.is-mobile .scene-inside-world .release-headline-italic {
+    font-weight: 700 !important;
   }
 
   /* Section 6: Encounter Thesis, Sub & Reaction Line */
@@ -14791,6 +14829,11 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .scene-encounter .discernment-sub {
     font-size: 18px !important;
     line-height: 26px !important;
+  }
+
+  .scene-encounter .discernment-sub,
+  html.is-mobile .scene-encounter .discernment-sub {
+    font-weight: 700 !important;
   }
 
   /* Section 7: Conceptual Scrollable Section & Typography */
@@ -14830,6 +14873,21 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .scene-conceptual .closing-accent {
     font-size: 18px !important;
     line-height: 26px !important;
+  }
+
+  .scene-conceptual .prose-accent-orange,
+  html.is-mobile .scene-conceptual .prose-accent-orange {
+    font-weight: 700 !important;
+  }
+
+  .scene-conceptual .conceptual-echoes-group > .prose-p,
+  html.is-mobile .scene-conceptual .conceptual-echoes-group > .prose-p {
+    margin-bottom: 20px !important;
+  }
+
+  .scene-conceptual .closing-accent,
+  html.is-mobile .scene-conceptual .closing-accent {
+    font-weight: 700 !important;
   }
 
   /* Sections 8-15: Journey Carousel Weeks Subtitle, Takeaways & Descriptions */
@@ -14872,7 +14930,7 @@ body.is-preview-mode .is-section-hidden {
 
   .scene-program-timeline .program-timeline-container,
   html.is-mobile .scene-program-timeline .program-timeline-container {
-    padding-bottom: 25vh !important;
+    padding-bottom: clamp(2rem, 5vh, 4rem) !important;
   }
 
   .program-timeline-item,
@@ -14883,14 +14941,7 @@ body.is-preview-mode .is-section-hidden {
 
   .program-timeline-bottom-snap,
   html.is-mobile .program-timeline-bottom-snap {
-    display: block !important;
-    position: relative !important;
-    height: 25vh !important;
-    width: 100% !important;
-    visibility: visible !important;
-    scroll-snap-align: end !important;
-    scroll-snap-stop: normal !important;
-    pointer-events: none !important;
+    display: none !important;
   }
 
   .program-timeline-intro,
@@ -14933,26 +14984,13 @@ body.is-preview-mode .is-section-hidden {
     height: 100dvh !important;
     min-height: 100dvh !important;
     max-height: 100dvh !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     scroll-snap-align: start !important;
     scroll-snap-stop: always !important;
     position: relative !important;
     box-sizing: border-box !important;
     padding: 0 !important;
     background-color: #080A0C !important;
-  }
-
-  .scene-nilufer::after,
-  html.is-mobile .scene-nilufer::after {
-    content: '' !important;
-    position: absolute !important;
-    left: 0 !important;
-    right: 0 !important;
-    top: 100% !important;
-    height: 100vh !important;
-    background-color: #080A0C !important;
-    pointer-events: none !important;
-    z-index: 10 !important;
   }
 
   .scene-nilufer .program-frame-media,
@@ -15096,14 +15134,18 @@ body.is-preview-mode .is-section-hidden {
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    padding: clamp(14px, 2.5vh, 22px) 0 clamp(12px, 2vh, 18px) 0 !important;
+    padding: clamp(10px, 1.8vh, 16px) 0 clamp(8px, 1.5vh, 14px) 0 !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
+    background-color: #ffffff !important;
+    position: relative !important;
+    z-index: 2 !important;
   }
 
   .final-testi-header,
   html.is-mobile .final-testi-header {
-    margin-bottom: 0 !important;
+    margin-bottom: 4px !important;
+    flex-shrink: 0 !important;
   }
 
   .final-testi-title,
@@ -15124,10 +15166,10 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .final-carousel-fullwidth-viewport {
     flex: 1 !important;
     display: flex !important;
-    align-items: center !important;
+    align-items: stretch !important;
     min-height: 0 !important;
-    padding: 6px 0 !important;
-    margin: 0 !important;
+    padding: 0 !important;
+    margin: 4px 0 !important;
   }
 
   .final-carousel-track,
@@ -15139,17 +15181,18 @@ body.is-preview-mode .is-section-hidden {
   .final-testi-card,
   html.is-mobile .final-testi-card {
     height: 100% !important;
-    max-height: clamp(400px, 60vh, 520px) !important;
+    max-height: none !important;
     flex: 0 0 86vw !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
     border-radius: 14px !important;
+    box-sizing: border-box !important;
   }
 
   .final-testi-media,
   html.is-mobile .final-testi-media {
-    height: clamp(140px, 22vh, 175px) !important;
+    height: clamp(130px, 20vh, 170px) !important;
     min-height: 0 !important;
     flex-shrink: 0 !important;
   }
@@ -15160,7 +15203,7 @@ body.is-preview-mode .is-section-hidden {
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    padding: 16px 18px 14px !important;
+    padding: 14px 16px 12px !important;
     min-height: 0 !important;
   }
 
@@ -15168,27 +15211,28 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .final-testi-quote-wrap {
     flex: 1 !important;
     display: flex !important;
-    align-items: center !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
     min-height: 0 !important;
     overflow: hidden !important;
   }
 
   .final-testi-quote,
   html.is-mobile .final-testi-quote {
-    font-size: 16.5px !important;
-    line-height: 1.48 !important;
+    font-size: 16px !important;
+    line-height: 1.45 !important;
     color: #15181b !important;
   }
 
   .final-testi-card-footer,
   html.is-mobile .final-testi-card-footer {
-    margin-top: 10px !important;
+    margin-top: 8px !important;
     padding-top: 8px !important;
     display: flex !important;
     align-items: baseline !important;
     justify-content: space-between !important;
     flex-wrap: wrap !important;
-    gap: 2px 8px !important;
+    gap: 4px 8px !important;
     flex-shrink: 0 !important;
   }
 
@@ -15196,6 +15240,7 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .final-testi-author {
     font-size: 16px !important;
     font-weight: 600 !important;
+    margin-right: 8px !important;
   }
 
   .final-testi-role,
@@ -15206,7 +15251,7 @@ body.is-preview-mode .is-section-hidden {
 
   .final-testi-footer,
   html.is-mobile .final-testi-footer {
-    margin-top: 0 !important;
+    margin-top: 4px !important;
     padding: 0 !important;
     flex-shrink: 0 !important;
   }
@@ -15280,11 +15325,6 @@ body.is-preview-mode .is-section-hidden {
     display: none !important;
   }
 
-  .scene-practical .practical-motto-date,
-  html.is-mobile .scene-practical .practical-motto-date {
-    display: none !important;
-  }
-
   .scene-practical .brand-statement--practical,
   html.is-mobile .scene-practical .brand-statement--practical {
     display: flex !important;
@@ -15299,10 +15339,10 @@ body.is-preview-mode .is-section-hidden {
 
   .scene-practical .brand-statement--practical .brand-statement__top,
   html.is-mobile .scene-practical .brand-statement--practical .brand-statement__top {
-    font-size: 20px !important;
+    font-size: 22px !important;
     line-height: 1.25 !important;
     font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif !important;
-    font-weight: 200 !important;
+    font-weight: 300 !important;
     letter-spacing: 0.05em !important;
     text-align: center !important;
     color: #111519 !important;
@@ -15310,11 +15350,11 @@ body.is-preview-mode .is-section-hidden {
 
   .scene-practical .brand-statement--practical .brand-statement__script,
   html.is-mobile .scene-practical .brand-statement--practical .brand-statement__script {
-    font-size: 54px !important;
+    font-size: 60px !important;
     line-height: 0.95 !important;
     font-family: 'ekinBOHO' !important;
     font-weight: 400 !important;
-    margin: -4px 0 -6px 0 !important;
+    margin: -2px 0 -4px 0 !important;
     text-align: center !important;
     color: #111519 !important;
     display: block !important;
@@ -15322,10 +15362,10 @@ body.is-preview-mode .is-section-hidden {
 
   .scene-practical .brand-statement--practical .brand-statement__bottom,
   html.is-mobile .scene-practical .brand-statement--practical .brand-statement__bottom {
-    font-size: 20px !important;
+    font-size: 25px !important;
     line-height: 1.25 !important;
     font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif !important;
-    font-weight: 200 !important;
+    font-weight: 300 !important;
     letter-spacing: 0.08em !important;
     text-align: center !important;
     color: #111519 !important;
@@ -15335,12 +15375,24 @@ body.is-preview-mode .is-section-hidden {
     display: block !important;
   }
 
+  .scene-practical .practical-motto-date,
+  html.is-mobile .scene-practical .practical-motto-date {
+    display: block !important;
+    font-size: 18px !important;
+    line-height: 1.2 !important;
+    margin-top: 6px !important;
+    margin-bottom: 6px !important;
+    color: rgba(17, 21, 25, 0.72) !important;
+    text-align: center !important;
+    width: 100% !important;
+  }
+
   .practical-table .table-row dt,
   html.is-mobile .practical-table .table-row dt,
   .table-row dt,
   html.is-mobile .table-row dt {
-    font-size: 14px !important;
-    line-height: 21px !important;
+    font-size: 13px !important;
+    line-height: 20px !important;
     text-transform: uppercase !important;
   }
 
@@ -15377,6 +15429,18 @@ body.is-preview-mode .is-section-hidden {
     font-size: 20px !important;
   }
 
+  .practical-purchase-block .price-sub,
+  .practical-purchase-block .price-installment,
+  html.is-mobile .practical-purchase-block .price-sub,
+  html.is-mobile .practical-purchase-block .price-installment {
+    font-size: 15px !important;
+  }
+
+  .purchase-price-row,
+  html.is-mobile .purchase-price-row {
+    gap: 5px !important;
+  }
+
   .practical-dates-list,
   html.is-mobile .practical-dates-list,
   .table-val-primary,
@@ -15387,13 +15451,18 @@ body.is-preview-mode .is-section-hidden {
 
   .purchase-summary,
   html.is-mobile .purchase-summary {
-    font-size: 16px !important;
-    line-height: 24px !important;
+    font-size: 15px !important;
+    line-height: 22px !important;
   }
 
   .scene-practical .purchase-cta-wrap,
   html.is-mobile .scene-practical .purchase-cta-wrap {
     margin-top: 0px !important;
     padding-bottom: 15px !important;
+  }
+
+  .scene-practical .btn-purchase-cta,
+  html.is-mobile .scene-practical .btn-purchase-cta {
+    padding: 8px 20px !important;
   }
 }
