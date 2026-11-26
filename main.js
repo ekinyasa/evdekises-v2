@@ -264,15 +264,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const activeSec = snapSections[activeIdx];
       const activeTop = activeSec.offsetTop;
       const activeBottom = activeTop + activeSec.offsetHeight - window.innerHeight;
-      const isSettled = (activeSec.offsetHeight <= window.innerHeight + 10)
-        ? Math.abs(currentScrollY - activeTop) <= 60
-        : (Math.abs(currentScrollY - activeTop) <= 60 || Math.abs(currentScrollY - activeBottom) <= 60 || (currentScrollY > activeTop + 60 && currentScrollY < activeBottom - 60));
+      const isTall = activeSec.offsetHeight > window.innerHeight + 10;
+      const atTop = Math.abs(currentScrollY - activeTop) <= 35;
+      const atBottom = isTall && Math.abs(currentScrollY - activeBottom) <= 35;
+      const inMiddle = isTall && (currentScrollY > activeTop + 35 && currentScrollY < activeBottom - 35);
+      const isSettled = !isTall ? atTop : (atTop || inMiddle);
 
       for (let i = 0; i < snapSections.length; i++) {
         const sec = snapSections[i];
         if (i === activeIdx) {
           if (sec.classList.contains('is-section-hidden')) {
             sec.classList.remove('is-section-hidden');
+          }
+        } else if (isTall) {
+          if (inMiddle) {
+            if (!sec.classList.contains('is-section-hidden')) sec.classList.add('is-section-hidden');
+          } else if (atTop) {
+            if (i === activeIdx - 1 && !sec.classList.contains('is-section-hidden')) sec.classList.add('is-section-hidden');
+            if (i === activeIdx + 1 && sec.classList.contains('is-section-hidden')) sec.classList.remove('is-section-hidden');
+          } else if (atBottom) {
+            // At the bottom boundary of tall section (e.g. FAQ or Timeline), next section (Practical/Ritim) MUST be unhidden!
+            if (i === activeIdx + 1 && sec.classList.contains('is-section-hidden')) sec.classList.remove('is-section-hidden');
+            if (i < activeIdx && !sec.classList.contains('is-section-hidden')) sec.classList.add('is-section-hidden');
+          } else {
+            if (i === activeIdx - 1 || i === activeIdx + 1) {
+              if (sec.classList.contains('is-section-hidden')) sec.classList.remove('is-section-hidden');
+            }
           }
         } else if (isSettled && (i === activeIdx - 1 || i === activeIdx + 1)) {
           if (!sec.classList.contains('is-section-hidden')) {
@@ -436,36 +453,141 @@ document.addEventListener('DOMContentLoaded', () => {
   // keeping vertical neighbors hidden while user swipes horizontally through weeks or testimonials.
   let touchStartX = 0;
   let touchStartY = 0;
+  let isGliding = false;
+  let glideCooldownTimer = null;
+
+  const isInteractiveTarget = (el) => {
+    return !el ? false : !!el.closest('a, button, summary, input, select, textarea, .faq-modal-overlay, .legal-modal-overlay, .cookie-pref-modal, .cookie-banner, .site-header');
+  };
+
+  const getActiveSectionIndex = () => {
+    const scrollY = window.scrollY || window.pageYOffset;
+    let closestIdx = 0;
+    let minDiff = Infinity;
+    for (let i = 0; i < snapSections.length; i++) {
+      const sec = snapSections[i];
+      const diff = Math.abs(scrollY - sec.offsetTop);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIdx = i;
+      }
+    }
+    const activeSec = snapSections[closestIdx];
+    if (activeSec && activeSec.offsetHeight > window.innerHeight + 40) {
+      if (scrollY >= activeSec.offsetTop + activeSec.offsetHeight - window.innerHeight - 35) {
+        return closestIdx;
+      }
+    }
+    return closestIdx;
+  };
 
   window.addEventListener('touchstart', (e) => {
     if (e.touches && e.touches.length > 0) {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      isGliding = false;
+      if (glideCooldownTimer) clearTimeout(glideCooldownTimer);
     }
   }, { passive: true });
 
   window.addEventListener('touchmove', (e) => {
     if (!e.touches || e.touches.length === 0) return;
-    const deltaX = Math.abs(e.touches[0].clientX - touchStartX);
-    const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
+    if (window.innerWidth > 768) return; // Mobile only
+    if (document.body.classList.contains('modal-open')) return;
 
-    // Only unhide vertical neighbors if movement is genuinely vertical (deltaY > deltaX and deltaY > 15)
-    if (deltaY > deltaX && deltaY > 15) {
-      if (snapSections.length > 0) {
-        const currentScrollY = window.scrollY || window.pageYOffset;
-        const viewCenter = currentScrollY + window.innerHeight * 0.5;
-        let activeIdx = 0;
-        for (let i = 0; i < snapSections.length; i++) {
-          const sec = snapSections[i];
-          if (viewCenter >= sec.offsetTop && viewCenter < sec.offsetTop + sec.offsetHeight) {
-            activeIdx = i;
-            break;
-          }
-        }
-        if (activeIdx > 0) snapSections[activeIdx - 1].classList.remove('is-section-hidden');
-        if (activeIdx < snapSections.length - 1) snapSections[activeIdx + 1].classList.remove('is-section-hidden');
+    if (isGliding) {
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+
+    const touchTarget = e.target;
+    if (isInteractiveTarget(touchTarget)) return;
+
+    const deltaX = e.touches[0].clientX - touchStartX;
+    const deltaY = e.touches[0].clientY - touchStartY;
+    const absX = Math.abs(deltaX);
+    const absY = Math.abs(deltaY);
+
+    // Unhide vertical neighbors during vertical gesture so transition is immediate
+    if (absY > absX && absY > 8) {
+      const activeIdx = getActiveSectionIndex();
+      if (activeIdx > 0) snapSections[activeIdx - 1].classList.remove('is-section-hidden');
+      if (activeIdx < snapSections.length - 1) snapSections[activeIdx + 1].classList.remove('is-section-hidden');
+    }
+
+    // Fast threshold: 14px vertical movement with clear vertical dominance
+    if (absY < 14 || absY <= absX * 1.25) return;
+
+    const activeIdx = getActiveSectionIndex();
+    const currentSec = snapSections[activeIdx];
+    if (!currentSec) return;
+
+    const isSwipingDown = deltaY < 0; // Finger moving UP -> Next section
+    const isSwipingUp = deltaY > 0;   // Finger moving DOWN -> Previous section
+
+    // 1. Horizontal Carousels: If horizontal gesture, don't hijack
+    if (currentSec.classList.contains('journey-carousel-wrapper') || currentSec.classList.contains('scene-testimonials')) {
+      if (absX > 15) return;
+    }
+
+    // 2. Tall sections (Timeline or tall FAQ):
+    // Program Timeline and FAQ have more content than device height.
+    // Allow natural internal scrolling until reaching the section edge!
+    const secHeight = currentSec.offsetHeight;
+    if (secHeight > window.innerHeight + 30) {
+      const scrollY = window.scrollY || window.pageYOffset;
+      if (isSwipingDown) {
+        // Going to next section: only swap if user is at the bottom of the tall section
+        const atBottom = scrollY + window.innerHeight >= currentSec.offsetTop + secHeight - 35;
+        if (!atBottom) return; // Allow natural scrolling inside section
+      } else if (isSwipingUp) {
+        // Going to prev section: only swap if user is at the top of the tall section
+        const atTop = scrollY <= currentSec.offsetTop + 35;
+        if (!atTop) return; // Allow natural scrolling inside section
       }
     }
+
+    // Calculate target section
+    let targetIdx = activeIdx;
+    if (isSwipingDown && activeIdx < snapSections.length - 1) {
+      targetIdx = activeIdx + 1;
+    } else if (isSwipingUp && activeIdx > 0) {
+      targetIdx = activeIdx - 1;
+    }
+
+    if (targetIdx !== activeIdx) {
+      const targetSec = snapSections[targetIdx];
+      if (targetSec) {
+        if (e.cancelable) e.preventDefault();
+        isGliding = true;
+
+        // Reset touch start so this same drag gesture doesn't re-trigger
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+
+        // Unhide target section so it fades in smoothly as it glides into view
+        if (targetSec.classList.contains('is-section-hidden')) {
+          targetSec.classList.remove('is-section-hidden');
+        }
+
+        // When scrolling back up to a tall section from below, land at the bottom of it
+        const blockAlign = isSwipingUp && (targetSec.offsetHeight > window.innerHeight + 30) ? 'end' : 'start';
+
+        targetSec.scrollIntoView({
+          behavior: 'smooth',
+          block: blockAlign
+        });
+
+        // Release glide lock after 350ms (or on touchend)
+        glideCooldownTimer = setTimeout(() => {
+          isGliding = false;
+        }, 350);
+      }
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', () => {
+    isGliding = false;
   }, { passive: true });
 
   let scrollSettleTimeout = null;
