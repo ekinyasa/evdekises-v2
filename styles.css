@@ -7126,7 +7126,7 @@ body.modal-open .floating-chat-anchor {
     min-height: 100dvh;
     max-height: 100dvh;
     scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-stop: normal !important;
     box-sizing: border-box;
     position: relative;
     flex-shrink: 0;
@@ -7145,7 +7145,7 @@ body.modal-open .floating-chat-anchor {
     max-height: none !important;
     overflow: visible !important;
     scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-stop: normal !important;
   }
 
   /* Section 1: Hero Frame */
@@ -7979,7 +7979,7 @@ body.modal-open .floating-chat-anchor {
     padding: clamp(3.5rem, 6vh, 4.5rem) 0 clamp(2.5rem, 4vh, 3.5rem) 0 !important;
     background-color: #ffffff !important;
     scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-stop: normal !important;
   }
 
   .scene-program-timeline .program-timeline-container,
@@ -12143,7 +12143,7 @@ pointer-events: none;
     background-color: #ffffff !important;
     overflow: hidden !important;
     scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-stop: normal !important;
   }
 
   .site-footer {
@@ -13076,7 +13076,7 @@ pointer-events: none;
     box-sizing: border-box !important;
     overflow: hidden !important;
     scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-stop: normal !important;
   }
   .final-carousel-fullwidth-viewport {
     flex: none;
@@ -13633,7 +13633,7 @@ html.is-mobile .scene-practical.final-practical-section .practical-left-media {
     background-color: #ffffff !important;
     overflow: hidden !important;
     scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-stop: normal !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
@@ -13707,7 +13707,7 @@ html.is-mobile .scene-practical.final-practical-section .practical-left-media {
     box-sizing: border-box !important;
     overflow: hidden !important;
     scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-stop: normal !important;
   }
 }
 
@@ -13730,7 +13730,7 @@ html.is-mobile .scene-practical.final-practical-section .practical-left-media {
     box-sizing: border-box !important;
     overflow: hidden !important;
     scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-stop: normal !important;
   }
 
   .final-testi-title {
@@ -15027,7 +15027,7 @@ body.is-preview-mode .is-section-hidden {
     max-height: 100dvh !important;
     overflow: hidden !important;
     scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-stop: normal !important;
     position: relative !important;
     box-sizing: border-box !important;
     padding: 0 !important;

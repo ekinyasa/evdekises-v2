@@ -118,48 +118,139 @@ document.addEventListener('DOMContentLoaded', () => {
     p.style.transform = '';
   });
 
+  // ══════════════════════════════════════════════════════════════════════
+  // HIGH-PERFORMANCE PRE-CACHED LAYOUT STORE
+  // Eliminates 25+ synchronous getBoundingClientRect() / offsetTop calls
+  // per frame. Zero Forced Layout Reflows (Layout Thrashing) during scroll.
+  // ══════════════════════════════════════════════════════════════════════
+  const cachedMetrics = {
+    snapSections: [],
+    hero: null,
+    specificSections: [],
+    weekSections: [],
+    lightSections: [],
+    journeyWrapper: null,
+    allSectionIds: []
+  };
+
+  const measureLayout = () => {
+    const vh = window.innerHeight;
+    cachedMetrics.snapSections = snapSections.map(sec => ({
+      el: sec,
+      top: sec.offsetTop,
+      height: sec.offsetHeight,
+      bottom: sec.offsetTop + sec.offsetHeight,
+      isTall: sec.offsetHeight > vh + 20
+    }));
+
+    if (heroSection) {
+      cachedMetrics.hero = {
+        top: heroSection.offsetTop,
+        bottom: heroSection.offsetTop + heroSection.offsetHeight
+      };
+    }
+
+    const specificSectionsDef = [
+      { id: 'recognition', key: 'sect-3' },
+      { id: 'inside-world', key: 'sect-5' },
+      { id: 'encounter', key: 'sect-6' },
+      { id: 'conceptual-scene', key: 'sect-7' },
+      { id: 'program-ritim', key: 'program-ritim' },
+      { id: 'nilufer', key: 'nilufer' }
+    ];
+    cachedMetrics.specificSections = specificSectionsDef.map(item => {
+      const el = document.getElementById(item.id);
+      return el ? { el, key: item.key, top: el.offsetTop, bottom: el.offsetTop + el.offsetHeight } : null;
+    }).filter(Boolean);
+
+    cachedMetrics.weekSections = Array.from(weekSections).map(sec => ({
+      el: sec,
+      id: sec.id || 'journey',
+      top: sec.offsetTop,
+      bottom: sec.offsetTop + sec.offsetHeight
+    }));
+
+    cachedMetrics.lightSections = Array.from(lightSurfaceSections).map(sec => ({
+      el: sec,
+      top: sec.offsetTop,
+      bottom: sec.offsetTop + sec.offsetHeight
+    }));
+
+    if (journeyWrapper) {
+      cachedMetrics.journeyWrapper = {
+        top: journeyWrapper.offsetTop,
+        bottom: journeyWrapper.offsetTop + journeyWrapper.offsetHeight
+      };
+    }
+
+    const allSecEls = document.querySelectorAll('section[id]');
+    cachedMetrics.allSectionIds = Array.from(allSecEls).map(sec => ({
+      id: sec.id,
+      top: sec.offsetTop,
+      bottom: sec.offsetTop + sec.offsetHeight
+    }));
+  };
+
+  measureLayout();
+  window.addEventListener('resize', () => {
+    measureLayout();
+    handleScroll();
+  }, { passive: true });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      measureLayout();
+      handleScroll();
+    }, 150);
+  }, { passive: true });
+
+  let isUserInteracting = false;
+  let scrollSettleTimeout = null;
+
   const handleScroll = () => {
     if (!header) return;
     const currentScrollY = window.scrollY || window.pageYOffset;
+    const vh = window.innerHeight;
+    const snapData = cachedMetrics.snapSections;
 
-    // Smooth Universal Section Isolation (Active across all devices to prevent edge peeking)
-    if (snapSections.length > 0) {
-      const viewCenter = currentScrollY + window.innerHeight * 0.5;
+    // 1. Smooth Universal Section Isolation
+    if (snapData.length > 0) {
+      const viewCenter = currentScrollY + vh * 0.5;
 
       let activeIdx = 0;
-      for (let i = 0; i < snapSections.length; i++) {
-        const sec = snapSections[i];
-        const top = sec.offsetTop;
-        const bottom = top + sec.offsetHeight;
-        if (viewCenter >= top && viewCenter < bottom) {
+      for (let i = 0; i < snapData.length; i++) {
+        const item = snapData[i];
+        if (viewCenter >= item.top && viewCenter < item.bottom) {
           activeIdx = i;
           break;
         }
       }
 
-      const activeSec = snapSections[activeIdx];
-      const activeTop = activeSec.offsetTop;
-      const activeBottom = activeTop + activeSec.offsetHeight - window.innerHeight;
-      const isTall = activeSec.offsetHeight > window.innerHeight + 10;
-      const atTop = Math.abs(currentScrollY - activeTop) <= 35;
-      const atBottom = isTall && Math.abs(currentScrollY - activeBottom) <= 35;
-      const inMiddle = isTall && (currentScrollY > activeTop + 35 && currentScrollY < activeBottom - 35);
-      const isSettled = !isTall ? atTop : (atTop || inMiddle);
+      const activeItem = snapData[activeIdx];
+      const activeTop = activeItem.top;
+      const activeBottom = activeItem.top + activeItem.height - vh;
+      const isTall = activeItem.isTall;
 
-      for (let i = 0; i < snapSections.length; i++) {
-        const sec = snapSections[i];
+      // Settle detection: allows 50px tolerance for dynamic mobile browser chrome (address bar)
+      const atTop = Math.abs(currentScrollY - activeTop) <= 50;
+      const atBottom = isTall && Math.abs(currentScrollY - activeBottom) <= 50;
+      const inMiddle = isTall && (currentScrollY > activeTop + 50 && currentScrollY < activeBottom - 50);
+      const isSettled = !isUserInteracting && (!isTall ? atTop : (atTop || inMiddle));
+
+      for (let i = 0; i < snapData.length; i++) {
+        const sec = snapData[i].el;
         if (i === activeIdx) {
           if (sec.classList.contains('is-section-hidden')) {
             sec.classList.remove('is-section-hidden');
           }
         } else if (isTall) {
           if (inMiddle) {
+            // Inside tall section (reading content), adjacent sections are hidden
             if (!sec.classList.contains('is-section-hidden')) sec.classList.add('is-section-hidden');
           } else if (atTop) {
             if (i === activeIdx - 1 && !sec.classList.contains('is-section-hidden')) sec.classList.add('is-section-hidden');
             if (i === activeIdx + 1 && sec.classList.contains('is-section-hidden')) sec.classList.remove('is-section-hidden');
           } else if (atBottom) {
-            // At the bottom boundary of tall section (e.g. FAQ or Timeline), next section (Practical/Ritim) MUST be unhidden!
+            // At bottom of tall section, next section MUST be visible for smooth swipe
             if (i === activeIdx + 1 && sec.classList.contains('is-section-hidden')) sec.classList.remove('is-section-hidden');
             if (i < activeIdx && !sec.classList.contains('is-section-hidden')) sec.classList.add('is-section-hidden');
           } else {
@@ -168,14 +259,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
           }
         } else if (isSettled && (i === activeIdx - 1 || i === activeIdx + 1)) {
+          // At rest: isolate neighbors to prevent desktop/mobile edge peeking
           if (!sec.classList.contains('is-section-hidden')) {
             sec.classList.add('is-section-hidden');
           }
         } else if (!isSettled && (i === activeIdx - 1 || i === activeIdx + 1)) {
+          // In motion: reveal immediate neighbors immediately
           if (sec.classList.contains('is-section-hidden')) {
             sec.classList.remove('is-section-hidden');
           }
         } else {
+          // Distant sections are always hidden
           if (!sec.classList.contains('is-section-hidden')) {
             sec.classList.add('is-section-hidden');
           }
@@ -183,55 +277,43 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    if (heroSection) {
-      const heroRect = heroSection.getBoundingClientRect();
+    // 2. Hero Header State (Pure Arithmetic using cached values)
+    if (cachedMetrics.hero) {
+      const heroTop = cachedMetrics.hero.top - currentScrollY;
+      const heroBottom = cachedMetrics.hero.bottom - currentScrollY;
       const checkY = 28;
-      if (heroRect.top <= checkY && heroRect.bottom >= checkY) {
+      if (heroTop <= checkY && heroBottom >= checkY) {
         if (!header.classList.contains('is-on-hero')) header.classList.add('is-on-hero');
       } else {
         if (header.classList.contains('is-on-hero')) header.classList.remove('is-on-hero');
       }
     }
 
+    // 3. Header Theme & Material Adaptation (Pure Arithmetic using cached values)
     if (currentScrollY > SCROLL_THRESHOLD) {
       if (!header.classList.contains('is-scrolled')) {
         header.classList.add('is-scrolled');
       }
 
-      // Context-aware surface check for smooth material adaptation
-      const headerRect = header.getBoundingClientRect();
-      const headerMidY = headerRect.top + headerRect.height / 2;
-
+      const headerTargetY = currentScrollY + 41;
       let activeSectionKey = null;
 
       // Check specific dark sections first
-      const specificSections = [
-        { id: 'recognition', key: 'sect-3' },
-        { id: 'inside-world', key: 'sect-5' },
-        { id: 'encounter', key: 'sect-6' },
-        { id: 'conceptual-scene', key: 'sect-7' },
-        { id: 'program-ritim', key: 'program-ritim' },
-        { id: 'nilufer', key: 'nilufer' }
-      ];
-
-      for (let i = 0; i < specificSections.length; i++) {
-        const targetEl = document.getElementById(specificSections[i].id);
-        if (targetEl) {
-          const rect = targetEl.getBoundingClientRect();
-          if (rect.top <= headerMidY && rect.bottom >= headerMidY) {
-            activeSectionKey = specificSections[i].key;
-            break;
-          }
+      for (let i = 0; i < cachedMetrics.specificSections.length; i++) {
+        const item = cachedMetrics.specificSections[i];
+        if (item.top <= headerTargetY && item.bottom >= headerTargetY) {
+          activeSectionKey = item.key;
+          break;
         }
       }
 
       // Check journey slides if not matched yet
       let isJourneyActive = false;
       if (!activeSectionKey) {
-        for (let i = 0; i < weekSections.length; i++) {
-          const wRect = weekSections[i].getBoundingClientRect();
-          if (wRect.top <= headerMidY && wRect.bottom >= headerMidY) {
-            activeSectionKey = weekSections[i].id || 'journey';
+        for (let i = 0; i < cachedMetrics.weekSections.length; i++) {
+          const item = cachedMetrics.weekSections[i];
+          if (item.top <= headerTargetY && item.bottom >= headerTargetY) {
+            activeSectionKey = item.id || 'journey';
             isJourneyActive = true;
             break;
           }
@@ -240,10 +322,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let onLight = false;
       if (!activeSectionKey) {
-        for (let i = 0; i < lightSurfaceSections.length; i++) {
-          const section = lightSurfaceSections[i];
-          const rect = section.getBoundingClientRect();
-          if (rect.top <= headerMidY && rect.bottom >= headerMidY) {
+        for (let i = 0; i < cachedMetrics.lightSections.length; i++) {
+          const item = cachedMetrics.lightSections[i];
+          if (item.top <= headerTargetY && item.bottom >= headerTargetY) {
             onLight = true;
             activeSectionKey = 'light';
             break;
@@ -294,20 +375,16 @@ document.addEventListener('DOMContentLoaded', () => {
       header.removeAttribute('data-active-section');
     }
 
-    // Dynamic Deep Black theme adaptation for Journey Slides (7 slides)
-    const journeyWrapper = document.getElementById('journeyCarouselWrapper');
-    const metaTheme = document.getElementById('metaThemeColor');
-
+    // 4. Journey Deep Black Theme adaptation (Pure Arithmetic using cached values)
     let isDarkActive = false;
-    const vh = window.innerHeight || 1;
-
-    if (journeyWrapper) {
-      const jRect = journeyWrapper.getBoundingClientRect();
-      if (jRect.top < vh * 0.5 && jRect.bottom > vh * 0.5) {
+    if (cachedMetrics.journeyWrapper) {
+      const vhMid = currentScrollY + vh * 0.5;
+      if (cachedMetrics.journeyWrapper.top < vhMid && cachedMetrics.journeyWrapper.bottom > vhMid) {
         isDarkActive = true;
       }
     }
 
+    const metaTheme = document.getElementById('metaThemeColor');
     if (isDarkActive) {
       if (!document.documentElement.classList.contains('is-theme-journey')) {
         document.documentElement.classList.add('is-theme-journey');
@@ -320,6 +397,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    // 5. Floating Live Chat Visibility (Updated via cached metrics)
+    if (typeof updateChatVisibilityFast === 'function') {
+      updateChatVisibilityFast(currentScrollY);
+    }
+
     updateJourneyParallax();
 
     ticking = false;
@@ -328,61 +410,43 @@ document.addEventListener('DOMContentLoaded', () => {
   // ═══════════════════════════════════════════════════════════
   // NATURAL SECTION SCROLL & TIMELY NEIGHBOR VISIBILITY
   // Reveals adjacent sections immediately on touch so they are
-  // 100% visible when scrolling in, while preserving native
-  // single-curve momentum and accurate section-by-section snap.
+  // 100% visible before any scroll motion occurs.
   // ═══════════════════════════════════════════════════════════
-  let touchStartX = 0;
-  let touchStartY = 0;
-
   window.addEventListener('touchstart', (e) => {
-    if (e.touches && e.touches.length > 0) {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-
-      // Ekrana dokunulduğu İLK ANDA komşu bölümleri görünür yapıyoruz:
-      // Böylece kaydırma başladığında sonraki/önceki bölüm zaten %100 opak ve hazır bekler.
-      if (snapSections.length > 0) {
-        const currentScrollY = window.scrollY || window.pageYOffset;
-        const viewCenter = currentScrollY + window.innerHeight * 0.5;
-        let activeIdx = 0;
-        for (let i = 0; i < snapSections.length; i++) {
-          const sec = snapSections[i];
-          if (viewCenter >= sec.offsetTop && viewCenter < sec.offsetTop + sec.offsetHeight) {
-            activeIdx = i;
-            break;
-          }
+    isUserInteracting = true;
+    if (cachedMetrics.snapSections.length > 0) {
+      const currentScrollY = window.scrollY || window.pageYOffset;
+      const viewCenter = currentScrollY + window.innerHeight * 0.5;
+      let activeIdx = 0;
+      const snapData = cachedMetrics.snapSections;
+      for (let i = 0; i < snapData.length; i++) {
+        if (viewCenter >= snapData[i].top && viewCenter < snapData[i].bottom) {
+          activeIdx = i;
+          break;
         }
-        if (activeIdx > 0) snapSections[activeIdx - 1].classList.remove('is-section-hidden');
-        if (activeIdx < snapSections.length - 1) snapSections[activeIdx + 1].classList.remove('is-section-hidden');
       }
+      if (activeIdx > 0) snapData[activeIdx - 1].el.classList.remove('is-section-hidden');
+      snapData[activeIdx].el.classList.remove('is-section-hidden');
+      if (activeIdx < snapData.length - 1) snapData[activeIdx + 1].el.classList.remove('is-section-hidden');
     }
   }, { passive: true });
 
   window.addEventListener('touchmove', (e) => {
-    if (!e.touches || e.touches.length === 0) return;
-    const deltaX = Math.abs(e.touches[0].clientX - touchStartX);
-    const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
-
-    // Dikey hareket algılandığında komşuların görünürlüğünü garanti et
-    if (deltaY > deltaX && deltaY > 6) {
-      if (snapSections.length > 0) {
-        const currentScrollY = window.scrollY || window.pageYOffset;
-        const viewCenter = currentScrollY + window.innerHeight * 0.5;
-        let activeIdx = 0;
-        for (let i = 0; i < snapSections.length; i++) {
-          const sec = snapSections[i];
-          if (viewCenter >= sec.offsetTop && viewCenter < sec.offsetTop + sec.offsetHeight) {
-            activeIdx = i;
-            break;
-          }
-        }
-        if (activeIdx > 0) snapSections[activeIdx - 1].classList.remove('is-section-hidden');
-        if (activeIdx < snapSections.length - 1) snapSections[activeIdx + 1].classList.remove('is-section-hidden');
-      }
-    }
+    isUserInteracting = true;
   }, { passive: true });
 
-  let scrollSettleTimeout = null;
+  window.addEventListener('touchend', () => {
+    isUserInteracting = false;
+    clearTimeout(scrollSettleTimeout);
+    scrollSettleTimeout = setTimeout(() => {
+      handleScroll();
+    }, 120);
+  }, { passive: true });
+
+  window.addEventListener('touchcancel', () => {
+    isUserInteracting = false;
+  }, { passive: true });
+
   window.addEventListener('scroll', () => {
     if (!ticking) {
       window.requestAnimationFrame(handleScroll);
@@ -390,11 +454,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     clearTimeout(scrollSettleTimeout);
     scrollSettleTimeout = setTimeout(() => {
+      isUserInteracting = false;
       handleScroll();
-    }, 100);
+    }, 120);
   }, { passive: true });
 
   window.addEventListener('scrollend', () => {
+    isUserInteracting = false;
     handleScroll();
   }, { passive: true });
 
@@ -856,20 +922,15 @@ document.addEventListener('DOMContentLoaded', () => {
     'nilufer'
   ]);
 
-  const updateChatVisibility = () => {
+  const updateChatVisibilityFast = (scrollY) => {
     if (!liveChatAnchor) return;
-    const scrollY = window.scrollY || window.pageYOffset;
     const viewMid = scrollY + window.innerHeight / 2;
 
-    const allSections = document.querySelectorAll('section[id]');
     let currentSectionId = null;
-
-    for (let i = 0; i < allSections.length; i++) {
-      const sec = allSections[i];
-      const top = sec.offsetTop;
-      const bottom = top + sec.offsetHeight;
-      if (viewMid >= top && viewMid <= bottom) {
-        currentSectionId = sec.id;
+    const allSecs = cachedMetrics.allSectionIds;
+    for (let i = 0; i < allSecs.length; i++) {
+      if (viewMid >= allSecs[i].top && viewMid <= allSecs[i].bottom) {
+        currentSectionId = allSecs[i].id;
         break;
       }
     }
@@ -883,14 +944,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (liveChatBtn) liveChatBtn.setAttribute('tabindex', '0');
       }
 
-      // Check if chat anchor is over a light surface
-      const chatRect = liveChatAnchor.getBoundingClientRect();
-      const chatMidY = chatRect.top + chatRect.height / 2;
+      // Check if chat anchor is over a light surface using pre-cached metrics (Zero DOM queries)
+      const chatTargetY = scrollY + window.innerHeight - 50;
       let chatOnLight = false;
-      for (let i = 0; i < lightSurfaceSections.length; i++) {
-        const sec = lightSurfaceSections[i];
-        const rect = sec.getBoundingClientRect();
-        if (rect.top <= chatMidY && rect.bottom >= chatMidY) {
+      for (let i = 0; i < cachedMetrics.lightSections.length; i++) {
+        const item = cachedMetrics.lightSections[i];
+        if (item.top <= chatTargetY && item.bottom >= chatTargetY) {
           chatOnLight = true;
           break;
         }
@@ -910,9 +969,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  window.addEventListener('scroll', updateChatVisibility, { passive: true });
-  window.addEventListener('resize', updateChatVisibility, { passive: true });
-  updateChatVisibility();
+  updateChatVisibilityFast(window.scrollY || window.pageYOffset);
 
   if (liveChatBtn) {
     liveChatBtn.addEventListener('click', (e) => {
