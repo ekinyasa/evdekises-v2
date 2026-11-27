@@ -14692,8 +14692,12 @@ body.is-preview-mode .is-section-hidden {
   .scene-testimonials,
   .scene-faq-section,
   .scene-practical {
-    transition: opacity 0.35s cubic-bezier(0.25, 1, 0.5, 1) !important;
+    transition: opacity 0.2s ease !important;
   }
+}
+
+.faq-bottom-snap {
+  display: none;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -14710,6 +14714,43 @@ body.is-preview-mode .is-section-hidden {
   }
   .mobile-text {
     display: inline !important;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     NATURAL MOBILE SNAP INERTIA (Removes artificial clamping/braking)
+     All mobile sections snap with natural physics - no deceleration stutter
+     ══════════════════════════════════════════════════════════════════════ */
+  .hero-frame-wrapper,
+  .scene-hero-continuation,
+  .scene-recognition,
+  .scene-method,
+  .scene-inside-world,
+  .scene-encounter,
+  .scene-conceptual,
+  .journey-carousel-wrapper,
+  .scene-program-timeline,
+  .scene-program-ritim,
+  .scene-fit,
+  .scene-nilufer,
+  .scene-testimonials,
+  .scene-faq-section,
+  .scene-practical,
+  html.is-mobile .hero-frame-wrapper,
+  html.is-mobile .scene-hero-continuation,
+  html.is-mobile .scene-recognition,
+  html.is-mobile .scene-method,
+  html.is-mobile .scene-inside-world,
+  html.is-mobile .scene-encounter,
+  html.is-mobile .scene-conceptual,
+  html.is-mobile .journey-carousel-wrapper,
+  html.is-mobile .scene-program-timeline,
+  html.is-mobile .scene-program-ritim,
+  html.is-mobile .scene-fit,
+  html.is-mobile .scene-nilufer,
+  html.is-mobile .scene-testimonials,
+  html.is-mobile .scene-faq-section,
+  html.is-mobile .scene-practical {
+    scroll-snap-stop: normal !important;
   }
 
   /* Section 1: Hero Handwritten Text & Subcopy */
@@ -15274,6 +15315,19 @@ body.is-preview-mode .is-section-hidden {
     max-height: none !important;
     overflow: visible !important;
     padding: 12px 0 !important;
+    scroll-snap-align: start end !important;
+    scroll-snap-stop: normal !important;
+  }
+
+  .faq-bottom-snap,
+  html.is-mobile .faq-bottom-snap {
+    display: block !important;
+    height: 1px !important;
+    width: 100% !important;
+    scroll-snap-align: end !important;
+    scroll-snap-stop: normal !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
   }
 
   .faq-section-desc,
@@ -15320,6 +15374,13 @@ body.is-preview-mode .is-section-hidden {
   }
 
   /* Section 21: Practical Information Mobile Alignment */
+  .scene-practical,
+  .scene-program.scene-practical,
+  html.is-mobile .scene-practical {
+    scroll-snap-align: start !important;
+    scroll-snap-stop: normal !important;
+  }
+
   .practical-title,
   html.is-mobile .practical-title {
     display: none !important;
