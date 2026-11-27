@@ -5710,6 +5710,10 @@ body.modal-open .floating-chat-anchor {
   }
 
 @media (max-width: 768px) {
+  html, body {
+    scroll-snap-type: none !important;
+  }
+
   :root {
     --container-px: 1.25rem;
   }
@@ -7067,6 +7071,7 @@ body.modal-open .floating-chat-anchor {
      ═══════════════════════════════════════════════════════════ */
   html.is-mobile,
   html.is-mobile body {
+    scroll-snap-type: none !important;
     width: 100%;
     min-height: 100vh;
     min-height: 100dvh;

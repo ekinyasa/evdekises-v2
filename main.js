@@ -408,26 +408,53 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // ═══════════════════════════════════════════════════════════
-  // NATURAL SECTION SCROLL & TIMELY NEIGHBOR VISIBILITY
-  // Reveals adjacent sections immediately on touch so they are
-  // 100% visible before any scroll motion occurs.
+  // NATURAL SECTION SCROLL & FLUID MOBILE SWIPE CONTROLLER
+  // Drives section-to-section glides on mobile using the exact
+  // same smooth easing as the hero arrow (scrollIntoView),
+  // with full neighbor visibility and free internal tall scrolling.
   // ═══════════════════════════════════════════════════════════
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+  let isInteractiveTouch = false;
+
+  const isInteractiveTarget = (el) => {
+    if (!el) return false;
+    return !!el.closest('a, button, summary, input, select, textarea, label, [role="button"], .faq-modal-overlay, .legal-modal-overlay, .cookie-pref-modal, .cookie-banner, .site-header, .faq-accordion-header, [data-open-faq], [data-open-checkout], [data-faq-filter]');
+  };
+
+  const getActiveSectionIndex = () => {
+    const scrollY = window.scrollY || window.pageYOffset;
+    const vh = window.innerHeight;
+    const viewCenter = scrollY + vh * 0.5;
+    const snapData = cachedMetrics.snapSections;
+    if (!snapData || snapData.length === 0) return 0;
+
+    for (let i = 0; i < snapData.length; i++) {
+      if (viewCenter >= snapData[i].top && viewCenter < snapData[i].bottom) {
+        return i;
+      }
+    }
+    return 0;
+  };
+
   window.addEventListener('touchstart', (e) => {
     isUserInteracting = true;
-    if (cachedMetrics.snapSections.length > 0) {
-      const currentScrollY = window.scrollY || window.pageYOffset;
-      const viewCenter = currentScrollY + window.innerHeight * 0.5;
-      let activeIdx = 0;
+    if (e.touches && e.touches.length > 0) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+      isInteractiveTouch = isInteractiveTarget(e.target);
+
+      // Reveal neighbors immediately on touch:
+      // Both previous and next sections are 100% visible before motion starts.
+      const activeIdx = getActiveSectionIndex();
       const snapData = cachedMetrics.snapSections;
-      for (let i = 0; i < snapData.length; i++) {
-        if (viewCenter >= snapData[i].top && viewCenter < snapData[i].bottom) {
-          activeIdx = i;
-          break;
-        }
+      if (snapData.length > 0) {
+        if (activeIdx > 0) snapData[activeIdx - 1].el.classList.remove('is-section-hidden');
+        snapData[activeIdx].el.classList.remove('is-section-hidden');
+        if (activeIdx < snapData.length - 1) snapData[activeIdx + 1].el.classList.remove('is-section-hidden');
       }
-      if (activeIdx > 0) snapData[activeIdx - 1].el.classList.remove('is-section-hidden');
-      snapData[activeIdx].el.classList.remove('is-section-hidden');
-      if (activeIdx < snapData.length - 1) snapData[activeIdx + 1].el.classList.remove('is-section-hidden');
     }
   }, { passive: true });
 
@@ -435,8 +462,76 @@ document.addEventListener('DOMContentLoaded', () => {
     isUserInteracting = true;
   }, { passive: true });
 
-  window.addEventListener('touchend', () => {
+  window.addEventListener('touchend', (e) => {
     isUserInteracting = false;
+
+    // Mobile gesture section glide
+    if (window.innerWidth <= 768 && !document.body.classList.contains('modal-open') && !isInteractiveTouch) {
+      if (e.changedTouches && e.changedTouches.length > 0) {
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+        const absX = Math.abs(deltaX);
+        const absY = Math.abs(deltaY);
+
+        const activeIdx = getActiveSectionIndex();
+        const snapData = cachedMetrics.snapSections;
+        const currentItem = snapData[activeIdx];
+
+        if (currentItem) {
+          // If on horizontal carousel and gesture is horizontal, let carousel scroll freely
+          const isCarousel = currentItem.el.classList.contains('journey-carousel-wrapper') || currentItem.el.classList.contains('scene-testimonials');
+          if (!(isCarousel && absX > absY)) {
+            // Check for valid vertical swipe gesture
+            if (absY > 38 && absY > absX * 1.15) {
+              const scrollY = window.scrollY || window.pageYOffset;
+              const vh = window.innerHeight;
+              const isTall = currentItem.isTall;
+
+              let canAdvance = true;
+              if (isTall) {
+                if (deltaY < 0) {
+                  // Swiping UP (next section): only advance if at bottom of tall section
+                  canAdvance = (scrollY + vh >= currentItem.bottom - 50);
+                } else if (deltaY > 0) {
+                  // Swiping DOWN (prev section): only advance if at top of tall section
+                  canAdvance = (scrollY <= currentItem.top + 50);
+                }
+              }
+
+              if (canAdvance) {
+                let targetIdx = activeIdx;
+                if (deltaY < 0 && activeIdx < snapData.length - 1) {
+                  targetIdx = activeIdx + 1;
+                } else if (deltaY > 0 && activeIdx > 0) {
+                  targetIdx = activeIdx - 1;
+                }
+
+                if (targetIdx !== activeIdx) {
+                  const targetItem = snapData[targetIdx];
+                  if (targetItem && targetItem.el) {
+                    if (targetItem.el.classList.contains('is-section-hidden')) {
+                      targetItem.el.classList.remove('is-section-hidden');
+                    }
+                    const blockAlign = (deltaY > 0 && targetItem.isTall) ? 'end' : 'start';
+                    targetItem.el.scrollIntoView({
+                      behavior: 'smooth',
+                      block: blockAlign
+                    });
+                  }
+                }
+              }
+            } else if (!currentItem.isTall && absY > 10 && absY <= 38) {
+              // Gentle touch release on standard section: lock neatly onto section
+              currentItem.el.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+              });
+            }
+          }
+        }
+      }
+    }
+
     clearTimeout(scrollSettleTimeout);
     scrollSettleTimeout = setTimeout(() => {
       handleScroll();
