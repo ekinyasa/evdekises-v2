@@ -52,195 +52,71 @@ document.addEventListener('DOMContentLoaded', () => {
   const trackerLinks = document.querySelectorAll('.tracker-link');
 
   // ══════════════════════════════════════════════════════════════════════
-  // 🎛️ BÖLÜM VE EKRAN BOYUTU BAZLI PARALAKS / GÖRSEL BOYUTU AYARLARI
-  // Her ekran boyutu bloğunda, her section'ın ve her haftanın hızını/boyutunu ayrı ayrı ayarlayabilirsiniz:
-  // - hiz:  Paralaks hareket katsayısı (0 = hareketsiz, 0.04 = sakin, 0.10 = hızlı)
-  // - size: Görselin ekrandaki boyutu / ölçeği (1.0 = orijinal, 1.06 = %6 daha büyük taşmalı)
+  // 🎛️ BÖLÜM VE EKRAN BOYUTU BAZLI PARALAKS AYARLARI (SIFIRLANDI)
+  // Tüm ekran boyutlarında paralaks katsayıları sıfırlandı (hiz: 0, size: 1)
   // ══════════════════════════════════════════════════════════════════════
   window.EVDEKISES_PARALLAX_CONFIG = {
-
-    // ─────────────────────────────────────────────────────────────
-    // EKRAN BOYU 1: MASAÜSTÜ (Desktop - 1024px üstü)
-    // ─────────────────────────────────────────────────────────────
     desktop: {
-      hero:         { hiz: 0.60, size: 1.05 },
-      tanima:       { hiz: 0.60, size: 1.05 },
-      icDunya:      { hiz: 0.60, size: 1 },
-      karsilasma:   { hiz: 0.60, size: 1 },
-      kavramsal:    { hiz: 0.60, size: 1 },
-      // 6 Hafta Yolculuk — her hafta bağımsız ayarlanabilir:
-      hafta0:       { hiz: 0.60, size: 1 },    // Başlangıç (Prologue)
-      hafta1:       { hiz: 0.60, size: 1.1 },    // 1. Hafta: Kazı & Çağrı
-      hafta2:       { hiz: 0.60, size: 1 },    // 2. Hafta: Beden & Ses
-      hafta3:       { hiz: 0.60, size: 1 },    // 3. Hafta: Ritim & Odak
-      hafta4:       { hiz: 0.60, size: 1 },    // 4. Hafta: Form & Alan
-      hafta5:       { hiz: 0.60, size: 1 },    // 5. Hafta: Eşik & Paylaşım
-      hafta6:       { hiz: 0.60, size: 1 },    // 6. Hafta: Dünya & Yankı
-      programRitim: { hiz: 0.60, size: 1 },
-      nilufer:      { hiz: 0.60, size: 1 }
+      hero:         { hiz: 0, size: 1 },
+      tanima:       { hiz: 0, size: 1 },
+      icDunya:      { hiz: 0, size: 1 },
+      karsilasma:   { hiz: 0, size: 1 },
+      kavramsal:    { hiz: 0, size: 1 },
+      hafta0:       { hiz: 0, size: 1 },
+      hafta1:       { hiz: 0, size: 1 },
+      hafta2:       { hiz: 0, size: 1 },
+      hafta3:       { hiz: 0, size: 1 },
+      hafta4:       { hiz: 0, size: 1 },
+      hafta5:       { hiz: 0, size: 1 },
+      hafta6:       { hiz: 0, size: 1 },
+      programRitim: { hiz: 0, size: 1 },
+      nilufer:      { hiz: 0, size: 1 }
     },
-
-    // ─────────────────────────────────────────────────────────────
-    // EKRAN BOYU 2: TABLET (Tablet - 769px ile 1024px arası)
-    // ─────────────────────────────────────────────────────────────
     tablet: {
-      hero:         { hiz: 0.05, size: 1.03 },
-      tanima:       { hiz: 0.05, size: 1.03 },
-      icDunya:      { hiz: 0.05, size: 1.03 },
-      karsilasma:   { hiz: 0.05, size: 1.03 },
-      kavramsal:    { hiz: 0.05, size: 1.03 },
-      // 6 Hafta Yolculuk (Tablet):
-      hafta0:       { hiz: 0.05, size: 1.03 },
-      hafta1:       { hiz: 0.05, size: 1.03 },
-      hafta2:       { hiz: 0.05, size: 1 },
-      hafta3:       { hiz: 0.05, size: 1.03 },
-      hafta4:       { hiz: 0.05, size: 1.03 },
-      hafta5:       { hiz: 0.05, size: 1.03 },
-      hafta6:       { hiz: 0.05, size: 1.03 },
-      programRitim: { hiz: 0.05, size: 1.03 },
-      nilufer:      { hiz: 0.05, size: 1.05 }
+      hero:         { hiz: 0, size: 1 },
+      tanima:       { hiz: 0, size: 1 },
+      icDunya:      { hiz: 0, size: 1 },
+      karsilasma:   { hiz: 0, size: 1 },
+      kavramsal:    { hiz: 0, size: 1 },
+      hafta0:       { hiz: 0, size: 1 },
+      hafta1:       { hiz: 0, size: 1 },
+      hafta2:       { hiz: 0, size: 1 },
+      hafta3:       { hiz: 0, size: 1 },
+      hafta4:       { hiz: 0, size: 1 },
+      hafta5:       { hiz: 0, size: 1 },
+      hafta6:       { hiz: 0, size: 1 },
+      programRitim: { hiz: 0, size: 1 },
+      nilufer:      { hiz: 0, size: 1 }
     },
-
-    // ─────────────────────────────────────────────────────────────
-    // EKRAN BOYU 3: MOBİL (Mobil - 768px ve altı)
-    // ─────────────────────────────────────────────────────────────
     mobile: {
-      hero:         { hiz: 0.04, size: 1.02 },
-      tanima:       { hiz: 0.04, size: 1.02 },
-      icDunya:      { hiz: 0.04, size: 1.02 },
-      karsilasma:   { hiz: 0.04, size: 1.02 },
-      kavramsal:    { hiz: 0.04, size: 1.02 },
-      // 6 Hafta Yolculuk (Mobil):
-      hafta0:       { hiz: 0.04, size: 1.02 },
-      hafta1:       { hiz: 0.04, size: 1.02 },
-      hafta2:       { hiz: 0.04, size: 1.02 },
-      hafta3:       { hiz: 0.04, size: 1.02 },
-      hafta4:       { hiz: 0.04, size: 1.02 },
-      hafta5:       { hiz: 0.04, size: 1.02 },
-      hafta6:       { hiz: 0.04, size: 1.02 },
-      programRitim: { hiz: 0.04, size: 1.02 },
-      nilufer:      { hiz: 0.04, size: 1.02 }
+      hero:         { hiz: 0, size: 1 },
+      tanima:       { hiz: 0, size: 1 },
+      icDunya:      { hiz: 0, size: 1 },
+      karsilasma:   { hiz: 0, size: 1 },
+      kavramsal:    { hiz: 0, size: 1 },
+      hafta0:       { hiz: 0, size: 1 },
+      hafta1:       { hiz: 0, size: 1 },
+      hafta2:       { hiz: 0, size: 1 },
+      hafta3:       { hiz: 0, size: 1 },
+      hafta4:       { hiz: 0, size: 1 },
+      hafta5:       { hiz: 0, size: 1 },
+      hafta6:       { hiz: 0, size: 1 },
+      programRitim: { hiz: 0, size: 1 },
+      nilufer:      { hiz: 0, size: 1 }
     }
   };
 
   const updateJourneyParallax = () => {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    const vh = window.innerHeight || 1;
-    const width = window.innerWidth;
-    const isMobileView = width <= 768;
-
-    // Aktif ekran boyu bloğunu seç (desktop, tablet, mobile)
-    const config = window.EVDEKISES_PARALLAX_CONFIG || {};
-    let block = config.desktop;
-    if (width <= 768) {
-      block = config.mobile;
-    } else if (width <= 1024) {
-      block = config.tablet;
-    }
-    if (!block) return;
-
-    // Fullpage dikey görsel hedefleri ve config anahtarları
-    const fullpageTargets = [
-      { key: 'hero', sec: document.getElementById('hero'), selector: '.hero-photo-picture' },
-      { key: 'tanima', sec: document.getElementById('recognition'), selector: '.recognition-photo' },
-      { key: 'icDunya', sec: document.getElementById('inside-world'), selector: '.editorial-photo' },
-      { key: 'karsilasma', sec: document.getElementById('encounter'), selector: '.encounter-photo' },
-      { key: 'kavramsal', sec: document.getElementById('conceptual-scene'), selector: '.conceptual-photo' },
-      { key: 'programRitim', sec: document.getElementById('program-ritim'), selector: '.program-ritim-photo' },
-      { key: 'nilufer', sec: document.getElementById('nilufer'), selector: '.nilufer-photo-picture' }
-    ];
-
-    for (let i = 0; i < fullpageTargets.length; i++) {
-      const item = fullpageTargets[i];
-      if (!item.sec) continue;
-      const rect = item.sec.getBoundingClientRect();
-      if (rect.bottom >= -100 && rect.top <= vh + 100) {
-        const slideCenter = rect.top + rect.height / 2;
-        const viewportCenter = vh / 2;
-        const diff = viewportCenter - slideCenter;
-
-        // İlgili section için hız ve boyut değerlerini al
-        const secConfig = block[item.key] || { hiz: 0.07, size: 1.05 };
-        const hiz = secConfig.hiz !== undefined ? secConfig.hiz : 0.07;
-        const size = secConfig.size !== undefined ? secConfig.size : 1.05;
-        const maxOffset = Math.max(20, Math.round(hiz * 650));
-
-        let offset = Math.round(diff * hiz);
-        if (offset > maxOffset) offset = maxOffset;
-        if (offset < -maxOffset) offset = -maxOffset;
-        const photo = item.sec.querySelector(item.selector);
-        if (photo) {
-          if (width <= 860 && item.key === 'programRitim') {
-            photo.style.transform = 'scale(1)';
-          } else if (isMobileView && (item.key === 'hero' || item.key === 'tanima')) {
-            photo.style.transform = 'none';
-          } else {
-            photo.style.transform = `translate3d(0, ${offset}px, 0) scale(${size})`;
-          }
-        }
-      }
-    }
-
-    // 6 Hafta Yolculuk slaytları ayarları (Her haftaya bağımsız müdahale)
-    if (width <= 860) {
-      for (let i = 0; i < weekSections.length; i++) {
-        const photo = weekSections[i].querySelector('.journey-slide-photo');
-        if (photo) {
-          photo.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
-        }
-      }
-    } else if (!isMobileView) {
-      for (let i = 0; i < weekSections.length; i++) {
-        const slide = weekSections[i];
-        const weekIdx = slide.getAttribute('data-week-index') || i;
-        const wConfig = block['hafta' + weekIdx] || block.haftalar || { hiz: 0.07, size: 1.05 };
-        const wHiz = wConfig.hiz !== undefined ? wConfig.hiz : 0.07;
-        const wSize = wConfig.size !== undefined ? wConfig.size : 1.05;
-        const wMaxOffset = Math.max(20, Math.round(wHiz * 650));
-
-        const rect = slide.getBoundingClientRect();
-        if (rect.bottom >= -100 && rect.top <= vh + 100) {
-          const slideCenter = rect.top + rect.height / 2;
-          const viewportCenter = vh / 2;
-          const diff = viewportCenter - slideCenter;
-          let offset = Math.round(diff * wHiz);
-          if (offset > wMaxOffset) offset = wMaxOffset;
-          if (offset < -wMaxOffset) offset = -wMaxOffset;
-          const photo = slide.querySelector('.journey-slide-photo');
-          if (photo) {
-            photo.style.transform = `translate3d(0, ${offset}px, 0) scale(${wSize})`;
-          }
-        }
-      }
-    } else {
-      const track = document.getElementById('journeyCarouselTrack');
-      if (track) {
-        const trackScrollLeft = track.scrollLeft;
-        const trackWidth = track.clientWidth || 1;
-        for (let i = 0; i < weekSections.length; i++) {
-          const slide = weekSections[i];
-          const weekIdx = slide.getAttribute('data-week-index') || i;
-          const wConfig = block['hafta' + weekIdx] || block.haftalar || { hiz: 0.04, size: 1.02 };
-          const wHiz = wConfig.hiz !== undefined ? wConfig.hiz : 0.04;
-          const wSize = wConfig.size !== undefined ? wConfig.size : 1.02;
-          const wMaxOffset = Math.max(16, Math.round(wHiz * 600));
-          const horizMax = Math.round(wMaxOffset * 0.85);
-
-          const slideLeft = slide.offsetLeft;
-          const diffX = (slideLeft + trackWidth / 2) - (trackScrollLeft + trackWidth / 2);
-          let offsetX = Math.round(-diffX * wHiz);
-          if (offsetX > horizMax) offsetX = horizMax;
-          if (offsetX < -horizMax) offsetX = -horizMax;
-          const photo = slide.querySelector('.journey-slide-photo');
-          if (photo) {
-            photo.style.transform = `translate3d(${offsetX}px, 0, 0) scale(${wSize})`;
-          }
-        }
-      }
-    }
+    // Paralaks ayarları kullanıcı talebiyle tamamen sıfırlandı — scroll thrashing engellendi
   };
+
+  // Tüm paralaks görsellerini temiz başlangıç pozisyonuna getir
+  const parallaxPhotos = document.querySelectorAll(
+    '.hero-photo-picture, .recognition-photo, .editorial-photo, .encounter-photo, .conceptual-photo, .program-ritim-photo, .nilufer-photo-picture, .journey-slide-photo'
+  );
+  parallaxPhotos.forEach(p => {
+    p.style.transform = '';
+  });
 
   const handleScroll = () => {
     if (!header) return;
