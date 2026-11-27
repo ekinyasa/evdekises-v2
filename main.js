@@ -118,6 +118,67 @@ document.addEventListener('DOMContentLoaded', () => {
     p.style.transform = '';
   });
 
+  // ═══════════════════════════════════════════════════════════
+  // FLOATING LIVE CHAT VISIBILITY SYSTEM
+  // Visible strictly from 6 Hafta 00 (#hafta-0) through Nilüfer (#nilufer)
+  // ═══════════════════════════════════════════════════════════
+  const liveChatAnchor = document.getElementById('liveChatAnchor');
+  const liveChatBtn = document.getElementById('liveChatBtn');
+
+  const eligibleChatSectionIds = new Set([
+    'hafta-0', 'hafta-1', 'hafta-2', 'hafta-3', 'hafta-4', 'hafta-5', 'hafta-6',
+    'program', 'program-ritim',
+    'uygunluk',
+    'nilufer'
+  ]);
+
+  function updateChatVisibilityFast(scrollY) {
+    if (!liveChatAnchor) return;
+    const viewMid = scrollY + window.innerHeight / 2;
+
+    let currentSectionId = null;
+    const allSecs = cachedMetrics.allSectionIds;
+    for (let i = 0; i < allSecs.length; i++) {
+      if (viewMid >= allSecs[i].top && viewMid <= allSecs[i].bottom) {
+        currentSectionId = allSecs[i].id;
+        break;
+      }
+    }
+
+    const isMobile = window.innerWidth <= 768;
+    const isCarouselSection = currentSectionId && currentSectionId.startsWith('hafta-');
+    if (currentSectionId && eligibleChatSectionIds.has(currentSectionId) && !(isMobile && isCarouselSection)) {
+      if (!liveChatAnchor.classList.contains('is-visible')) {
+        liveChatAnchor.classList.add('is-visible');
+        liveChatAnchor.setAttribute('aria-hidden', 'false');
+        if (liveChatBtn) liveChatBtn.setAttribute('tabindex', '0');
+      }
+
+      // Check if chat anchor is over a light surface using pre-cached metrics (Zero DOM queries)
+      const chatTargetY = scrollY + window.innerHeight - 50;
+      let chatOnLight = false;
+      for (let i = 0; i < cachedMetrics.lightSections.length; i++) {
+        const item = cachedMetrics.lightSections[i];
+        if (item.top <= chatTargetY && item.bottom >= chatTargetY) {
+          chatOnLight = true;
+          break;
+        }
+      }
+
+      if (chatOnLight) {
+        if (!liveChatAnchor.classList.contains('is-on-light')) liveChatAnchor.classList.add('is-on-light');
+      } else {
+        if (liveChatAnchor.classList.contains('is-on-light')) liveChatAnchor.classList.remove('is-on-light');
+      }
+    } else {
+      if (liveChatAnchor.classList.contains('is-visible')) {
+        liveChatAnchor.classList.remove('is-visible');
+        liveChatAnchor.setAttribute('aria-hidden', 'true');
+        if (liveChatBtn) liveChatBtn.setAttribute('tabindex', '-1');
+      }
+    }
+  }
+
   // ══════════════════════════════════════════════════════════════════════
   // HIGH-PERFORMANCE PRE-CACHED LAYOUT STORE
   // Eliminates 25+ synchronous getBoundingClientRect() / offsetTop calls
@@ -140,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
       top: sec.offsetTop,
       height: sec.offsetHeight,
       bottom: sec.offsetTop + sec.offsetHeight,
-      isTall: sec.offsetHeight > vh + 20
+      isTall: sec.offsetHeight > vh + 20 || sec.classList.contains('scene-conceptual') || sec.classList.contains('scene-program-timeline') || sec.classList.contains('scene-faq-section')
     }));
 
     if (heroSection) {
@@ -192,6 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   measureLayout();
+  window.addEventListener('load', measureLayout, { passive: true });
   window.addEventListener('resize', () => {
     measureLayout();
     handleScroll();
@@ -211,12 +273,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const currentScrollY = window.scrollY || window.pageYOffset;
     const vh = window.innerHeight;
     const snapData = cachedMetrics.snapSections;
+    let activeIdx = 0;
 
     // 1. Smooth Universal Section Isolation
     if (snapData.length > 0) {
       const viewCenter = currentScrollY + vh * 0.5;
 
-      let activeIdx = 0;
       for (let i = 0; i < snapData.length; i++) {
         const item = snapData[i];
         if (viewCenter >= item.top && viewCenter < item.bottom) {
@@ -375,32 +437,37 @@ document.addEventListener('DOMContentLoaded', () => {
       header.removeAttribute('data-active-section');
     }
 
-    // 4. Journey Deep Black Theme adaptation (Pure Arithmetic using cached values)
+    // 4. Dark Surface Theme adaptation (Deep Black for Journey, Nilüfer, and other dark sections)
+    const activeSecEl = snapData[activeIdx] ? snapData[activeIdx].el : null;
     let isDarkActive = false;
-    if (cachedMetrics.journeyWrapper) {
-      const vhMid = currentScrollY + vh * 0.5;
-      if (cachedMetrics.journeyWrapper.top < vhMid && cachedMetrics.journeyWrapper.bottom > vhMid) {
-        isDarkActive = true;
-      }
+    if (activeSecEl) {
+      const isDarkSlide = activeSecEl.getAttribute('data-slide-theme') === 'dark';
+      const isJourney = activeSecEl.classList.contains('journey-carousel-wrapper');
+      const isNilufer = activeSecEl.classList.contains('scene-nilufer');
+      isDarkActive = isDarkSlide || isJourney || isNilufer;
     }
 
     const metaTheme = document.getElementById('metaThemeColor');
     if (isDarkActive) {
       if (!document.documentElement.classList.contains('is-theme-journey')) {
         document.documentElement.classList.add('is-theme-journey');
-        if (metaTheme) metaTheme.setAttribute('content', '#080A0C');
       }
+      if (!document.documentElement.classList.contains('is-theme-dark-surface')) {
+        document.documentElement.classList.add('is-theme-dark-surface');
+      }
+      if (metaTheme) metaTheme.setAttribute('content', '#080A0C');
     } else {
       if (document.documentElement.classList.contains('is-theme-journey')) {
         document.documentElement.classList.remove('is-theme-journey');
-        if (metaTheme) metaTheme.setAttribute('content', '#ffffff');
       }
+      if (document.documentElement.classList.contains('is-theme-dark-surface')) {
+        document.documentElement.classList.remove('is-theme-dark-surface');
+      }
+      if (metaTheme) metaTheme.setAttribute('content', '#ffffff');
     }
 
     // 5. Floating Live Chat Visibility (Updated via cached metrics)
-    if (typeof updateChatVisibilityFast === 'function') {
-      updateChatVisibilityFast(currentScrollY);
-    }
+    updateChatVisibilityFast(currentScrollY);
 
     updateJourneyParallax();
 
@@ -420,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const isInteractiveTarget = (el) => {
     if (!el) return false;
-    return !!el.closest('a, button, summary, input, select, textarea, label, [role="button"], .faq-modal-overlay, .legal-modal-overlay, .cookie-pref-modal, .cookie-banner, .site-header, .faq-accordion-header, [data-open-faq], [data-open-checkout], [data-faq-filter]');
+    return !!el.closest('a, button, summary, input, select, textarea, label, [role="button"], .faq-modal-overlay, .legal-modal-overlay, .cookie-pref-modal, .cookie-banner, .site-header, .mobile-menu-toggle, .faq-accordion-header, [data-open-faq], [data-open-checkout], [data-faq-filter], .final-testi-btn, .journey-dot, .journey-arrow, .journey-mobile-advance-btn');
   };
 
   const getActiveSectionIndex = () => {
@@ -446,11 +513,15 @@ document.addEventListener('DOMContentLoaded', () => {
       touchStartTime = Date.now();
       isInteractiveTouch = isInteractiveTarget(e.target);
 
-      // Reveal neighbors immediately on touch:
-      // Both previous and next sections are 100% visible before motion starts.
       const activeIdx = getActiveSectionIndex();
       const snapData = cachedMetrics.snapSections;
-      if (snapData.length > 0) {
+      const currentItem = snapData[activeIdx];
+      const isCarousel = currentItem && (currentItem.el.classList.contains('journey-carousel-wrapper') || currentItem.el.classList.contains('scene-testimonials'));
+
+      // Reveal neighbors immediately on touch for standard sections,
+      // BUT keep neighbors hidden on horizontal carousels (Journey & Testimonials)
+      // so swiping cards horizontally does NOT trigger fade-in/fade-out flicker!
+      if (!isCarousel && snapData.length > 0) {
         if (activeIdx > 0) snapData[activeIdx - 1].el.classList.remove('is-section-hidden');
         snapData[activeIdx].el.classList.remove('is-section-hidden');
         if (activeIdx < snapData.length - 1) snapData[activeIdx + 1].el.classList.remove('is-section-hidden');
@@ -460,6 +531,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('touchmove', (e) => {
     isUserInteracting = true;
+    if (!e.touches || e.touches.length === 0) return;
+    const deltaX = Math.abs(e.touches[0].clientX - touchStartX);
+    const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
+
+    // If on horizontal carousel and user performs a clear vertical swipe (leaving the carousel):
+    if (deltaY > deltaX * 1.3 && deltaY > 20) {
+      const activeIdx = getActiveSectionIndex();
+      const snapData = cachedMetrics.snapSections;
+      if (snapData.length > 0) {
+        if (activeIdx > 0) snapData[activeIdx - 1].el.classList.remove('is-section-hidden');
+        if (activeIdx < snapData.length - 1) snapData[activeIdx + 1].el.classList.remove('is-section-hidden');
+      }
+    }
   }, { passive: true });
 
   window.addEventListener('touchend', (e) => {
@@ -478,23 +562,29 @@ document.addEventListener('DOMContentLoaded', () => {
         const currentItem = snapData[activeIdx];
 
         if (currentItem) {
-          // If on horizontal carousel and gesture is horizontal, let carousel scroll freely
           const isCarousel = currentItem.el.classList.contains('journey-carousel-wrapper') || currentItem.el.classList.contains('scene-testimonials');
-          if (!(isCarousel && absX > absY)) {
+          // If on horizontal carousel and horizontal gesture, let carousel handle rotation completely!
+          if (!(isCarousel && absX >= absY)) {
             // Check for valid vertical swipe gesture
             if (absY > 38 && absY > absX * 1.15) {
               const scrollY = window.scrollY || window.pageYOffset;
               const vh = window.innerHeight;
-              const isTall = currentItem.isTall;
+
+              // Use live measurements for tall sections to prevent any stale metrics
+              const currentSec = currentItem.el;
+              const currentTop = currentSec.offsetTop;
+              const currentHeight = currentSec.offsetHeight;
+              const currentBottom = currentTop + currentHeight;
+              const isTall = currentItem.isTall || (currentHeight > vh + 40);
 
               let canAdvance = true;
               if (isTall) {
                 if (deltaY < 0) {
-                  // Swiping UP (next section): only advance if at bottom of tall section
-                  canAdvance = (scrollY + vh >= currentItem.bottom - 50);
+                  // Swiping UP (next section): only advance if scrolled near bottom of tall section
+                  canAdvance = (scrollY + vh >= currentBottom - 120);
                 } else if (deltaY > 0) {
-                  // Swiping DOWN (prev section): only advance if at top of tall section
-                  canAdvance = (scrollY <= currentItem.top + 50);
+                  // Swiping DOWN (prev section): only advance if scrolled near top of tall section
+                  canAdvance = (scrollY <= currentTop + 120);
                 }
               }
 
@@ -512,7 +602,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (targetItem.el.classList.contains('is-section-hidden')) {
                       targetItem.el.classList.remove('is-section-hidden');
                     }
-                    const blockAlign = (deltaY > 0 && targetItem.isTall) ? 'end' : 'start';
+                    const blockAlign = (deltaY > 0 && (targetItem.isTall || targetItem.el.offsetHeight > vh + 40)) ? 'end' : 'start';
                     targetItem.el.scrollIntoView({
                       behavior: 'smooth',
                       block: blockAlign
@@ -520,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   }
                 }
               }
-            } else if (!currentItem.isTall && absY > 10 && absY <= 38) {
+            } else if (!currentItem.isTall && currentItem.el.offsetHeight <= window.innerHeight + 40 && absY > 10 && absY <= 38) {
               // Gentle touch release on standard section: lock neatly onto section
               currentItem.el.scrollIntoView({
                 behavior: 'smooth',
@@ -1002,69 +1092,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
-
-  // ═══════════════════════════════════════════════════════════
-  // FLOATING LIVE CHAT VISIBILITY SYSTEM
-  // Visible strictly from 6 Hafta 00 (#hafta-0) through Nilüfer (#nilufer)
-  // ═══════════════════════════════════════════════════════════
-  const liveChatAnchor = document.getElementById('liveChatAnchor');
-  const liveChatBtn = document.getElementById('liveChatBtn');
-
-  const eligibleChatSectionIds = new Set([
-    'hafta-0', 'hafta-1', 'hafta-2', 'hafta-3', 'hafta-4', 'hafta-5', 'hafta-6',
-    'program', 'program-ritim',
-    'uygunluk',
-    'nilufer'
-  ]);
-
-  const updateChatVisibilityFast = (scrollY) => {
-    if (!liveChatAnchor) return;
-    const viewMid = scrollY + window.innerHeight / 2;
-
-    let currentSectionId = null;
-    const allSecs = cachedMetrics.allSectionIds;
-    for (let i = 0; i < allSecs.length; i++) {
-      if (viewMid >= allSecs[i].top && viewMid <= allSecs[i].bottom) {
-        currentSectionId = allSecs[i].id;
-        break;
-      }
-    }
-
-    const isMobile = window.innerWidth <= 768;
-    const isCarouselSection = currentSectionId && currentSectionId.startsWith('hafta-');
-    if (currentSectionId && eligibleChatSectionIds.has(currentSectionId) && !(isMobile && isCarouselSection)) {
-      if (!liveChatAnchor.classList.contains('is-visible')) {
-        liveChatAnchor.classList.add('is-visible');
-        liveChatAnchor.setAttribute('aria-hidden', 'false');
-        if (liveChatBtn) liveChatBtn.setAttribute('tabindex', '0');
-      }
-
-      // Check if chat anchor is over a light surface using pre-cached metrics (Zero DOM queries)
-      const chatTargetY = scrollY + window.innerHeight - 50;
-      let chatOnLight = false;
-      for (let i = 0; i < cachedMetrics.lightSections.length; i++) {
-        const item = cachedMetrics.lightSections[i];
-        if (item.top <= chatTargetY && item.bottom >= chatTargetY) {
-          chatOnLight = true;
-          break;
-        }
-      }
-
-      if (chatOnLight) {
-        if (!liveChatAnchor.classList.contains('is-on-light')) liveChatAnchor.classList.add('is-on-light');
-      } else {
-        if (liveChatAnchor.classList.contains('is-on-light')) liveChatAnchor.classList.remove('is-on-light');
-      }
-    } else {
-      if (liveChatAnchor.classList.contains('is-visible')) {
-        liveChatAnchor.classList.remove('is-visible');
-        liveChatAnchor.setAttribute('aria-hidden', 'true');
-        if (liveChatBtn) liveChatBtn.setAttribute('tabindex', '-1');
-      }
-    }
-  };
-
-  updateChatVisibilityFast(window.scrollY || window.pageYOffset);
 
   if (liveChatBtn) {
     liveChatBtn.addEventListener('click', (e) => {

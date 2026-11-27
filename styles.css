@@ -7104,7 +7104,6 @@ body.modal-open .floating-chat-anchor {
   html.is-mobile .scene-method,
   html.is-mobile .scene-inside-world,
   html.is-mobile .scene-encounter,
-  html.is-mobile .scene-conceptual,
   html.is-mobile .journey-carousel-wrapper,
   html.is-mobile .scene-program-ritim,
   html.is-mobile .scene-fit,
@@ -7118,7 +7117,6 @@ body.modal-open .floating-chat-anchor {
   .scene-method,
   .scene-inside-world,
   .scene-encounter,
-  .scene-conceptual,
   .journey-carousel-wrapper,
   .scene-program-ritim,
   .scene-fit,
@@ -7138,6 +7136,19 @@ body.modal-open .floating-chat-anchor {
     opacity: 1 !important;
     pointer-events: auto !important;
     overflow: hidden;
+  }
+
+  /* Section 7: Conceptual Scene is multi-screen on mobile, must scroll freely to the end before swapping */
+  .scene-conceptual,
+  html.is-mobile .scene-conceptual {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: normal !important;
   }
 
   /* Section 13: Program Timeline is multi-screen, must scroll freely to the end before swapping */
@@ -8088,7 +8099,10 @@ body.modal-open .floating-chat-anchor {
   /* Deep Black Theme for Journey Slides (Removes harsh white contrast at status bar & URL bar) */
   html.is-theme-journey,
   html.is-theme-journey body,
-  html.is-theme-journey main {
+  html.is-theme-journey main,
+  html.is-theme-dark-surface,
+  html.is-theme-dark-surface body,
+  html.is-theme-dark-surface main {
     background-color: var(--bg-dark-0) !important;
   }
 
@@ -14673,7 +14687,6 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .scene-method,
   html.is-mobile .scene-inside-world,
   html.is-mobile .scene-encounter,
-  html.is-mobile .scene-conceptual,
   html.is-mobile .journey-carousel-wrapper,
   html.is-mobile .scene-program-timeline,
   html.is-mobile .scene-program-ritim,
@@ -14688,7 +14701,6 @@ body.is-preview-mode .is-section-hidden {
   .scene-method,
   .scene-inside-world,
   .scene-encounter,
-  .scene-conceptual,
   .journey-carousel-wrapper,
   .scene-program-timeline,
   .scene-program-ritim,
@@ -14731,7 +14743,6 @@ body.is-preview-mode .is-section-hidden {
   .scene-method,
   .scene-inside-world,
   .scene-encounter,
-  .scene-conceptual,
   .journey-carousel-wrapper,
   .scene-program-timeline,
   .scene-program-ritim,
@@ -14746,7 +14757,6 @@ body.is-preview-mode .is-section-hidden {
   html.is-mobile .scene-method,
   html.is-mobile .scene-inside-world,
   html.is-mobile .scene-encounter,
-  html.is-mobile .scene-conceptual,
   html.is-mobile .journey-carousel-wrapper,
   html.is-mobile .scene-program-timeline,
   html.is-mobile .scene-program-ritim,
@@ -14899,8 +14909,8 @@ body.is-preview-mode .is-section-hidden {
     height: auto !important;
     min-height: 100dvh !important;
     overflow: visible !important;
-    padding: clamp(2rem, 5vh, 3.5rem) clamp(1rem, 4vw, 1.5rem) 25vh !important;
-    padding-bottom: 25vh !important;
+    padding: clamp(2rem, 5vh, 3.5rem) clamp(1rem, 4vw, 1.5rem) clamp(2.5rem, 5vh, 4rem) !important;
+    padding-bottom: clamp(2.5rem, 5vh, 4rem) !important;
   }
 
   .scene-conceptual .conceptual-lead-prose,
