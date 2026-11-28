@@ -523,6 +523,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         curSec.classList.contains('scene-program-ritim');
 
     const metaTheme = document.getElementById('metaThemeColor');
+    document.body.style.transition = 'none';
+    document.documentElement.style.transition = 'none';
     if (isDarkSlide) {
       header.classList.remove('is-on-light');
       document.documentElement.classList.add('is-theme-journey', 'is-theme-dark-surface');
