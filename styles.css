@@ -1371,37 +1371,40 @@ top: -51vh;
   scroll-snap-stop: always;
   display: grid;
   grid-template-rows: 1fr;
+}
+
+html:not(.is-mobile) .scene-recognition {
   transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.scene-recognition.is-section-hidden {
+html:not(.is-mobile) .scene-recognition.is-section-hidden {
   opacity: 0;
   pointer-events: none;
 }
 
-/* Universal Section Transitions for Isolation */
-.scene-method,
-.scene-inside-world,
-.journey-carousel-wrapper,
-.scene-program-timeline,
-.scene-program-ritim,
-.scene-fit,
-.scene-nilufer,
-.scene-testimonials,
-.scene-practical,
-.scene-close {
+/* Universal Section Transitions for Isolation (Desktop Only) */
+html:not(.is-mobile) .scene-method,
+html:not(.is-mobile) .scene-inside-world,
+html:not(.is-mobile) .journey-carousel-wrapper,
+html:not(.is-mobile) .scene-program-timeline,
+html:not(.is-mobile) .scene-program-ritim,
+html:not(.is-mobile) .scene-fit,
+html:not(.is-mobile) .scene-nilufer,
+html:not(.is-mobile) .scene-testimonials,
+html:not(.is-mobile) .scene-practical,
+html:not(.is-mobile) .scene-close {
   transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.scene-method.is-section-hidden,
-.scene-inside-world.is-section-hidden,
-.scene-program-timeline.is-section-hidden,
-.scene-program-ritim.is-section-hidden,
-.scene-fit.is-section-hidden,
-.scene-nilufer.is-section-hidden,
-.scene-testimonials.is-section-hidden,
-.scene-practical.is-section-hidden,
-.scene-close.is-section-hidden {
+html:not(.is-mobile) .scene-method.is-section-hidden,
+html:not(.is-mobile) .scene-inside-world.is-section-hidden,
+html:not(.is-mobile) .scene-program-timeline.is-section-hidden,
+html:not(.is-mobile) .scene-program-ritim.is-section-hidden,
+html:not(.is-mobile) .scene-fit.is-section-hidden,
+html:not(.is-mobile) .scene-nilufer.is-section-hidden,
+html:not(.is-mobile) .scene-testimonials.is-section-hidden,
+html:not(.is-mobile) .scene-practical.is-section-hidden,
+html:not(.is-mobile) .scene-close.is-section-hidden {
   opacity: 0 !important;
   pointer-events: none !important;
 }
@@ -1709,7 +1712,7 @@ body.is-preview-mode #cookieBanner {
   height: auto;
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: #ffffff;
+  background-color: #080A0C;
   padding: clamp(0.375rem, 0.55vw, 0.5rem);
   width: 100%;
   box-sizing: border-box;
@@ -2107,7 +2110,7 @@ body.is-preview-mode #cookieBanner {
   height: auto;
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: #ffffff;
+  background-color: #080A0C;
   padding: clamp(0.375rem, 0.55vw, 0.5rem);
   width: 100%;
   box-sizing: border-box;
@@ -2922,7 +2925,7 @@ body.is-preview-mode #cookieBanner {
     height: 100vh;
     min-height: 100vh;
     overflow: hidden;
-    background-color: #ffffff;
+    background-color: #080A0C;
     padding: clamp(0.375rem, 1.5vw, 0.5rem);
     box-sizing: border-box;
     scroll-snap-align: start;
@@ -7686,6 +7689,26 @@ body.modal-open .floating-chat-anchor {
     overflow: hidden !important;
     position: relative !important;
     background-color: #080A0C !important;
+    transition: none !important;
+  }
+
+  html.is-mobile .scene-inside-world .editorial-image-holder {
+    position: absolute !important;
+    inset: 0 !important;
+    background-color: #080A0C !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    transition: none !important;
+  }
+
+  html.is-mobile .scene-inside-world .editorial-scrim {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none !important;
   }
 
   .scene-inside-world .editorial-photo,
@@ -7702,6 +7725,7 @@ body.modal-open .floating-chat-anchor {
     opacity: 0.55 !important;
     -webkit-mask-image: none !important;
     mask-image: none !important;
+    transition: none !important;
   }
 
   .scene-inside-world .editorial-stage-container,
@@ -7718,6 +7742,8 @@ body.modal-open .floating-chat-anchor {
     padding: clamp(1.5rem, 4vh, 2.5rem) clamp(1rem, 4vw, 2rem) !important;
     position: relative !important;
     z-index: 10 !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -7831,6 +7857,8 @@ body.modal-open .floating-chat-anchor {
     margin: 0 auto !important;
     position: relative !important;
     z-index: 10 !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -7936,6 +7964,8 @@ body.modal-open .floating-chat-anchor {
     margin: 0 auto !important;
     position: relative !important;
     z-index: 10 !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -8159,8 +8189,14 @@ body.modal-open .floating-chat-anchor {
 
   /* Other Program Sections */
   html.is-mobile .scene-program-ritim,
+  html.is-mobile .scene-nilufer {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(0.375rem, 1.5vw, 0.5rem);
+    background-color: #080A0C;
+  }
+
   html.is-mobile .scene-fit,
-  html.is-mobile .scene-nilufer,
   html.is-mobile .scene-testimonials,
   html.is-mobile .scene-practical {
     display: flex;
@@ -8244,6 +8280,8 @@ body.modal-open .floating-chat-anchor {
     box-sizing: border-box;
     position: relative !important;
     z-index: 10 !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -8258,6 +8296,8 @@ body.modal-open .floating-chat-anchor {
     gap: 0.75rem;
     position: relative !important;
     z-index: 10 !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -8269,6 +8309,8 @@ body.modal-open .floating-chat-anchor {
     justify-content: space-between;
     position: relative !important;
     z-index: 10 !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -12229,10 +12271,6 @@ pointer-events: none;
   .scene-hero-continuation,
   .scene-recognition,
   .scene-method,
-  .scene-inside-world,
-  .scene-encounter,
-  .scene-conceptual,
-  .scene-journey-week,
   .scene-program-ritim,
   .scene-fit,
   .scene-nilufer,
@@ -12248,6 +12286,24 @@ pointer-events: none;
     scroll-margin-top: 0 !important;
     box-sizing: border-box !important;
     background-color: #ffffff !important;
+    overflow: hidden !important;
+  }
+
+  .scene-inside-world,
+  .scene-encounter,
+  .scene-conceptual,
+  .scene-journey-week {
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    padding: clamp(0.375rem, 1.5vw, 0.5rem) !important;
+    margin: 0 !important;
+    margin-top: 0 !important;
+    scroll-margin-top: 0 !important;
+    box-sizing: border-box !important;
+    background-color: #080A0C !important;
     overflow: hidden !important;
   }
 
@@ -14740,44 +14796,54 @@ html.is-mobile .scene-practical.final-practical-section .practical-left-media {
    Ensures neighbor sections are cleanly hidden when settled on any section,
    preventing top/bottom edge peeking across all 15 top-level sections.
    ══════════════════════════════════════════════════════════════════════ */
-.hero-frame-wrapper.is-section-hidden,
-.scene-hero-continuation.is-section-hidden,
-.scene-recognition.is-section-hidden,
-.scene-method.is-section-hidden,
-.scene-inside-world.is-section-hidden,
-.scene-encounter.is-section-hidden,
-.scene-conceptual.is-section-hidden,
-.journey-carousel-wrapper.is-section-hidden,
-.scene-program-timeline.is-section-hidden,
-.scene-program-ritim.is-section-hidden,
-.scene-fit.is-section-hidden,
-.scene-nilufer.is-section-hidden,
-.scene-testimonials.is-section-hidden,
-.scene-faq-section.is-section-hidden,
-.scene-practical.is-section-hidden,
-.scene-close.is-section-hidden,
-.is-section-hidden {
+/* Universal Section Isolation for Desktop Only */
+html:not(.is-mobile) .hero-frame-wrapper.is-section-hidden,
+html:not(.is-mobile) .scene-hero-continuation.is-section-hidden,
+html:not(.is-mobile) .scene-recognition.is-section-hidden,
+html:not(.is-mobile) .scene-method.is-section-hidden,
+html:not(.is-mobile) .scene-inside-world.is-section-hidden,
+html:not(.is-mobile) .scene-encounter.is-section-hidden,
+html:not(.is-mobile) .scene-conceptual.is-section-hidden,
+html:not(.is-mobile) .journey-carousel-wrapper.is-section-hidden,
+html:not(.is-mobile) .scene-program-timeline.is-section-hidden,
+html:not(.is-mobile) .scene-program-ritim.is-section-hidden,
+html:not(.is-mobile) .scene-fit.is-section-hidden,
+html:not(.is-mobile) .scene-nilufer.is-section-hidden,
+html:not(.is-mobile) .scene-testimonials.is-section-hidden,
+html:not(.is-mobile) .scene-faq-section.is-section-hidden,
+html:not(.is-mobile) .scene-practical.is-section-hidden,
+html:not(.is-mobile) .scene-close.is-section-hidden,
+html:not(.is-mobile) .is-section-hidden {
   opacity: 0 !important;
   pointer-events: none !important;
 }
 
-/* On mobile container architecture, all sections stay visible, solid & interactive */
+/* On mobile container architecture, ALL sections stay 100% visible, solid & interactive */
 html.is-mobile .is-section-hidden,
-html.is-mobile .hero-frame-wrapper.is-section-hidden,
-html.is-mobile .scene-hero-continuation.is-section-hidden,
-html.is-mobile .scene-recognition.is-section-hidden,
-html.is-mobile .scene-method.is-section-hidden,
-html.is-mobile .scene-inside-world.is-section-hidden,
-html.is-mobile .scene-encounter.is-section-hidden,
-html.is-mobile .scene-conceptual.is-section-hidden,
-html.is-mobile .journey-carousel-wrapper.is-section-hidden,
-html.is-mobile .scene-program-timeline.is-section-hidden,
-html.is-mobile .scene-program-ritim.is-section-hidden,
-html.is-mobile .scene-fit.is-section-hidden,
-html.is-mobile .scene-nilufer.is-section-hidden,
-html.is-mobile .scene-testimonials.is-section-hidden,
-html.is-mobile .scene-faq-section.is-section-hidden,
-html.is-mobile .scene-practical.is-section-hidden {
+html.is-mobile [class*="is-section-hidden"],
+html.is-mobile .hero-frame-wrapper,
+html.is-mobile .scene-hero-continuation,
+html.is-mobile .scene-recognition,
+html.is-mobile .scene-method,
+html.is-mobile .scene-inside-world,
+html.is-mobile .scene-encounter,
+html.is-mobile .scene-conceptual,
+html.is-mobile .journey-carousel-wrapper,
+html.is-mobile .scene-program-timeline,
+html.is-mobile .scene-program-ritim,
+html.is-mobile .scene-fit,
+html.is-mobile .scene-nilufer,
+html.is-mobile .scene-testimonials,
+html.is-mobile .scene-faq-section,
+html.is-mobile .scene-practical,
+html.is-mobile .scene-close,
+html.is-mobile .scene-journey-week,
+html.is-mobile .journey-carousel-track,
+html.is-mobile .journey-week-container,
+html.is-mobile .journey-slide-body,
+html.is-mobile .conceptual-stage-container,
+html.is-mobile .editorial-stage-container,
+html.is-mobile .encounter-stage-container {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -15023,6 +15089,13 @@ body.is-preview-mode .is-section-hidden {
     height: auto !important;
     min-height: 100% !important;
     overflow: visible !important;
+    position: relative !important;
+    z-index: 10 !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none !important;
     padding: clamp(2rem, 5vh, 3.5rem) clamp(1rem, 4vw, 1.5rem) 90px !important;
     padding-bottom: 90px !important;
   }
