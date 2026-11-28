@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Evdeki Ses — İzole Scroll Prototipi (21 Bölüm)</title>
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       SIFIRDAN İZOLE CSS RESET & TEMEL STİLLER
+       Mevcut styles.css ve main.js'den %100 BAĞIMSIZDIR
+       ═══════════════════════════════════════════════════════════ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: var(--font-stack);
+      background-color: #0d0f12;
+      color: #ffffff;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       CANLI KONTROL PANELİ & HUD (SAYFA TEPESİNDE SABİT)
+       ═══════════════════════════════════════════════════════════ */
+    .hud-panel {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      max-width: 540px;
+      margin: 0 auto;
+      background: rgba(18, 22, 28, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 14px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      font-size: 13px;
+    }
+
+    .hud-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      color: #60a5fa;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .hud-badge.is-tall {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+    }
+
+    .hud-stats {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.65);
+      font-family: monospace;
+    }
+
+    .hud-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hud-mode-group {
+      display: flex;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 8px;
+      padding: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hud-btn-mode {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.6);
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .hud-btn-mode.active {
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .hud-arrows {
+      display: flex;
+      gap: 6px;
+    }
+
+    .hud-nav-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .hud-nav-btn:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .hud-log {
+      font-size: 11px;
+      color: #a3e635;
+      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SAĞ KENAR MİNİ İNDİKATÖR RAYI (21 BÖLÜMÜN TAMAMI)
+       ═══════════════════════════════════════════════════════════ */
+    .rail-tracker {
+      position: fixed;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 9998;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 6px 4px;
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .rail-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .rail-dot.is-tall-dot {
+      border-radius: 2px;
+      width: 6px;
+      height: 12px;
+      background: rgba(245, 158, 11, 0.4);
+    }
+
+    .rail-dot.active {
+      background: #38bdf8;
+      transform: scale(1.6);
+    }
+
+    .rail-dot.is-tall-dot.active {
+      background: #fbbf24;
+      transform: scale(1.4);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       BÖLÜM (SECTION) YAPISI VE TİPOGRAFİSİ
+       ═══════════════════════════════════════════════════════════ */
+    .section-stage {
+      width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 24px 40px;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Standart 100dvh Bölümler */
+    .section-stage.is-100dvh {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Uzun Bölümler (Section 7 ve 15) */
+    .section-stage.is-tall-content {
+      height: auto;
+      min-height: 100dvh;
+      max-height: none;
+      overflow: visible;
+      justify-content: flex-start;
+      padding: 90px 20px 80px;
+      text-align: left;
+    }
+
+    .section-container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-stage.is-tall-content .section-container {
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .sec-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .sec-number {
+      font-size: clamp(3rem, 12vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      opacity: 0.95;
+    }
+
+    .sec-title {
+      font-size: clamp(1.35rem, 4.5vw, 2.1rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .sec-desc {
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      line-height: 1.6;
+      max-width: 520px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .sec-cta-btn {
+      margin-top: 8px;
+      background: #ffffff;
+      color: #0d0f12;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.15);
+      transition: transform 0.15s ease;
+    }
+
+    .sec-cta-btn:active {
+      transform: scale(0.96);
+    }
+
+    .sec-edge-marker {
+      width: 100%;
+      border-top: 1px dashed rgba(255, 255, 255, 0.2);
+      padding-top: 8px;
+      font-size: 11px;
+      font-family: monospace;
+      color: rgba(255, 255, 255, 0.4);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       UZUN İÇERİKLİ BÖLÜM STİLLERİ (SECTION 7 & 15)
+       ═══════════════════════════════════════════════════════════ */
+    .tall-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tall-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tall-card-p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .tall-boundary-box {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .tall-boundary-box.top {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+    }
+
+    .tall-boundary-box.bottom {
+      background: rgba(163, 230, 53, 0.12);
+      border: 1px solid rgba(163, 230, 53, 0.3);
+      color: #a3e635;
+      margin-top: 10px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       BÖLÜM RENK TEMALARI (GÖRSEL AYRIM VE FERAH GEÇİŞ İÇİN)
+       ═══════════════════════════════════════════════════════════ */
+    /* Grup 1: İlk 6 Bölüm (Hero - Karşılaşma) */
+    #sec-01 { background: radial-gradient(circle at 50% 30%, #1e293b, #0f172a); }
+    #sec-02 { background: radial-gradient(circle at 50% 30%, #134e4a, #042f2e); }
+    #sec-03 { background: radial-gradient(circle at 50% 30%, #312e81, #1e1b4b); }
+    #sec-04 { background: radial-gradient(circle at 50% 30%, #701a75, #4a044e); }
+    #sec-05 { background: radial-gradient(circle at 50% 30%, #831843, #500724); }
+    #sec-06 { background: radial-gradient(circle at 50% 30%, #7c2d12, #431407); }
+
+    /* Bölüm 7: Kavramsal (Uzun - Kahverengi/Sıcak Zemin) */
+    #sec-07 { background: linear-gradient(180deg, #24140e 0%, #170d09 50%, #24140e 100%); }
+
+    /* Grup 2: 7 Hafta (Sec 8 - Sec 14) */
+    #sec-08 { background: radial-gradient(circle at 50% 30%, #1e1e24, #101014); }
+    #sec-09 { background: radial-gradient(circle at 50% 30%, #16202c, #0a1017); }
+    #sec-10 { background: radial-gradient(circle at 50% 30%, #192723, #0b1411); }
+    #sec-11 { background: radial-gradient(circle at 50% 30%, #261f2d, #120e17); }
+    #sec-12 { background: radial-gradient(circle at 50% 30%, #2b2318, #140f09); }
+    #sec-13 { background: radial-gradient(circle at 50% 30%, #18282e, #0a1317); }
+    #sec-14 { background: radial-gradient(circle at 50% 30%, #2d1822, #14080e); }
+
+    /* Bölüm 15: Programın İçeriği (Uzun - Koyu Mavi Akış) */
+    #sec-15 { background: linear-gradient(180deg, #091a28 0%, #06111b 50%, #091a28 100%); }
+
+    /* Grup 3: Son Bölümler (Sec 16 - Sec 21) */
+    #sec-16 { background: radial-gradient(circle at 50% 30%, #1b263b, #0d1b2a); } /* Ritim */
+    #sec-17 { background: radial-gradient(circle at 50% 30%, #283618, #141f0c); } /* Uygunluk */
+    #sec-18 { background: #080A0C; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); } /* Nilüfer Derin Siyah */
+    #sec-19 { background: radial-gradient(circle at 50% 30%, #22223b, #121220); } /* Testimonials */
+    #sec-20 { background: radial-gradient(circle at 50% 30%, #2b2d42, #151622); } /* SSS */
+    #sec-21 { background: radial-gradient(circle at 50% 30%, #3d0c11, #1f0407); } /* Karar / CTA */
+
+    /* FAQ Akordeon Demosu */
+    .faq-mini-item {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 6px;
+      text-align: left;
+    }
+    .faq-mini-btn {
+      width: 100%;
+      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .faq-mini-body {
+      padding: 0 14px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.7);
+      display: none;
+    }
+    .faq-mini-item.open .faq-mini-body {
+      display: block;
+    }
+    .faq-mini-item.open .faq-mini-btn span:last-child {
+      transform: rotate(45deg);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       MOD 2: PURE CSS SCROLL SNAP AKTİF OLDUĞUNDA UYGULANAN SINIF
+       ═══════════════════════════════════════════════════════════ */
+    html.use-css-snap {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+    html.use-css-snap .section-stage.is-100dvh {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    html.use-css-snap .section-stage.is-tall-content {
+      scroll-snap-align: start;
+      scroll-snap-stop: normal;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       CANLI HUD VE KONTROL PANELİ
+       ═══════════════════════════════════════════════════════════ -->
+  <header class="hud-panel" id="hudPanel" aria-label="Canlı Test Paneli">
+    <div class="hud-row-top">
+      <div class="hud-badge" id="hudBadge">
+        <span id="hudBadgeDot">●</span>
+        <span id="hudBadgeText">01 / 21 — 100dvh</span>
+      </div>
+      <div class="hud-stats" id="hudStats">
+        Y: <span id="statY">0</span>px | Δ: <span id="statDelta">0</span>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <div class="hud-mode-group">
+        <button type="button" class="hud-btn-mode active" id="btnModeFluid" title="Özel Easing ve Akıcı Momentum Kontrolörü">
+          1. Akıcı Easing (JS)
+        </button>
+        <button type="button" class="hud-btn-mode" id="btnModeSnap" title="CSS scroll-snap-type: y mandatory">
+          2. CSS Snap
+        </button>
+      </div>
+
+      <div class="hud-arrows">
+        <button type="button" class="hud-nav-btn" id="btnNavPrev" aria-label="Önceki Bölüm">▲ Önceki</button>
+        <button type="button" class="hud-nav-btn" id="btnNavNext" aria-label="Sonraki Bölüm">▼ Sonraki</button>
+      </div>
+    </div>
+
+    <div class="hud-log" id="hudLog">Hazır. Kaydırmaya başlayın veya butonlara tıklayın.</div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       SAĞ KENAR MİNİ 21 BÖLÜM RAYI
+       ═══════════════════════════════════════════════════════════ -->
+  <nav class="rail-tracker" id="railTracker" aria-label="Bölüm İndeksi">
+    <!-- JS ile 21 nokta dinamik oluşturulur -->
+  </nav>
+
+  <main id="mainContent">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         GRUP 1: İLK 6 BÖLÜM (HERO - KARŞILAŞMA) [100dvh]
+         ═══════════════════════════════════════════════════════════ -->
+    <section class="section-stage is-100dvh" id="sec-01" data-index="0" data-name="Hero" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Başlangıç</span>
+        <div class="sec-number">01</div>
+        <h1 class="sec-title">Hero Bölümü</h1>
+        <p class="sec-desc">100 device height (100dvh). Aşağı tek parmak hareketi (swipe up) ile bir sonraki ekrana pürüzsüzce geçer.</p>
+        <button type="button" class="sec-cta-btn" onclick="scrollToSection(1)">
+          <span>Sonraki Ekrana İlerle</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M3 9l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="sec-edge-marker">
+          <span>ÜST SINIR [01]</span>
+          <span>ALT SINIR [01]</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-02" data-index="1" data-name="Giriş Anlatısı" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Giriş</span>
+        <div class="sec-number">02</div>
+        <h2 class="sec-title">Giriş Anlatısı</h2>
+        <p class="sec-desc">100dvh standart bölüm. Tek swipe ile ileri/geri tam oturur.</p>
+        <div class="sec-edge-marker"><span>ÜST [02]</span><span>ALT [02]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-03" data-index="2" data-name="Tanıma" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Deneyim</span>
+        <div class="sec-number">03</div>
+        <h2 class="sec-title">Tanıma (Recognition)</h2>
+        <p class="sec-desc">Karanlık zeminli 100dvh ekran.</p>
+        <div class="sec-edge-marker"><span>ÜST [03]</span><span>ALT [03]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-04" data-index="3" data-name="Metot" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Metodoloji</span>
+        <div class="sec-number">04</div>
+        <h2 class="sec-title">Metot</h2>
+        <p class="sec-desc">100dvh bölüm. İvme kaybı veya kesik hareket olmadan geçiş sağlanır.</p>
+        <div class="sec-edge-marker"><span>ÜST [04]</span><span>ALT [04]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-05" data-index="4" data-name="İç Dünya" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Derinleşme</span>
+        <div class="sec-number">05</div>
+        <h2 class="sec-title">İç Dünya</h2>
+        <p class="sec-desc">100dvh bölüm. 6. ekrana akıcı geçiş eşiği.</p>
+        <div class="sec-edge-marker"><span>ÜST [05]</span><span>ALT [05]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-06" data-index="5" data-name="Karşılaşma" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Hazırlık</span>
+        <div class="sec-number">06</div>
+        <h2 class="sec-title">Karşılaşma</h2>
+        <p class="sec-desc">Bir sonraki bölüm (07) <strong>UZUN BÖLÜMDÜR (>100dvh)</strong>. Buradan aşağı kaydırınca 07'nin EN TEPESİNE oturur.</p>
+        <div class="sec-edge-marker"><span>ÜST [06]</span><span>ALT [06]</span></div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════════════════
+         BÖLÜM 7: KAVRAMSAL BÖLÜM [UZUN İÇERİK — ~260dvh]
+         Kendi içinde serbest scroll, bölüm sonunda 08'e swap
+         ═══════════════════════════════════════════════════════════ -->
+    <section class="section-stage is-tall-content" id="sec-07" data-index="6" data-name="Kavramsal (Uzun)" data-type="tall">
+      <div class="section-container">
+        <div class="tall-boundary-box top">
+          ▲ 07. BÖLÜM GİRİŞİ — Yukarı swipe ederseniz 06'ya döner. Aşağı kaydırarak içeriği okuyun.
+        </div>
+
+        <span class="sec-tag">Uzun İçerik (>100dvh)</span>
+        <div class="sec-number" style="font-size: 3rem;">07</div>
+        <h2 class="sec-title">Kavramsal Bölüm (Uzun)</h2>
+        <p class="sec-desc">Bu bölüm cihaz yüksekliğinden daha uzundur. Kullanıcı kendi içinde serbestçe okur. Bölümün sonuna gelindiğinde tek bir swipe ile 08. bölüme geçilir.</p>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>1. Paragraf</span> — Bir şey dünyaya gelmeden önce nerede başlar?</div>
+          <p class="tall-card-p">Söyleyeceğin şeyi henüz bilmezsin, ama göğsünde bir şey kıpırdamıştır bile. Ses üzerine çalışan bazı eski gelenekler, sesi kulağın işittiği yerde başlatmaz. Sufi müzisyen Hazrat Inayat Khan, sesin sırrının onun geldiği yerde saklı olduğunu söyler.</p>
+        </div>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>2. Paragraf</span> — O kıpırtının dünyaya çıkana kadar geçtiği yol</div>
+          <p class="tall-card-p">Herkes onu bir yerinden tanır: Bir cümle boğazına kadar gelir, geri döner. Günlerce seni çağıran fikrin başına tam oturduğunda başka sesler konuşmaya başlar. Yazdığını yüksek sesle okursun ve kâğıtta göremediğin şeyi duyarsın.</p>
+        </div>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>3. Paragraf</span> — Aynı cümle, iki farklı insan</div>
+          <p class="tall-card-p">Aynı cümleyi iki insan söyler. Kelimeler aynıdır. Birininki geçip gider, ötekininki sende kalır. Aynı kıpırtı yol boyunca söze, işe, teklife dönüşür; biçimi değişir. Ama gücü, doğduğu yerle bağını ne kadar koruduğundan gelir.</p>
+        </div>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>4. Paragraf</span> — Altı hafta boyunca bu yolun tamamı</div>
+          <p class="tall-card-p">Bir şeyin tesiri, yalnızca ne söylediğinde değil, nereden söylediğinde saklıdır. Göğsündeki ilk kıpırtıdan dünyada birine değen işe kadar.</p>
+        </div>
+
+        <div class="tall-boundary-box bottom">
+          ▼ 07. BÖLÜMÜN SONU — Şimdi aşağı swipe ederseniz 08. Hafta 00 bölümüne pürüzsüzce swap edecektir.
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════════════════
+         GRUP 2: 7 HAFTA (SEC 08 - SEC 14) [HER BİRİ 100dvh]
+         Prototipte dikey devam eden 7 tane 100dvh swap ekranı
+         ═══════════════════════════════════════════════════════════ -->
+    <section class="section-stage is-100dvh" id="sec-08" data-index="7" data-name="Hafta 00" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Hafta 00</span>
+        <div class="sec-number">08</div>
+        <h2 class="sec-title">İçeriden Dünyaya</h2>
+        <p class="sec-desc">Kavramsal uzun bölümden buraya tek hamlede geçildi. Yukarı kaydırırsanız 07'nin <em>en altına</em> döner.</p>
+        <div class="sec-edge-marker"><span>ÜST [08]</span><span>ALT [08]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-09" data-index="8" data-name="Hafta 01" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Hafta 01</span>
+        <div class="sec-number">09</div>
+        <h2 class="sec-title">İzi Duymak</h2>
+        <p class="sec-desc">100dvh bölüm. Standart swap hareketi.</p>
+        <div class="sec-edge-marker"><span>ÜST [09]</span><span>ALT [09]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-10" data-index="9" data-name="Hafta 02" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Hafta 02</span>
+        <div class="sec-number">10</div>
+        <h2 class="sec-title">Aynı Şey, Başka Kılıklarda</h2>
+        <p class="sec-desc">100dvh bölüm.</p>
+        <div class="sec-edge-marker"><span>ÜST [10]</span><span>ALT [10]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-11" data-index="10" data-name="Hafta 03" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Hafta 03</span>
+        <div class="sec-number">11</div>
+        <h2 class="sec-title">Kemiklere Şarkı Söylemek</h2>
+        <p class="sec-desc">100dvh bölüm.</p>
+        <div class="sec-edge-marker"><span>ÜST [11]</span><span>ALT [11]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-12" data-index="11" data-name="Hafta 04" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Hafta 04</span>
+        <div class="sec-number">12</div>
+        <h2 class="sec-title">Parçaların Birbirini Bulduğu Yer</h2>
+        <p class="sec-desc">100dvh bölüm.</p>
+        <div class="sec-edge-marker"><span>ÜST [12]</span><span>ALT [12]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-13" data-index="12" data-name="Hafta 05" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Hafta 05</span>
+        <div class="sec-number">13</div>
+        <h2 class="sec-title">Kapıyı Kapatmak</h2>
+        <p class="sec-desc">100dvh bölüm.</p>
+        <div class="sec-edge-marker"><span>ÜST [13]</span><span>ALT [13]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-14" data-index="13" data-name="Hafta 06" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Hafta 06</span>
+        <div class="sec-number">14</div>
+        <h2 class="sec-title">Karaya Çıkmak</h2>
+        <p class="sec-desc">Haftaların sonuncusu. Buradan aşağı kaydırınca 15. Program Zaman Çizelgesi'ne (Uzun İçerik) giriş yapılır.</p>
+        <div class="sec-edge-marker"><span>ÜST [14]</span><span>ALT [14]</span></div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════════════════
+         BÖLÜM 15: PROGRAMIN İÇERİĞİ [UZUN İÇERİK — ~320dvh]
+         Timeline akışı, kendi içinde serbest scroll, bitince 16'ya swap
+         ═══════════════════════════════════════════════════════════ -->
+    <section class="section-stage is-tall-content" id="sec-15" data-index="14" data-name="Program Timeline (Uzun)" data-type="tall">
+      <div class="section-container">
+        <div class="tall-boundary-box top">
+          ▲ 15. BÖLÜM GİRİŞİ — Yukarı swipe ederseniz 14'e döner. Aşağı kaydırarak adımları okuyun.
+        </div>
+
+        <span class="sec-tag">Uzun İçerik (>100dvh)</span>
+        <div class="sec-number" style="font-size: 3rem;">15</div>
+        <h2 class="sec-title">Programın İçeriği (Timeline)</h2>
+        <p class="sec-desc">Programın 6 aşamalı içeriğini temsil eden uzun bölüm. Kullanıcı aşamaları kendi içinde kaydırarak okur. Son aşama bittiğinde tek swipe ile 16. Programın Ritmi'ne geçer.</p>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>Adım 01</span> — Kendi Malzemenle Tanışma</div>
+          <p class="tall-card-p">İlk hafta, zihnindeki gürültüden sıyrılıp gerçekte ne söylemek istediğini duymaya odaklanıyoruz. Yargılamadan not alma pratikleri.</p>
+        </div>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>Adım 02</span> — Sesi Bedene İndirmek</div>
+          <p class="tall-card-p">Fikrin bedende yarattığı hissi fark etme. Konuşurken nefesin nerede tıkandığını, kelimelerin nereden döküldüğünü izleme.</p>
+        </div>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>Adım 03</span> — İlk Taslak ve Çekirdek Cümle</div>
+          <p class="tall-card-p">Uzun uzadıya anlatılan şeyin özünü tek bir vurucu cümlede toplama egzersizleri.</p>
+        </div>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>Adım 04</span> — Karşılaşma ve Yankı</div>
+          <p class="tall-card-p">Ürettiğin şeyi bir başkasının kulağına teslim etme. Geri bildirim değil, onda bıraktığı ilk izin yankısını dinleme.</p>
+        </div>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>Adım 05</span> — Sadeleşme ve Netlik</div>
+          <p class="tall-card-p">Fazlalıkları atma, cesaretle budama. Kalan her kelimenin ağırlığını taşımasını sağlama.</p>
+        </div>
+
+        <div class="tall-card">
+          <div class="tall-card-title"><span>Adım 06</span> — Dünyaya Açılış</div>
+          <p class="tall-card-p">Tamamlanan işi dünyayla buluşturma anı. Gönder butonuna basmak, sahneye çıkmak veya ilk adımı atmak.</p>
+        </div>
+
+        <div class="tall-boundary-box bottom">
+          ▼ 15. BÖLÜMÜN SONU — Şimdi aşağı kaydırırsanız 16. Programın Ritmi bölümüne tam oturacaktır.
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════════════════
+         GRUP 3: SON 6 BÖLÜM (SEC 16 - SEC 21) [HER BİRİ 100dvh]
+         Ritim, Uygunluk, Nilüfer, Testimonial, FAQ, Karar
+         ═══════════════════════════════════════════════════════════ -->
+    <section class="section-stage is-100dvh" id="sec-16" data-index="15" data-name="Programın Ritmi" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Tempo</span>
+        <div class="sec-number">16</div>
+        <h2 class="sec-title">Programın Ritmi</h2>
+        <p class="sec-desc">15. uzun bölümden sonra buraya pürüzsüzce oturur. Metronom ve haftalık çalışma döngüsü.</p>
+        <div class="sec-edge-marker"><span>ÜST [16]</span><span>ALT [16]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-17" data-index="16" data-name="Uygunluk" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Filtre</span>
+        <div class="sec-number">17</div>
+        <h2 class="sec-title">Kimin İçin Uygun?</h2>
+        <p class="sec-desc">100dvh bölüm. Standart swap hareketi.</p>
+        <div class="sec-edge-marker"><span>ÜST [17]</span><span>ALT [17]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-18" data-index="17" data-name="Ben Nilüfer" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Eğitmen</span>
+        <div class="sec-number">18</div>
+        <h2 class="sec-title">Ben Nilüfer</h2>
+        <p class="sec-desc">Derin siyah zeminli (#080A0C) 100dvh ekran. Üst ve alt kenarlarda beyazlık sızması engellenmiştir.</p>
+        <div class="sec-edge-marker"><span>ÜST [18]</span><span>ALT [18]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-19" data-index="18" data-name="Deneyimler" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Referanslar</span>
+        <div class="sec-number">19</div>
+        <h2 class="sec-title">Katılımcı Deneyimleri</h2>
+        <p class="sec-desc">100dvh bölüm. Testimonial kartları.</p>
+        <div class="sec-edge-marker"><span>ÜST [19]</span><span>ALT [19]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-20" data-index="19" data-name="SSS (FAQ)" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Sorular</span>
+        <div class="sec-number">20</div>
+        <h2 class="sec-title">Sık Sorulan Sorular</h2>
+        <p class="sec-desc">Tıklanabilen mini akordeonlar:</p>
+
+        <div style="width: 100%; max-width: 480px;">
+          <div class="faq-mini-item">
+            <button type="button" class="faq-mini-btn" onclick="toggleFaq(this)">
+              <span>Program ne zaman başlıyor?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-mini-body">Yeni dönem 6 hafta sürer, canlı buluşmalar her salı akşamı yapılır.</div>
+          </div>
+          <div class="faq-mini-item">
+            <button type="button" class="faq-mini-btn" onclick="toggleFaq(this)">
+              <span>Canlı yayınlara katılamazsam ne olur?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-mini-body">Tüm oturumların kayıtları 48 saat içinde özel panele yüklenir.</div>
+          </div>
+        </div>
+
+        <div class="sec-edge-marker"><span>ÜST [20]</span><span>ALT [20]</span></div>
+      </div>
+    </section>
+
+    <section class="section-stage is-100dvh" id="sec-21" data-index="20" data-name="Karar & Kapanış" data-type="100dvh">
+      <div class="section-container">
+        <span class="sec-tag">Kapanış</span>
+        <div class="sec-number">21</div>
+        <h2 class="sec-title">Evdeki Ses'e Katıl</h2>
+        <p class="sec-desc">Son ekran (21 / 21). Yukarı swipe ederseniz 20. SSS ekranına geri döner.</p>
+        <button type="button" class="sec-cta-btn" style="background: #ef4444; color: #fff;" onclick="scrollToSection(0)">
+          <span>▲ En Başa Dön (Hero)</span>
+        </button>
+        <div class="sec-edge-marker"><span>ÜST [21]</span><span>SAYFA SONU</span></div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ═══════════════════════════════════════════════════════════
+       İZİLE VE KUSURSUZ JAVASCRIPT KONTROLÖRÜ
+       ═══════════════════════════════════════════════════════════ -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ─── 1. BÖLÜM LİSTESİ VE VERİ HAZIRLIĞI ───
+      const sections = Array.from(document.querySelectorAll('.section-stage'));
+      const totalSections = sections.length;
+
+      // HUD Elementleri
+      const hudBadgeText = document.getElementById('hudBadgeText');
+      const hudBadge = document.getElementById('hudBadge');
+      const statY = document.getElementById('statY');
+      const statDelta = document.getElementById('statDelta');
+      const hudLog = document.getElementById('hudLog');
+      const btnModeFluid = document.getElementById('btnModeFluid');
+      const btnModeSnap = document.getElementById('btnModeSnap');
+      const btnNavPrev = document.getElementById('btnNavPrev');
+      const btnNavNext = document.getElementById('btnNavNext');
+      const railTracker = document.getElementById('railTracker');
+
+      let currentMode = 'fluid'; // 'fluid' veya 'css-snap'
+      let activeIndex = 0;
+      let isGliding = false;
+      let glideAnimationId = null;
+
+      // Log Helper
+      function logMsg(msg) {
+        if (hudLog) hudLog.textContent = msg;
+      }
+
+      // ─── 2. SAĞ RAY İNDİKATÖRLERİNİ OLUŞTUR ───
+      sections.forEach((sec, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'rail-dot' + (sec.classList.contains('is-tall-content') ? ' is-tall-dot' : '');
+        dot.title = (idx + 1) + '. ' + sec.getAttribute('data-name');
+        dot.addEventListener('click', () => scrollToSection(idx));
+        railTracker.appendChild(dot);
+      });
+      const railDots = Array.from(railTracker.children);
+
+      function updateRail(idx) {
+        railDots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === idx);
+        });
+      }
+
+      // ─── 3. ÖLÇÜM CACHE SİSTEMİ (LAYOUT SHIFT ÖNLEYİCİ) ───
+      let sectionMetrics = [];
+      function measureAll() {
+        const vh = window.innerHeight;
+        sectionMetrics = sections.map((sec, i) => {
+          const top = sec.offsetTop;
+          const height = sec.offsetHeight;
+          const isTall = sec.classList.contains('is-tall-content') || height > vh + 30;
+          return {
+            el: sec,
+            index: i,
+            name: sec.getAttribute('data-name') || ('Bölüm ' + (i + 1)),
+            top: top,
+            height: height,
+            bottom: top + height,
+            isTall: isTall
+          };
+        });
+      }
+      measureAll();
+      window.addEventListener('resize', measureAll, { passive: true });
+      window.addEventListener('load', measureAll, { passive: true });
+
+      // ─── 4. AKTİF BÖLÜM TESPİTİ ───
+      function getActiveIndex() {
+        const scrollY = window.scrollY || window.pageYOffset;
+        const vh = window.innerHeight;
+        const viewCenter = scrollY + vh * 0.45; // %45 konumu
+
+        for (let i = 0; i < sectionMetrics.length; i++) {
+          const m = sectionMetrics[i];
+          if (viewCenter >= m.top && viewCenter < m.bottom) {
+            return i;
+          }
+        }
+        if (scrollY + vh >= document.documentElement.scrollHeight - 20) {
+          return sectionMetrics.length - 1;
+        }
+        return 0;
+      }
+
+      // ─── 5. RAF EASE-OUT SMOOTH GLIDE ANIMATOR ───
+      // Apple iOS momentumuna benzer lüks ve pürüzsüz süspansiyon eğrisi
+      function smoothGlideTo(targetY, duration, onComplete) {
+        if (glideAnimationId) cancelAnimationFrame(glideAnimationId);
+        isGliding = true;
+
+        const startY = window.scrollY || window.pageYOffset;
+        const diff = targetY - startY;
+        if (Math.abs(diff) < 2) {
+          window.scrollTo(0, targetY);
+          isGliding = false;
+          if (onComplete) onComplete();
+          return;
+        }
+
+        const startTime = performance.now();
+        const dur = duration || 560; // 560ms ideal swap süresi
+
+        // Ease Out Quart: 1 - (1 - t)^4
+        function easeOutQuart(x) {
+          return 1 - Math.pow(1 - x, 4);
+        }
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / dur);
+          const eased = easeOutQuart(progress);
+          const currentY = startY + diff * eased;
+
+          window.scrollTo(0, Math.round(currentY));
+
+          if (progress < 1) {
+            glideAnimationId = requestAnimationFrame(step);
+          } else {
+            window.scrollTo(0, targetY);
+            isGliding = false;
+            glideAnimationId = null;
+            if (onComplete) onComplete();
+          }
+        }
+
+        glideAnimationId = requestAnimationFrame(step);
+      }
+
+      // ─── 6. BÖLÜME GİTME İŞLEVİ (ÇİFT YÖNLÜ DOĞRU HİZALAMA) ───
+      // direction: 'forward' (aşağı), 'backward' (yukarı), ya da 'auto'
+      window.scrollToSection = function (targetIdx, direction = 'auto') {
+        if (targetIdx < 0 || targetIdx >= sectionMetrics.length) return;
+
+        const currentIdx = activeIndex;
+        const dir = direction !== 'auto' ? direction : (targetIdx >= currentIdx ? 'forward' : 'backward');
+        const targetMeta = sectionMetrics[targetIdx];
+        const vh = window.innerHeight;
+
+        let destinationY = targetMeta.top;
+
+        // ÖNEMLİ KURAL:
+        // Eğer geriye (yukarı) doğru UZUN bir bölüme gidiyorsak,
+        // kullanıcının o bölümün EN ALTINA inmesi gerekir (oradan yukarı okuyabilmesi için)
+        if (dir === 'backward' && targetMeta.isTall) {
+          destinationY = targetMeta.bottom - vh;
+        } else {
+          destinationY = targetMeta.top;
+        }
+
+        logMsg(`Swap: [${currentIdx + 1} ➔ ${targetIdx + 1}] (${dir})`);
+
+        if (currentMode === 'fluid') {
+          smoothGlideTo(destinationY, 560, () => {
+            activeIndex = targetIdx;
+            updateHUD();
+          });
+        } else {
+          // CSS Snap modunda native smooth scroll
+          window.scrollTo({
+            top: destinationY,
+            behavior: 'smooth'
+          });
+          activeIndex = targetIdx;
+          updateHUD();
+        }
+      };
+
+      // ─── 7. MOBİL SWIPE VE DOKUNMATİK HAREKET DENETLEYİCİSİ ───
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchStartTime = 0;
+      let isTouchInteracting = false;
+
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = performance.now();
+        isTouchInteracting = true;
+
+        // Eğer kayma sırasında kullanıcı ekrana dokunursa animasyonu durdur
+        if (glideAnimationId) {
+          cancelAnimationFrame(glideAnimationId);
+          isGliding = false;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', (e) => {
+        if (!isTouchInteracting || currentMode !== 'fluid') return;
+        isTouchInteracting = false;
+
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
+        const deltaX = touchStartX - touchEndX;
+        const deltaY = touchStartY - touchEndY; // deltaY > 0: yukarı parmak çekme (aşağı scroll)
+        const absX = Math.abs(deltaX);
+        const absY = Math.abs(deltaY);
+
+        if (statDelta) statDelta.textContent = Math.round(deltaY);
+
+        // Belirgin dikey hareket kontrolü (en az 35px ve yataydan belirgin büyük)
+        if (absY < 35 || absY < absX * 1.15) {
+          return;
+        }
+
+        const scrollY = window.scrollY || window.pageYOffset;
+        const vh = window.innerHeight;
+        const curIdx = getActiveIndex();
+        const curMeta = sectionMetrics[curIdx];
+
+        if (!curMeta) return;
+
+        // ─── SENARYO A: STANDART 100dvh BÖLÜMDEYİZ ───
+        if (!curMeta.isTall) {
+          if (deltaY > 0 && curIdx < totalSections - 1) {
+            // Aşağıya bir sonraki ekrana geç
+            scrollToSection(curIdx + 1, 'forward');
+          } else if (deltaY < 0 && curIdx > 0) {
+            // Yukarıya bir önceki ekrana dön
+            scrollToSection(curIdx - 1, 'backward');
+          }
+          return;
+        }
+
+        // ─── SENARYO B: UZUN BÖLÜMDEYİZ (>100dvh, Sec 7 veya 15) ───
+        // İçeride serbest scroll yapılır. Yalnızca sınırlara gelindiğinde swap tetiklenir!
+        const atTopBoundary = scrollY <= curMeta.top + 90;
+        const atBottomBoundary = scrollY + vh >= curMeta.bottom - 90;
+
+        if (deltaY > 0) {
+          // Kullanıcı aşağı doğru kaydırıyor (parmak yukarı çekiliyor)
+          if (atBottomBoundary) {
+            // Uzun bölümün SONUNDAYIZ ➔ Bir sonraki bölüme swap et!
+            if (curIdx < totalSections - 1) {
+              scrollToSection(curIdx + 1, 'forward');
+            }
+          } else {
+            logMsg(`Uzun Bölüm [${curIdx + 1}] içinde serbestçe aşağı kaydırılıyor...`);
+          }
+        } else if (deltaY < 0) {
+          // Kullanıcı yukarı doğru kaydırıyor (parmak aşağı çekiliyor)
+          if (atTopBoundary) {
+            // Uzun bölümün BAŞINDAYIZ ➔ Bir önceki bölüme geri dön!
+            if (curIdx > 0) {
+              scrollToSection(curIdx - 1, 'backward');
+            }
+          } else {
+            logMsg(`Uzun Bölüm [${curIdx + 1}] içinde serbestçe yukarı kaydırılıyor...`);
+          }
+        }
+      }, { passive: true });
+
+      // ─── 8. MOUSE WHEEL & DESKTOP KLAVYE DESTEĞİ ───
+      let wheelDebounceTimer = null;
+      window.addEventListener('wheel', (e) => {
+        if (currentMode !== 'fluid') return;
+
+        const curIdx = getActiveIndex();
+        const curMeta = sectionMetrics[curIdx];
+        if (!curMeta) return;
+
+        const scrollY = window.scrollY || window.pageYOffset;
+        const vh = window.innerHeight;
+
+        // Standart bölümlerde fare tekerleğiyle de tek hamlede section swap
+        if (!curMeta.isTall) {
+          if (Math.abs(e.deltaY) < 25) return;
+          e.preventDefault();
+
+          if (wheelDebounceTimer) return;
+          wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 400);
+
+          if (e.deltaY > 0 && curIdx < totalSections - 1) {
+            scrollToSection(curIdx + 1, 'forward');
+          } else if (e.deltaY < 0 && curIdx > 0) {
+            scrollToSection(curIdx - 1, 'backward');
+          }
+        } else {
+          // Uzun bölümde tekerlek normal akar, uç sınırlarda tekerlek zorlanırsa geçer
+          const atTop = scrollY <= curMeta.top + 20;
+          const atBottom = scrollY + vh >= curMeta.bottom - 20;
+
+          if (e.deltaY > 40 && atBottom && curIdx < totalSections - 1) {
+            e.preventDefault();
+            if (wheelDebounceTimer) return;
+            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 500);
+            scrollToSection(curIdx + 1, 'forward');
+          } else if (e.deltaY < -40 && atTop && curIdx > 0) {
+            e.preventDefault();
+            if (wheelDebounceTimer) return;
+            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 500);
+            scrollToSection(curIdx - 1, 'backward');
+          }
+        }
+      }, { passive: false });
+
+      // ─── 9. HUD VE DURUM GÜNCELLEMELERİ ───
+      function updateHUD() {
+        const curIdx = getActiveIndex();
+        activeIndex = curIdx;
+        const meta = sectionMetrics[curIdx];
+        const scrollY = Math.round(window.scrollY || window.pageYOffset);
+
+        if (statY) statY.textContent = scrollY;
+        updateRail(curIdx);
+
+        if (meta && hudBadgeText) {
+          const num = String(curIdx + 1).padStart(2, '0');
+          hudBadgeText.textContent = `${num} / 21 — ${meta.name} (${meta.isTall ? 'UZUN' : '100dvh'})`;
+          hudBadge.classList.toggle('is-tall', meta.isTall);
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!isGliding) updateHUD();
+      }, { passive: true });
+
+      // ─── 10. MOD SEÇİCİLERİ (FLUID vs CSS SNAP) ───
+      btnModeFluid.addEventListener('click', () => {
+        currentMode = 'fluid';
+        document.documentElement.classList.remove('use-css-snap');
+        btnModeFluid.classList.add('active');
+        btnModeSnap.classList.remove('active');
+        logMsg('1. Akıcı Easing (JS) modu devrede: Sıfır snap çakışması.');
+      });
+
+      btnModeSnap.addEventListener('click', () => {
+        currentMode = 'css-snap';
+        document.documentElement.classList.add('use-css-snap');
+        btnModeSnap.classList.add('active');
+        btnModeFluid.classList.remove('active');
+        logMsg('2. CSS Scroll-Snap modu devrede: scroll-snap-type: y mandatory.');
+      });
+
+      // HUD Ok Butonları
+      btnNavPrev.addEventListener('click', () => {
+        const cur = getActiveIndex();
+        if (cur > 0) scrollToSection(cur - 1, 'backward');
+      });
+      btnNavNext.addEventListener('click', () => {
+        const cur = getActiveIndex();
+        if (cur < totalSections - 1) scrollToSection(cur + 1, 'forward');
+      });
+
+      // İlk başlatma
+      updateHUD();
+    })();
+
+    // Basit FAQ Akordeon Açma/Kapama
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-mini-item');
+      if (item) {
+        item.classList.toggle('open');
+      }
+    }
+  </script>
+</body>
+</html>
