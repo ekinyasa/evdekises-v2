@@ -1068,36 +1068,61 @@
               }
             }
           } else {
-            // Uzun Bölüm (Sec 7 veya 15):
-            // İçeride serbestçe okuma scroll'una izin ver (preventDefault çağırma!)
+            // UZUN BÖLÜMDEYİZ (Sec 7 veya 15):
             const scrollY = window.scrollY || window.pageYOffset;
             const vh = window.innerHeight;
-            const atBottomBoundary = scrollY + vh >= curMeta.bottom - 30;
-            const atTopBoundary = scrollY <= curMeta.top + 30;
+            const maxScrollY = curMeta.bottom - vh;
+            const minScrollY = curMeta.top;
 
-            if (deltaY > 0 && atBottomBoundary) {
-              // Uzun bölümün EN ALTINDAYIZ ve aşağı çekiliyor ➔ Sonraki bölüme analitik swap!
-              e.preventDefault();
-              if (!hasTriggered && absY > 24 && absY > deltaX * 1.1) {
-                hasTriggered = true;
-                if (curIdx < totalSections - 1) {
-                  logMsg(`Uzun Bölüm Çıkışı ➔ Sonraki Ekrana Kesin Swap ▼`);
-                  scrollToSection(curIdx + 1, 'forward');
+            // 1. Bölümün SONUNDAYSAK (scrollY >= maxScrollY - 12):
+            if (scrollY >= maxScrollY - 12) {
+              if (deltaY > 0) {
+                // Aşağı doğru çekmeye devam ediyor ➔ Serbest scroll'u KİLİTLE!
+                e.preventDefault();
+                // Hemen sıradaki bölüme (08 / 16) analitik olarak fırlat!
+                if (!hasTriggered && absY > 15 && absY > deltaX * 1.1) {
+                  hasTriggered = true;
+                  if (curIdx < totalSections - 1) {
+                    const nextMeta = sectionMetrics[curIdx + 1];
+                    logMsg(`Uzun Bölüm Sonu (${Math.round(maxScrollY)}px) ➔ ${nextMeta.name} (${nextMeta.top}px) Fırlatıldı ▼`);
+                    scrollToSection(curIdx + 1, 'forward');
+                  }
                 }
+                return;
               }
-            } else if (deltaY < 0 && atTopBoundary) {
-              // Uzun bölümün EN BAŞINDAYIZ ve yukarı çekiliyor ➔ Önceki bölüme analitik swap!
-              e.preventDefault();
-              if (!hasTriggered && absY > 24 && absY > deltaX * 1.1) {
-                hasTriggered = true;
-                if (curIdx > 0) {
-                  logMsg(`Uzun Bölüm Başı ➔ Önceki Ekrana Kesin Swap ▲`);
-                  scrollToSection(curIdx - 1, 'backward');
+            }
+
+            // 2. Bölümün BAŞINDAYSAK (scrollY <= minScrollY + 12):
+            if (scrollY <= minScrollY + 12) {
+              if (deltaY < 0) {
+                // Yukarı doğru çekmeye devam ediyor ➔ Serbest scroll'u KİLİTLE!
+                e.preventDefault();
+                // Hemen önceki bölüme analitik olarak fırlat!
+                if (!hasTriggered && absY > 15 && absY > deltaX * 1.1) {
+                  hasTriggered = true;
+                  if (curIdx > 0) {
+                    logMsg(`Uzun Bölüm Başı (${Math.round(minScrollY)}px) ➔ Önceki Ekrana Fırlatıldı ▲`);
+                    scrollToSection(curIdx - 1, 'backward');
+                  }
                 }
+                return;
               }
-            } else {
-              // İçeride serbest okuma scroll'u akar
-              logMsg(`Uzun Bölüm [${curIdx + 1}] içeriği serbest okunuyor...`);
+            }
+
+            // 3. Bölümün gövdesindeyken serbest okuma scroll'u akar.
+            // ANCAK: Eğer serbest sürükleme anında maxScrollY veya minScrollY aşılırsa anında yakala!
+            if (deltaY > 0 && scrollY >= maxScrollY) {
+              e.preventDefault();
+              if (!hasTriggered) {
+                hasTriggered = true;
+                if (curIdx < totalSections - 1) scrollToSection(curIdx + 1, 'forward');
+              }
+            } else if (deltaY < 0 && scrollY <= minScrollY) {
+              e.preventDefault();
+              if (!hasTriggered) {
+                hasTriggered = true;
+                if (curIdx > 0) scrollToSection(curIdx - 1, 'backward');
+              }
             }
           }
         }
@@ -1210,6 +1235,20 @@
       }
 
       window.addEventListener('scroll', () => {
+        if (!isGliding && currentMode === 'exact') {
+          const curIdx = getActiveIndex();
+          const curMeta = sectionMetrics[curIdx];
+          if (curMeta && curMeta.isTall) {
+            const vh = window.innerHeight;
+            const maxScrollY = curMeta.bottom - vh;
+            const scrollY = window.scrollY || window.pageYOffset;
+            // Eğer serbest scroll momentumu uzun bölümün sonunu (maxScrollY) 10px aşmaya çalışırsa:
+            // Serbestçe 08'e akmasına izin verme, derhal sıradaki bölüme analitik fırlat!
+            if (scrollY > maxScrollY + 8 && curIdx < totalSections - 1) {
+              scrollToSection(curIdx + 1, 'forward');
+            }
+          }
+        }
         if (!isGliding) updateHUD();
       }, { passive: true });
 
