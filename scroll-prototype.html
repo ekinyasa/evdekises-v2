@@ -23,13 +23,28 @@
 
     html, body {
       width: 100%;
-      min-height: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
       font-family: var(--font-stack);
       background-color: #0d0f12;
       color: #ffffff;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      overscroll-behavior-y: none;
+      overscroll-behavior: none;
+    }
+
+    #mainContent {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
     }
 
     /* ═══════════════════════════════════════════════════════════
@@ -198,6 +213,11 @@
        ═══════════════════════════════════════════════════════════ */
     .section-stage {
       width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      flex-shrink: 0;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -205,28 +225,33 @@
       align-items: center;
       padding: 80px 24px 40px;
       text-align: center;
+      box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
     }
 
     /* Standart 100dvh Bölümler */
     .section-stage.is-100dvh {
-      height: 100vh;
-      height: 100dvh;
-      min-height: 100dvh;
-      max-height: 100dvh;
       overflow: hidden;
+      touch-action: none;
     }
 
-    /* Uzun Bölümler (Section 7 ve 15) */
+    /* Uzun Bölümler (Section 7 ve 15):
+       Kendi içinde bağımsız bir scroll konteynırıdır.
+       Fiziksel olarak içeriğin bittiği yerde sona erer.
+       Tarayıcının donanım ivmesi dip noktada doğal olarak TAK DİYE durur! */
     .section-stage.is-tall-content {
-      height: auto;
-      min-height: 100dvh;
-      max-height: none;
-      overflow: visible;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
       justify-content: flex-start;
       padding: 90px 20px 80px;
       text-align: left;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .section-container {
@@ -466,16 +491,8 @@
     </div>
 
     <div class="hud-controls">
-      <div class="hud-mode-group">
-        <button type="button" class="hud-btn-mode active" id="btnModeExact" title="Butonla birebir aynı kesin ve analitik A-B geçişi">
-          1. Kesin (Analitik)
-        </button>
-        <button type="button" class="hud-btn-mode" id="btnModeFluid" title="Serbest parmak sürükleme ve bırakınca toparlama">
-          2. Serbest
-        </button>
-        <button type="button" class="hud-btn-mode" id="btnModeSnap" title="CSS scroll-snap-type: y mandatory">
-          3. CSS Snap
-        </button>
+      <div class="hud-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 11px; font-weight: 600;">
+        ⚡ YENİ MİMARİ: Bağımsız Konteynır + Transform
       </div>
 
       <div class="hud-arrows">
@@ -601,6 +618,8 @@
           <div class="tall-card-title"><span>4. Paragraf</span> — Altı hafta boyunca bu yolun tamamı</div>
           <p class="tall-card-p">Bir şeyin tesiri, yalnızca ne söylediğinde değil, nereden söylediğinde saklıdır. Göğsündeki ilk kıpırtıdan dünyada birine değen işe kadar.</p>
         </div>
+
+        <div style="height: 100px;"></div>
 
         <div class="tall-boundary-box bottom">
           ▼ 07. BÖLÜMÜN SONU — Şimdi aşağı swipe ederseniz 08. Hafta 00 bölümüne pürüzsüzce swap edecektir.
@@ -848,10 +867,9 @@
       const btnNavNext = document.getElementById('btnNavNext');
       const railTracker = document.getElementById('railTracker');
 
-      let currentMode = 'exact'; // 'exact' (buton hassasiyeti), 'fluid' veya 'css-snap'
+      const mainContent = document.getElementById('mainContent');
       let activeIndex = 0;
-      let isGliding = false;
-      let glideAnimationId = null;
+      let isTransitioning = false;
 
       // Log Helper
       function logMsg(msg) {
@@ -863,7 +881,7 @@
         const dot = document.createElement('div');
         dot.className = 'rail-dot' + (sec.classList.contains('is-tall-content') ? ' is-tall-dot' : '');
         dot.title = (idx + 1) + '. ' + sec.getAttribute('data-name');
-        dot.addEventListener('click', () => scrollToSection(idx));
+        dot.addEventListener('click', () => goToSection(idx));
         railTracker.appendChild(dot);
       });
       const railDots = Array.from(railTracker.children);
@@ -874,139 +892,52 @@
         });
       }
 
-      // ─── 3. ÖLÇÜM CACHE SİSTEMİ (LAYOUT SHIFT ÖNLEYİCİ) ───
-      let sectionMetrics = [];
-      function measureAll() {
-        const vh = window.innerHeight;
-        sectionMetrics = sections.map((sec, i) => {
-          const top = sec.offsetTop;
-          const height = sec.offsetHeight;
-          const isTall = sec.classList.contains('is-tall-content') || height > vh + 30;
-          return {
-            el: sec,
-            index: i,
-            name: sec.getAttribute('data-name') || ('Bölüm ' + (i + 1)),
-            top: top,
-            height: height,
-            bottom: top + height,
-            isTall: isTall
-          };
-        });
-      }
-      measureAll();
-      window.addEventListener('resize', measureAll, { passive: true });
-      window.addEventListener('load', measureAll, { passive: true });
+      // ─── 3. ANALİTİK BÖLÜM GEÇİŞ MOTORU (TRANSFORM-BASED) ───
+      // Master pencere ASLA scroll etmez; her 100dvh bölüm donanım hızlandırmalı
+      // translate3d ile pixel-perfect yerine oturur.
+      function goToSection(targetIdx, direction = 'auto') {
+        if (targetIdx < 0 || targetIdx >= totalSections || isTransitioning) return;
 
-      // ─── 4. AKTİF BÖLÜM TESPİTİ ───
-      function getActiveIndex() {
-        const scrollY = window.scrollY || window.pageYOffset;
-        const vh = window.innerHeight;
-        const viewCenter = scrollY + vh * 0.45; // %45 konumu
+        const prevIdx = activeIndex;
+        const dir = direction !== 'auto' ? direction : (targetIdx >= prevIdx ? 'forward' : 'backward');
+        activeIndex = targetIdx;
+        isTransitioning = true;
 
-        for (let i = 0; i < sectionMetrics.length; i++) {
-          const m = sectionMetrics[i];
-          if (viewCenter >= m.top && viewCenter < m.bottom) {
-            return i;
-          }
+        const targetSec = sections[targetIdx];
+        const isTall = targetSec.classList.contains('is-tall-content');
+
+        // Geriye doğru uzun bir bölüme gidiyorsak, o bölümün EN ALTINA (bottom) in
+        if (dir === 'backward' && isTall) {
+          targetSec.scrollTop = targetSec.scrollHeight - targetSec.clientHeight;
+        } else if (dir === 'forward' && isTall) {
+          targetSec.scrollTop = 0;
         }
-        if (scrollY + vh >= document.documentElement.scrollHeight - 20) {
-          return sectionMetrics.length - 1;
-        }
-        return 0;
+
+        // Sahneyi taşı (Apple iOS momentum easing)
+        mainContent.style.transform = `translate3d(0, -${targetIdx * 100}%, 0)`;
+
+        logMsg(`Geçiş: [${prevIdx + 1} ➔ ${targetIdx + 1}] (${dir})`);
+        updateHUD();
+
+        setTimeout(() => {
+          isTransitioning = false;
+        }, 480);
       }
 
-      // ─── 5. RAF EASE-OUT SMOOTH GLIDE ANIMATOR ───
-      // Apple iOS momentumuna benzer lüks ve pürüzsüz süspansiyon eğrisi
-      function smoothGlideTo(targetY, duration, onComplete) {
-        if (glideAnimationId) cancelAnimationFrame(glideAnimationId);
-        isGliding = true;
-
-        const startY = window.scrollY || window.pageYOffset;
-        const diff = targetY - startY;
-        if (Math.abs(diff) < 2) {
-          window.scrollTo(0, targetY);
-          isGliding = false;
-          if (onComplete) onComplete();
-          return;
-        }
-
-        const startTime = performance.now();
-        const dur = duration || 560; // 560ms ideal swap süresi
-
-        // Ease Out Quart: 1 - (1 - t)^4
-        function easeOutQuart(x) {
-          return 1 - Math.pow(1 - x, 4);
-        }
-
-        function step(now) {
-          const elapsed = now - startTime;
-          const progress = Math.min(1, elapsed / dur);
-          const eased = easeOutQuart(progress);
-          const currentY = startY + diff * eased;
-
-          window.scrollTo(0, Math.round(currentY));
-
-          if (progress < 1) {
-            glideAnimationId = requestAnimationFrame(step);
-          } else {
-            window.scrollTo(0, targetY);
-            isGliding = false;
-            glideAnimationId = null;
-            if (onComplete) onComplete();
-          }
-        }
-
-        glideAnimationId = requestAnimationFrame(step);
-      }
-
-      // ─── 6. BÖLÜME GİTME İŞLEVİ (ÇİFT YÖNLÜ DOĞRU HİZALAMA) ───
-      // direction: 'forward' (aşağı), 'backward' (yukarı), ya da 'auto'
+      window.goToSection = goToSection;
       window.scrollToSection = function (targetIdx, direction = 'auto') {
-        if (targetIdx < 0 || targetIdx >= sectionMetrics.length) return;
-
-        const currentIdx = activeIndex;
-        const dir = direction !== 'auto' ? direction : (targetIdx >= currentIdx ? 'forward' : 'backward');
-        const targetMeta = sectionMetrics[targetIdx];
-        const vh = window.innerHeight;
-
-        let destinationY = targetMeta.top;
-
-        // ÖNEMLİ KURAL:
-        // Eğer geriye (yukarı) doğru UZUN bir bölüme gidiyorsak,
-        // kullanıcının o bölümün EN ALTINA inmesi gerekir (oradan yukarı okuyabilmesi için)
-        if (dir === 'backward' && targetMeta.isTall) {
-          destinationY = targetMeta.bottom - vh;
-        } else {
-          destinationY = targetMeta.top;
-        }
-
-        logMsg(`Swap: [${currentIdx + 1} ➔ ${targetIdx + 1}] (${dir})`);
-
-        if (currentMode === 'exact' || currentMode === 'fluid') {
-          smoothGlideTo(destinationY, 480, () => {
-            activeIndex = targetIdx;
-            updateHUD();
-          });
-        } else {
-          // CSS Snap modunda native smooth scroll
-          window.scrollTo({
-            top: destinationY,
-            behavior: 'smooth'
-          });
-          activeIndex = targetIdx;
-          updateHUD();
-        }
+        goToSection(targetIdx, direction);
       };
 
-      // ─── 7. KESİN & ANALİTİK DOKUNMATİK HAREKET DENETLEYİCİSİ ───
+      // ─── 4. DOKUNMATİK HAREKET DENETLEYİCİSİ ───
       let touchStartX = 0;
       let touchStartY = 0;
-      let touchStartTime = 0;
-      let hasTriggered = false;
-      let isInteractiveTouch = false;
+      let isSwipeLocked = false;
+      let tallStartedAtBottom = false;
+      let tallStartedAtTop = false;
 
       const isInteractiveElement = (el) => {
-        if (!el) return false;
+        if (!el || typeof el.closest !== 'function') return false;
         return !!el.closest('button, a, input, select, textarea, .faq-mini-btn, .hud-panel, .rail-tracker');
       };
 
@@ -1014,280 +945,141 @@
         if (e.touches.length !== 1) return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
-        touchStartTime = performance.now();
-        hasTriggered = false;
-        isInteractiveTouch = isInteractiveElement(e.target);
+        isSwipeLocked = false;
 
-        // Eğer kayma sırasında kullanıcı ekrana dokunursa (ve buton değilse) animasyonu durdur
-        if (glideAnimationId && !isInteractiveTouch) {
-          cancelAnimationFrame(glideAnimationId);
-          isGliding = false;
+        const curSec = sections[activeIndex];
+        const isTall = curSec.classList.contains('is-tall-content');
+        if (isTall) {
+          // Dokunma anında sınırda olup olmadığını kaydet (6px tolerans)
+          const atBottom = curSec.scrollTop + curSec.clientHeight >= curSec.scrollHeight - 6;
+          const atTop = curSec.scrollTop <= 6;
+          tallStartedAtBottom = atBottom;
+          tallStartedAtTop = atTop;
+        } else {
+          tallStartedAtBottom = false;
+          tallStartedAtTop = false;
         }
       }, { passive: true });
 
-      // Touchmove: Dokunma hareketi başladığında (passive: false ile gereksiz kaymayı kilitleyip analitik geçiş başlatma)
       window.addEventListener('touchmove', (e) => {
-        if (!e.touches || e.touches.length !== 1 || isInteractiveTouch) return;
+        if (isTransitioning || isSwipeLocked || !e.touches || e.touches.length !== 1) return;
+        if (isInteractiveElement(e.target)) return;
 
-        // Geçiş animasyonu sırasında sayfa sürüklenmesini önle
-        if (isGliding) {
-          e.preventDefault();
-          return;
-        }
-
-        const deltaY = touchStartY - e.touches[0].clientY; // deltaY > 0: parmak yukarı çekiliyor (aşağı scroll)
+        const deltaY = touchStartY - e.touches[0].clientY; // deltaY > 0: parmak yukarı çekiliyor (sonraki ekrana)
         const deltaX = Math.abs(touchStartX - e.touches[0].clientX);
         const absY = Math.abs(deltaY);
 
         if (statDelta) statDelta.textContent = Math.round(deltaY);
 
-        const curIdx = getActiveIndex();
-        const curMeta = sectionMetrics[curIdx];
-        if (!curMeta) return;
+        const curSec = sections[activeIndex];
+        const isTall = curSec.classList.contains('is-tall-content');
 
-        // ═══════════════════════════════════════════════════════════
-        // MOD 1: KESİN & ANALİTİK MOD (VARSAYILAN — BUTONLA BİREBİR AYNI)
-        // ═══════════════════════════════════════════════════════════
-        if (currentMode === 'exact') {
-          if (!curMeta.isTall) {
-            // Standart 100dvh ekranda: Tarayıcının serbest kaymasını KİLİTLE!
-            // Tıpkı butona basılmış gibi A noktasından B noktasına kesin geçiş başlat
-            e.preventDefault();
-
-            if (hasTriggered) return;
-
-            // Parmak 20px hareket ettiği an net karar ver ve analitik geçişi başlat
-            if (absY > 20 && absY > deltaX * 1.1) {
-              hasTriggered = true;
-              if (deltaY > 0 && curIdx < totalSections - 1) {
-                logMsg(`Parmakla Kesin Geçiş: [${curIdx + 1} ➔ ${curIdx + 2}] ▼`);
-                scrollToSection(curIdx + 1, 'forward');
-              } else if (deltaY < 0 && curIdx > 0) {
-                logMsg(`Parmakla Kesin Geçiş: [${curIdx + 1} ➔ ${curIdx}] ▲`);
-                scrollToSection(curIdx - 1, 'backward');
-              }
-            }
-          } else {
-            // UZUN BÖLÜMDEYİZ (Sec 7 veya 15):
-            const scrollY = window.scrollY || window.pageYOffset;
-            const vh = window.innerHeight;
-            const maxScrollY = curMeta.bottom - vh;
-            const minScrollY = curMeta.top;
-
-            // 1. Bölümün SONUNDAYSAK (scrollY >= maxScrollY - 12):
-            if (scrollY >= maxScrollY - 12) {
-              if (deltaY > 0) {
-                // Aşağı doğru çekmeye devam ediyor ➔ Serbest scroll'u KİLİTLE!
-                e.preventDefault();
-                // Hemen sıradaki bölüme (08 / 16) analitik olarak fırlat!
-                if (!hasTriggered && absY > 15 && absY > deltaX * 1.1) {
-                  hasTriggered = true;
-                  if (curIdx < totalSections - 1) {
-                    const nextMeta = sectionMetrics[curIdx + 1];
-                    logMsg(`Uzun Bölüm Sonu (${Math.round(maxScrollY)}px) ➔ ${nextMeta.name} (${nextMeta.top}px) Fırlatıldı ▼`);
-                    scrollToSection(curIdx + 1, 'forward');
-                  }
-                }
-                return;
-              }
-            }
-
-            // 2. Bölümün BAŞINDAYSAK (scrollY <= minScrollY + 12):
-            if (scrollY <= minScrollY + 12) {
-              if (deltaY < 0) {
-                // Yukarı doğru çekmeye devam ediyor ➔ Serbest scroll'u KİLİTLE!
-                e.preventDefault();
-                // Hemen önceki bölüme analitik olarak fırlat!
-                if (!hasTriggered && absY > 15 && absY > deltaX * 1.1) {
-                  hasTriggered = true;
-                  if (curIdx > 0) {
-                    logMsg(`Uzun Bölüm Başı (${Math.round(minScrollY)}px) ➔ Önceki Ekrana Fırlatıldı ▲`);
-                    scrollToSection(curIdx - 1, 'backward');
-                  }
-                }
-                return;
-              }
-            }
-
-            // 3. Bölümün gövdesindeyken serbest okuma scroll'u akar.
-            // ANCAK: Eğer serbest sürükleme anında maxScrollY veya minScrollY aşılırsa anında yakala!
-            if (deltaY > 0 && scrollY >= maxScrollY) {
-              e.preventDefault();
-              if (!hasTriggered) {
-                hasTriggered = true;
-                if (curIdx < totalSections - 1) scrollToSection(curIdx + 1, 'forward');
-              }
-            } else if (deltaY < 0 && scrollY <= minScrollY) {
-              e.preventDefault();
-              if (!hasTriggered) {
-                hasTriggered = true;
-                if (curIdx > 0) scrollToSection(curIdx - 1, 'backward');
-              }
+        if (!isTall) {
+          // STANDART 100DVH BÖLÜM:
+          // Parmak 20px hareket ettiği an net ve analitik geçiş yap
+          if (absY > 20 && absY > deltaX * 1.1) {
+            isSwipeLocked = true;
+            if (deltaY > 0 && activeIndex < totalSections - 1) {
+              goToSection(activeIndex + 1, 'forward');
+            } else if (deltaY < 0 && activeIndex > 0) {
+              goToSection(activeIndex - 1, 'backward');
             }
           }
-        }
-      }, { passive: false });
-
-      window.addEventListener('touchend', (e) => {
-        if (currentMode === 'exact') {
-          hasTriggered = false;
-          isInteractiveTouch = false;
-          return;
-        }
-
-        // ═══════════════════════════════════════════════════════════
-        // MOD 2: SERBEST KAYDIR-BIRAK MODU (ESKİ DAVRANIŞ)
-        // ═══════════════════════════════════════════════════════════
-        if (currentMode === 'fluid') {
-          if (!e.changedTouches || e.changedTouches.length === 0 || isInteractiveTouch) return;
-          const touchEndX = e.changedTouches[0].clientX;
-          const touchEndY = e.changedTouches[0].clientY;
-          const deltaX = touchStartX - touchEndX;
-          const deltaY = touchStartY - touchEndY;
-          const absX = Math.abs(deltaX);
-          const absY = Math.abs(deltaY);
-
-          if (absY < 35 || absY < absX * 1.15) return;
-
-          const scrollY = window.scrollY || window.pageYOffset;
-          const vh = window.innerHeight;
-          const curIdx = getActiveIndex();
-          const curMeta = sectionMetrics[curIdx];
-          if (!curMeta) return;
-
-          if (!curMeta.isTall) {
-            if (deltaY > 0 && curIdx < totalSections - 1) {
-              scrollToSection(curIdx + 1, 'forward');
-            } else if (deltaY < 0 && curIdx > 0) {
-              scrollToSection(curIdx - 1, 'backward');
+        } else {
+          // UZUN BÖLÜM (Bölüm 07 veya 15):
+          // Kullanıcı içeride serbestçe okur (native scroll).
+          // Sadece ve sadece ZATEN en alttayken tekrar aşağı iterse sonraki bölüme geç:
+          if (tallStartedAtBottom && deltaY > 25 && absY > deltaX * 1.1) {
+            isSwipeLocked = true;
+            if (activeIndex < totalSections - 1) {
+              logMsg(`Uzun Bölüm Sonu ➔ ${activeIndex + 2}. Bölüme Geçildi ▼`);
+              goToSection(activeIndex + 1, 'forward');
             }
-          } else {
-            const atTopBoundary = scrollY <= curMeta.top + 90;
-            const atBottomBoundary = scrollY + vh >= curMeta.bottom - 90;
-            if (deltaY > 0 && atBottomBoundary && curIdx < totalSections - 1) {
-              scrollToSection(curIdx + 1, 'forward');
-            } else if (deltaY < 0 && atTopBoundary && curIdx > 0) {
-              scrollToSection(curIdx - 1, 'backward');
+          }
+          // Sadece ve sadece ZATEN en üstteyken tekrar yukarı iterse önceki bölüme geç:
+          else if (tallStartedAtTop && deltaY < -25 && absY > deltaX * 1.1) {
+            isSwipeLocked = true;
+            if (activeIndex > 0) {
+              logMsg(`Uzun Bölüm Başı ➔ ${activeIndex}. Bölüme Geçildi ▲`);
+              goToSection(activeIndex - 1, 'backward');
             }
           }
         }
       }, { passive: true });
 
-      // ─── 8. MOUSE WHEEL & DESKTOP DESTEĞİ ───
+      window.addEventListener('touchend', () => {
+        isSwipeLocked = false;
+      }, { passive: true });
+
+      // ─── 5. MOUSE WHEEL & DESKTOP DESTEĞİ ───
       let wheelDebounceTimer = null;
       window.addEventListener('wheel', (e) => {
-        if (currentMode === 'css-snap') return;
+        if (isTransitioning) return;
+        const curSec = sections[activeIndex];
+        const isTall = curSec.classList.contains('is-tall-content');
 
-        const curIdx = getActiveIndex();
-        const curMeta = sectionMetrics[curIdx];
-        if (!curMeta) return;
-
-        const scrollY = window.scrollY || window.pageYOffset;
-        const vh = window.innerHeight;
-
-        // Standart bölümlerde fare tekerleğiyle de tek hamlede section swap
-        if (!curMeta.isTall) {
+        if (!isTall) {
           if (Math.abs(e.deltaY) < 18) return;
-          e.preventDefault();
+          if (wheelDebounceTimer) return;
+          wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 500);
 
-          if (wheelDebounceTimer || isGliding) return;
-          wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 420);
-
-          if (e.deltaY > 0 && curIdx < totalSections - 1) {
-            scrollToSection(curIdx + 1, 'forward');
-          } else if (e.deltaY < 0 && curIdx > 0) {
-            scrollToSection(curIdx - 1, 'backward');
+          if (e.deltaY > 0 && activeIndex < totalSections - 1) {
+            goToSection(activeIndex + 1, 'forward');
+          } else if (e.deltaY < 0 && activeIndex > 0) {
+            goToSection(activeIndex - 1, 'backward');
           }
         } else {
-          // Uzun bölümde tekerlek normal akar, uç sınırlarda tekerlek zorlanırsa geçer
-          const atTop = scrollY <= curMeta.top + 20;
-          const atBottom = scrollY + vh >= curMeta.bottom - 20;
+          const atBottom = curSec.scrollTop + curSec.clientHeight >= curSec.scrollHeight - 6;
+          const atTop = curSec.scrollTop <= 6;
 
-          if (e.deltaY > 30 && atBottom && curIdx < totalSections - 1) {
-            e.preventDefault();
-            if (wheelDebounceTimer || isGliding) return;
-            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 450);
-            scrollToSection(curIdx + 1, 'forward');
-          } else if (e.deltaY < -30 && atTop && curIdx > 0) {
-            e.preventDefault();
-            if (wheelDebounceTimer || isGliding) return;
-            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 450);
-            scrollToSection(curIdx - 1, 'backward');
+          if (e.deltaY > 35 && atBottom && activeIndex < totalSections - 1) {
+            if (wheelDebounceTimer) return;
+            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 500);
+            goToSection(activeIndex + 1, 'forward');
+          } else if (e.deltaY < -35 && atTop && activeIndex > 0) {
+            if (wheelDebounceTimer) return;
+            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 500);
+            goToSection(activeIndex - 1, 'backward');
           }
         }
-      }, { passive: false });
-
-      // ─── 9. HUD VE DURUM GÜNCELLEMELERİ ───
-      function updateHUD() {
-        const curIdx = getActiveIndex();
-        activeIndex = curIdx;
-        const meta = sectionMetrics[curIdx];
-        const scrollY = Math.round(window.scrollY || window.pageYOffset);
-
-        if (statY) statY.textContent = scrollY;
-        updateRail(curIdx);
-
-        if (meta && hudBadgeText) {
-          const num = String(curIdx + 1).padStart(2, '0');
-          hudBadgeText.textContent = `${num} / 21 — ${meta.name} (${meta.isTall ? 'UZUN' : '100dvh'})`;
-          hudBadge.classList.toggle('is-tall', meta.isTall);
-        }
-      }
-
-      window.addEventListener('scroll', () => {
-        if (!isGliding && currentMode === 'exact') {
-          const curIdx = getActiveIndex();
-          const curMeta = sectionMetrics[curIdx];
-          if (curMeta && curMeta.isTall) {
-            const vh = window.innerHeight;
-            const maxScrollY = curMeta.bottom - vh;
-            const scrollY = window.scrollY || window.pageYOffset;
-            // Eğer serbest scroll momentumu uzun bölümün sonunu (maxScrollY) 10px aşmaya çalışırsa:
-            // Serbestçe 08'e akmasına izin verme, derhal sıradaki bölüme analitik fırlat!
-            if (scrollY > maxScrollY + 8 && curIdx < totalSections - 1) {
-              scrollToSection(curIdx + 1, 'forward');
-            }
-          }
-        }
-        if (!isGliding) updateHUD();
       }, { passive: true });
 
-      // ─── 10. MOD SEÇİCİLERİ ───
-      function setMode(mode) {
-        currentMode = mode;
-        btnModeExact.classList.toggle('active', mode === 'exact');
-        btnModeFluid.classList.toggle('active', mode === 'fluid');
-        btnModeSnap.classList.toggle('active', mode === 'css-snap');
+      // ─── 6. HUD VE DURUM GÜNCELLEMELERİ ───
+      function updateHUD() {
+        const curSec = sections[activeIndex];
+        const isTall = curSec.classList.contains('is-tall-content');
+        const vh = window.innerHeight;
+        const virtualY = Math.round(activeIndex * vh + (isTall ? curSec.scrollTop : 0));
 
-        if (mode === 'css-snap') {
-          document.documentElement.classList.add('use-css-snap');
-          logMsg('Mod 3: CSS Scroll-Snap devrede (scroll-snap-type: y mandatory).');
-        } else {
-          document.documentElement.classList.remove('use-css-snap');
-          if (mode === 'exact') {
-            logMsg('Mod 1: Kesin & Analitik Mod devrede! Parmak kaydırma butonla birebir aynı kesinlikte.');
-          } else {
-            logMsg('Mod 2: Serbest Kaydır-Bırak modu devrede.');
-          }
+        if (statY) statY.textContent = virtualY;
+        updateRail(activeIndex);
+
+        if (hudBadgeText) {
+          const num = String(activeIndex + 1).padStart(2, '0');
+          const name = curSec.getAttribute('data-name') || ('Bölüm ' + (activeIndex + 1));
+          hudBadgeText.textContent = `${num} / 21 — ${name} (${isTall ? 'UZUN' : '100dvh'})`;
+          hudBadge.classList.toggle('is-tall', isTall);
         }
       }
 
-      btnModeExact.addEventListener('click', () => setMode('exact'));
-      btnModeFluid.addEventListener('click', () => setMode('fluid'));
-      btnModeSnap.addEventListener('click', () => setMode('css-snap'));
+      // Uzun bölümlerde iç scroll oldukça HUD statlarını güncelle
+      sections.forEach((sec, idx) => {
+        if (sec.classList.contains('is-tall-content')) {
+          sec.addEventListener('scroll', () => {
+            if (activeIndex === idx) updateHUD();
+          }, { passive: true });
+        }
+      });
 
       // HUD Ok Butonları
       btnNavPrev.addEventListener('click', () => {
-        const cur = getActiveIndex();
-        if (cur > 0) scrollToSection(cur - 1, 'backward');
+        if (activeIndex > 0) goToSection(activeIndex - 1, 'backward');
       });
       btnNavNext.addEventListener('click', () => {
-        const cur = getActiveIndex();
-        if (cur < totalSections - 1) scrollToSection(cur + 1, 'forward');
+        if (activeIndex < totalSections - 1) goToSection(activeIndex + 1, 'forward');
       });
 
       // İlk başlatma
-      setMode('exact');
       updateHUD();
     })();
 
