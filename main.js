@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const snapSections = Array.from(document.querySelectorAll(
     '.hero-frame-wrapper, .scene-hero-continuation, .scene-recognition, .scene-method, .scene-inside-world, .scene-encounter, .scene-conceptual, .journey-carousel-wrapper, .scene-program-timeline, .scene-program-ritim, .scene-fit, .scene-nilufer, .scene-testimonials, .scene-faq-section, .scene-practical'
   ));
+  window.snapSections = snapSections;
 
   const journeyWrapper = document.getElementById('journeyCarouselWrapper');
   if (journeyWrapper) {
@@ -475,164 +476,213 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // ═══════════════════════════════════════════════════════════
-  // NATURAL SECTION SCROLL & FLUID MOBILE SWIPE CONTROLLER
-  // Drives section-to-section glides on mobile using the exact
-  // same smooth easing as the hero arrow (scrollIntoView),
-  // with full neighbor visibility and free internal tall scrolling.
+  // CONTAINER-BASED MOBILE SECTION ENGINE (From Proven Prototype)
+  // Master viewport stays fixed at 0; hardware-accelerated CSS
+  // translate3d transforms move full 100dvh sections seamlessly.
+  // Tall sections (6 & 8) scroll natively inside their boundary.
   // ═══════════════════════════════════════════════════════════
-  let touchStartX = 0;
-  let touchStartY = 0;
-  let touchStartTime = 0;
-  let isInteractiveTouch = false;
+  let mobileActiveIndex = 0;
+  window.mobileActiveIndex = 0;
+  let isMobileTransitioning = false;
 
   const isInteractiveTarget = (el) => {
-    if (!el) return false;
-    return !!el.closest('a, button, summary, input, select, textarea, label, [role="button"], .faq-modal-overlay, .legal-modal-overlay, .cookie-pref-modal, .cookie-banner, .site-header, .mobile-menu-toggle, .faq-accordion-header, [data-open-faq], [data-open-checkout], [data-faq-filter], .final-testi-btn, .journey-dot, .journey-arrow, .journey-mobile-advance-btn');
+    if (!el || typeof el.closest !== 'function') return false;
+    return !!el.closest('a, button, summary, details, input, select, textarea, label, [role="button"], .faq-modal-overlay, .legal-modal-overlay, .cookie-pref-modal, .cookie-banner, .site-header, .mobile-menu-toggle, .faq-accordion-header, [data-open-faq], [data-open-checkout], [data-faq-filter], .final-testi-btn, .journey-dot, .journey-arrow, .journey-mobile-advance-btn');
   };
 
-  const getActiveSectionIndex = () => {
-    const scrollY = window.scrollY || window.pageYOffset;
-    const vh = window.innerHeight;
-    const viewCenter = scrollY + vh * 0.5;
-    const snapData = cachedMetrics.snapSections;
-    if (!snapData || snapData.length === 0) return 0;
+  const updateMobileHeaderAndTheme = (idx) => {
+    if (!header || !snapSections[idx]) return;
+    const curSec = snapSections[idx];
 
-    for (let i = 0; i < snapData.length; i++) {
-      if (viewCenter >= snapData[i].top && viewCenter < snapData[i].bottom) {
-        return i;
-      }
+    // 1. Hero vs Scrolled
+    if (idx === 0) {
+      header.classList.add('is-on-hero');
+      header.classList.remove('is-scrolled');
+    } else {
+      header.classList.remove('is-on-hero');
+      header.classList.add('is-scrolled');
     }
-    return 0;
+
+    // 2. Theme Light / Dark
+    const isDarkSlide = curSec.getAttribute('data-slide-theme') === 'dark' ||
+                        curSec.classList.contains('journey-carousel-wrapper') ||
+                        curSec.classList.contains('scene-nilufer') ||
+                        curSec.classList.contains('scene-conceptual') ||
+                        curSec.classList.contains('scene-recognition') ||
+                        curSec.classList.contains('scene-encounter') ||
+                        curSec.classList.contains('scene-inside-world') ||
+                        curSec.classList.contains('scene-program-ritim');
+
+    const metaTheme = document.getElementById('metaThemeColor');
+    if (isDarkSlide) {
+      header.classList.remove('is-on-light');
+      document.documentElement.classList.add('is-theme-journey', 'is-theme-dark-surface');
+      document.body.style.backgroundColor = '#080A0C';
+      document.documentElement.style.backgroundColor = '#080A0C';
+      if (metaTheme) metaTheme.setAttribute('content', '#080A0C');
+    } else {
+      header.classList.add('is-on-light');
+      document.documentElement.classList.remove('is-theme-journey', 'is-theme-dark-surface');
+      document.body.style.backgroundColor = '#ffffff';
+      document.documentElement.style.backgroundColor = '#ffffff';
+      if (metaTheme) metaTheme.setAttribute('content', '#ffffff');
+    }
+
+    // 3. Section specific header classes
+    const secId = curSec.id;
+    const sectionKeys = [
+      'giris-anlatisi', 'recognition', 'method', 'inside-world', 'encounter',
+      'conceptual-scene', 'journeyCarouselWrapper', 'program', 'program-ritim',
+      'uygunluk', 'nilufer', 'deneyimler', 'sss', 'karar'
+    ];
+    sectionKeys.forEach(k => {
+      const cls = 'is-on-' + k;
+      if (secId === k) {
+        header.classList.add(cls);
+      } else {
+        header.classList.remove(cls);
+      }
+    });
+
+    // 4. Update Chat Visibility
+    updateChatVisibilityFast(idx * window.innerHeight);
   };
+
+  function goToMobileSection(targetIdx, direction = 'auto') {
+    if (targetIdx < 0 || targetIdx >= snapSections.length || isMobileTransitioning) return;
+
+    const prevIdx = mobileActiveIndex;
+    const dir = direction !== 'auto' ? direction : (targetIdx >= prevIdx ? 'forward' : 'backward');
+    mobileActiveIndex = targetIdx;
+    window.mobileActiveIndex = targetIdx;
+    isMobileTransitioning = true;
+
+    const targetSec = snapSections[targetIdx];
+    const isTall = (targetIdx === 6 || targetIdx === 8);
+
+    // If moving backward into a tall section, position at bottom
+    if (dir === 'backward' && isTall) {
+      targetSec.scrollTop = targetSec.scrollHeight - targetSec.clientHeight;
+    } else if (dir === 'forward' && isTall) {
+      targetSec.scrollTop = 0;
+    }
+
+    if (mainContainer) {
+      mainContainer.style.transform = `translate3d(0, -${targetIdx * 100}%, 0)`;
+    }
+
+    updateMobileHeaderAndTheme(targetIdx);
+
+    setTimeout(() => {
+      isMobileTransitioning = false;
+    }, 480);
+  }
+
+  window.goToMobileSection = goToMobileSection;
+  window.scrollToSection = function(targetIdx, direction = 'auto') {
+    if (document.documentElement.classList.contains('is-mobile')) {
+      goToMobileSection(targetIdx, direction);
+    } else if (snapSections[targetIdx]) {
+      snapSections[targetIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  // ─── Touch Gesture Engine for Mobile ───
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let isSwipeLocked = false;
+  let tallStartedAtBottom = false;
+  let tallStartedAtTop = false;
 
   window.addEventListener('touchstart', (e) => {
-    isUserInteracting = true;
-    if (e.touches && e.touches.length > 0) {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      touchStartTime = Date.now();
-      isInteractiveTouch = isInteractiveTarget(e.target);
+    if (!document.documentElement.classList.contains('is-mobile')) return;
+    if (e.touches.length !== 1) return;
 
-      const activeIdx = getActiveSectionIndex();
-      const snapData = cachedMetrics.snapSections;
-      const currentItem = snapData[activeIdx];
-      const isCarousel = currentItem && (currentItem.el.classList.contains('journey-carousel-wrapper') || currentItem.el.classList.contains('scene-testimonials'));
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    isSwipeLocked = false;
 
-      // Reveal neighbors immediately on touch for standard sections,
-      // BUT keep neighbors hidden on horizontal carousels (Journey & Testimonials)
-      // so swiping cards horizontally does NOT trigger fade-in/fade-out flicker!
-      if (!isCarousel && snapData.length > 0) {
-        if (activeIdx > 0) snapData[activeIdx - 1].el.classList.remove('is-section-hidden');
-        snapData[activeIdx].el.classList.remove('is-section-hidden');
-        if (activeIdx < snapData.length - 1) snapData[activeIdx + 1].el.classList.remove('is-section-hidden');
-      }
+    const curSec = snapSections[mobileActiveIndex];
+    if (!curSec) return;
+    const isTall = (mobileActiveIndex === 6 || mobileActiveIndex === 8);
+
+    if (isTall) {
+      const atBottom = curSec.scrollTop + curSec.clientHeight >= curSec.scrollHeight - 6;
+      const atTop = curSec.scrollTop <= 6;
+      tallStartedAtBottom = atBottom;
+      tallStartedAtTop = atTop;
+    } else {
+      tallStartedAtBottom = false;
+      tallStartedAtTop = false;
     }
   }, { passive: true });
 
   window.addEventListener('touchmove', (e) => {
-    isUserInteracting = true;
-    if (!e.touches || e.touches.length === 0) return;
-    const deltaX = Math.abs(e.touches[0].clientX - touchStartX);
-    const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
+    if (!document.documentElement.classList.contains('is-mobile')) return;
+    if (isMobileTransitioning || isSwipeLocked || !e.touches || e.touches.length !== 1) return;
+    if (document.body.classList.contains('modal-open') || document.body.classList.contains('mobile-nav-open')) return;
 
-    // If on horizontal carousel and user performs a clear vertical swipe (leaving the carousel):
-    if (deltaY > deltaX * 1.3 && deltaY > 20) {
-      const activeIdx = getActiveSectionIndex();
-      const snapData = cachedMetrics.snapSections;
-      if (snapData.length > 0) {
-        if (activeIdx > 0) snapData[activeIdx - 1].el.classList.remove('is-section-hidden');
-        if (activeIdx < snapData.length - 1) snapData[activeIdx + 1].el.classList.remove('is-section-hidden');
+    const deltaY = touchStartY - e.touches[0].clientY; // deltaY > 0: swiping up -> next section
+    const deltaX = Math.abs(touchStartX - e.touches[0].clientX);
+    const absY = Math.abs(deltaY);
+
+    const curSec = snapSections[mobileActiveIndex];
+    if (!curSec) return;
+
+    // Horizontal carousels (Index 7: Journey 7 weeks, Index 12: Testimonials)
+    const isCarousel = (mobileActiveIndex === 7 || mobileActiveIndex === 12);
+    if (isCarousel) {
+      if (deltaX >= absY) return; // Allow internal horizontal swiping
+      if (absY > 25 && absY > deltaX * 1.2) {
+        isSwipeLocked = true;
+        if (deltaY > 0 && mobileActiveIndex < snapSections.length - 1) {
+          goToMobileSection(mobileActiveIndex + 1, 'forward');
+        } else if (deltaY < 0 && mobileActiveIndex > 0) {
+          goToMobileSection(mobileActiveIndex - 1, 'backward');
+        }
+      }
+      return;
+    }
+
+    // Tall sections (Index 6: Conceptual, Index 8: Program Timeline)
+    const isTall = (mobileActiveIndex === 6 || mobileActiveIndex === 8);
+    if (isTall) {
+      if (tallStartedAtBottom && deltaY > 25 && absY > deltaX * 1.1) {
+        isSwipeLocked = true;
+        if (mobileActiveIndex < snapSections.length - 1) {
+          goToMobileSection(mobileActiveIndex + 1, 'forward');
+        }
+      } else if (tallStartedAtTop && deltaY < -25 && absY > deltaX * 1.1) {
+        isSwipeLocked = true;
+        if (mobileActiveIndex > 0) {
+          goToMobileSection(mobileActiveIndex - 1, 'backward');
+        }
+      }
+      return;
+    }
+
+    // Standard 100dvh sections: crisp swipe threshold
+    if (absY > 20 && absY > deltaX * 1.1) {
+      isSwipeLocked = true;
+      if (deltaY > 0 && mobileActiveIndex < snapSections.length - 1) {
+        goToMobileSection(mobileActiveIndex + 1, 'forward');
+      } else if (deltaY < 0 && mobileActiveIndex > 0) {
+        goToMobileSection(mobileActiveIndex - 1, 'backward');
       }
     }
   }, { passive: true });
 
-  window.addEventListener('touchend', (e) => {
-    isUserInteracting = false;
-
-    // Mobile gesture section glide
-    if (window.innerWidth <= 768 && !document.body.classList.contains('modal-open') && !isInteractiveTouch) {
-      if (e.changedTouches && e.changedTouches.length > 0) {
-        const deltaX = e.changedTouches[0].clientX - touchStartX;
-        const deltaY = e.changedTouches[0].clientY - touchStartY;
-        const absX = Math.abs(deltaX);
-        const absY = Math.abs(deltaY);
-
-        const activeIdx = getActiveSectionIndex();
-        const snapData = cachedMetrics.snapSections;
-        const currentItem = snapData[activeIdx];
-
-        if (currentItem) {
-          const isCarousel = currentItem.el.classList.contains('journey-carousel-wrapper') || currentItem.el.classList.contains('scene-testimonials');
-          // If on horizontal carousel and horizontal gesture, let carousel handle rotation completely!
-          if (!(isCarousel && absX >= absY)) {
-            // Check for valid vertical swipe gesture
-            if (absY > 38 && absY > absX * 1.15) {
-              const scrollY = window.scrollY || window.pageYOffset;
-              const vh = window.innerHeight;
-
-              // Use live measurements for tall sections to prevent any stale metrics
-              const currentSec = currentItem.el;
-              const currentTop = currentSec.offsetTop;
-              const currentHeight = currentSec.offsetHeight;
-              const currentBottom = currentTop + currentHeight;
-              const isTall = currentItem.isTall || (currentHeight > vh + 40);
-
-              let canAdvance = true;
-              if (isTall) {
-                if (deltaY < 0) {
-                  // Swiping UP (next section): only advance if scrolled near bottom of tall section
-                  canAdvance = (scrollY + vh >= currentBottom - 120);
-                } else if (deltaY > 0) {
-                  // Swiping DOWN (prev section): only advance if scrolled near top of tall section
-                  canAdvance = (scrollY <= currentTop + 120);
-                }
-              }
-
-              if (canAdvance) {
-                let targetIdx = activeIdx;
-                if (deltaY < 0 && activeIdx < snapData.length - 1) {
-                  targetIdx = activeIdx + 1;
-                } else if (deltaY > 0 && activeIdx > 0) {
-                  targetIdx = activeIdx - 1;
-                }
-
-                if (targetIdx !== activeIdx) {
-                  const targetItem = snapData[targetIdx];
-                  if (targetItem && targetItem.el) {
-                    if (targetItem.el.classList.contains('is-section-hidden')) {
-                      targetItem.el.classList.remove('is-section-hidden');
-                    }
-                    const blockAlign = (deltaY > 0 && (targetItem.isTall || targetItem.el.offsetHeight > vh + 40)) ? 'end' : 'start';
-                    targetItem.el.scrollIntoView({
-                      behavior: 'smooth',
-                      block: blockAlign
-                    });
-                  }
-                }
-              }
-            } else if (!currentItem.isTall && currentItem.el.offsetHeight <= window.innerHeight + 40 && absY > 10 && absY <= 38) {
-              // Gentle touch release on standard section: lock neatly onto section
-              currentItem.el.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-              });
-            }
-          }
-        }
-      }
-    }
-
-    clearTimeout(scrollSettleTimeout);
-    scrollSettleTimeout = setTimeout(() => {
-      handleScroll();
-    }, 120);
+  window.addEventListener('touchend', () => {
+    isSwipeLocked = false;
   }, { passive: true });
 
   window.addEventListener('touchcancel', () => {
-    isUserInteracting = false;
+    isSwipeLocked = false;
   }, { passive: true });
 
+  // Desktop wheel and scroll events
   window.addEventListener('scroll', () => {
+    if (document.documentElement.classList.contains('is-mobile')) return;
     if (!ticking) {
       window.requestAnimationFrame(handleScroll);
       ticking = true;
@@ -645,11 +695,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 
   window.addEventListener('scrollend', () => {
+    if (document.documentElement.classList.contains('is-mobile')) return;
     isUserInteracting = false;
     handleScroll();
   }, { passive: true });
 
-  handleScroll();
+  // Initial desktop / mobile execution
+  if (document.documentElement.classList.contains('is-mobile')) {
+    updateMobileHeaderAndTheme(0);
+  } else {
+    handleScroll();
+  }
 
   // Smooth scroll for internal anchor links (excluding FAQ and Checkout modal triggers and pending destinations)
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -658,16 +714,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (targetId === '#' || targetId === '' || this.hasAttribute('data-open-faq') || this.hasAttribute('data-open-checkout') || this.hasAttribute('data-pending')) return;
 
       const targetEl = document.querySelector(targetId);
-      if (targetEl) {
-        if (targetEl.classList.contains('is-section-hidden')) {
-          targetEl.classList.remove('is-section-hidden');
+      if (!targetEl) return;
+
+      if (document.documentElement.classList.contains('is-mobile')) {
+        e.preventDefault();
+        const matchedIdx = snapSections.findIndex(s => s === targetEl || s.contains(targetEl));
+        if (matchedIdx !== -1) {
+          goToMobileSection(matchedIdx, 'auto');
         }
+      } else {
         e.preventDefault();
         if (targetId === '#program') {
           const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
           if (programInner) programInner.scrollTop = 0;
         }
-
         targetEl.scrollIntoView({
           behavior: 'smooth',
           block: 'start'
@@ -979,27 +1039,34 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (targetSelector === '#hero') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (document.documentElement.classList.contains('is-mobile')) {
+          goToMobileSection(0, 'backward');
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         return;
       }
 
       const targetEl = document.querySelector(targetSelector);
       if (targetEl) {
-        if (targetEl.classList.contains('is-section-hidden')) {
-          targetEl.classList.remove('is-section-hidden');
-        }
-
-        if (targetSelector === '#program') {
-          const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
-          if (programInner) {
-            programInner.scrollTop = 0;
+        if (document.documentElement.classList.contains('is-mobile')) {
+          const matchedIdx = snapSections.findIndex(s => s === targetEl || s.contains(targetEl));
+          if (matchedIdx !== -1) {
+            goToMobileSection(matchedIdx, 'auto');
           }
-        }
+        } else {
+          if (targetSelector === '#program') {
+            const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
+            if (programInner) {
+              programInner.scrollTop = 0;
+            }
+          }
 
-        targetEl.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
+          targetEl.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
       }
     });
   };
@@ -1153,12 +1220,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const trackWidth = track.clientWidth || 1;
         const currentIdx = Math.round(track.scrollLeft / trackWidth);
         if (currentIdx >= weeks.length - 1) {
-          // On 7th slide, clicking right arrow smoothly scrolls down to #program
-          const programEl = document.getElementById('program');
-          if (programEl) {
-            const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
-            if (programInner) programInner.scrollTop = 0;
-            programEl.scrollIntoView({ behavior: 'smooth' });
+          // On 7th slide, clicking right arrow smoothly navigates to #program
+          if (document.documentElement.classList.contains('is-mobile')) {
+            goToMobileSection(8, 'forward');
+          } else {
+            const programEl = document.getElementById('program');
+            if (programEl) {
+              const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
+              if (programInner) programInner.scrollTop = 0;
+              programEl.scrollIntoView({ behavior: 'smooth' });
+            }
           }
         } else {
           scrollToIndex(currentIdx + 1);
@@ -1190,11 +1261,15 @@ document.addEventListener('DOMContentLoaded', () => {
       // On 7th slide, swiping right (finger drags left past end) triggers smooth transition to #program
       if (currentIdx >= weeks.length - 1 && deltaX > 35 && deltaX > deltaY) {
         isTrackTransitioning = true;
-        const programEl = document.getElementById('program');
-        if (programEl) {
-          const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
-          if (programInner) programInner.scrollTop = 0;
-          programEl.scrollIntoView({ behavior: 'smooth' });
+        if (document.documentElement.classList.contains('is-mobile')) {
+          goToMobileSection(8, 'forward');
+        } else {
+          const programEl = document.getElementById('program');
+          if (programEl) {
+            const programInner = document.querySelector('.scene-program-timeline .program-timeline-container');
+            if (programInner) programInner.scrollTop = 0;
+            programEl.scrollIntoView({ behavior: 'smooth' });
+          }
         }
         setTimeout(() => { isTrackTransitioning = false; }, 800);
       }

@@ -7071,24 +7071,32 @@ body.modal-open .floating-chat-anchor {
      ═══════════════════════════════════════════════════════════ */
   html.is-mobile,
   html.is-mobile body {
-    scroll-snap-type: none !important;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
-    overflow-x: clip;
-    margin: 0;
-    padding: 0;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
     background-color: #ffffff;
     -webkit-text-size-adjust: 100%;
-    touch-action: pan-y;
     transition: background-color 0.25s ease;
   }
 
   html.is-mobile main {
-    width: 100%;
-    position: relative;
-    overflow-x: clip;
-    transition: background-color 0.25s ease;
+    width: 100% !important;
+    height: 100% !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    will-change: transform !important;
+    overflow: visible !important;
   }
 
   html.is-mobile main::-webkit-scrollbar {
@@ -7097,7 +7105,7 @@ body.modal-open .floating-chat-anchor {
     height: 0 !important;
   }
 
-  /* Force all snap sections to be full screen snap points without desktop edge peeking */
+  /* Force all 100dvh snap sections to be full screen on mobile */
   html.is-mobile .hero-frame-wrapper,
   html.is-mobile .scene-hero-continuation,
   html.is-mobile .scene-recognition,
@@ -7109,59 +7117,99 @@ body.modal-open .floating-chat-anchor {
   html.is-mobile .scene-fit,
   html.is-mobile .scene-nilufer,
   html.is-mobile .scene-testimonials,
+  html.is-mobile .scene-faq-section,
   html.is-mobile .scene-practical,
-  html.is-mobile .scene-close,
-  .hero-frame-wrapper,
-  .scene-hero-continuation,
-  .scene-recognition,
-  .scene-method,
-  .scene-inside-world,
-  .scene-encounter,
-  .journey-carousel-wrapper,
-  .scene-program-ritim,
-  .scene-fit,
-  .scene-nilufer,
-  .scene-practical,
-  .scene-close {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 100dvh;
-    max-height: 100dvh;
-    scroll-snap-align: start !important;
-    scroll-snap-stop: normal !important;
-    box-sizing: border-box;
-    position: relative;
-    flex-shrink: 0;
+  html.is-mobile .scene-close {
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    flex-shrink: 0 !important;
     opacity: 1 !important;
     pointer-events: auto !important;
-    overflow: hidden;
+    overflow: hidden !important;
   }
 
-  /* Section 7: Conceptual Scene is multi-screen on mobile, must scroll freely to the end before swapping */
-  .scene-conceptual,
+  /* Section 7: Conceptual Scene (Tall Content - internal scroll container) */
   html.is-mobile .scene-conceptual {
     width: 100% !important;
-    height: auto !important;
-    min-height: 100vh !important;
+    height: 100vh !important;
+    height: 100dvh !important;
     min-height: 100dvh !important;
-    max-height: none !important;
-    overflow: visible !important;
-    scroll-snap-align: start !important;
-    scroll-snap-stop: normal !important;
+    max-height: 100dvh !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    flex-shrink: 0 !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    padding: clamp(0.375rem, 1.5vw, 0.5rem) !important;
+    background-color: #ffffff !important;
   }
 
-  /* Section 13: Program Timeline is multi-screen, must scroll freely to the end before swapping */
-  .scene-program-timeline,
-  html.is-mobile .scene-program-timeline {
+  html.is-mobile .scene-conceptual .conceptual-stage {
     width: 100% !important;
     height: auto !important;
-    min-height: 100vh !important;
+    min-height: 100% !important;
+    flex: none !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    position: relative !important;
+    background-color: #1a1410 !important;
+    box-sizing: border-box !important;
+    display: block !important;
+  }
+
+  html.is-mobile .scene-conceptual .conceptual-stage-container {
+    height: auto !important;
+    min-height: 0 !important;
+    padding:
+      max(2.5rem, env(safe-area-inset-top))
+      clamp(1.25rem, 6vw, 1.75rem)
+      90px !important;
+    box-sizing: border-box !important;
+    display: block !important;
+    position: relative !important;
+    z-index: 2 !important;
+  }
+
+  /* Section 9 (Index 8): Program Timeline (Tall Content - internal scroll container) */
+  html.is-mobile .scene-program-timeline {
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
     min-height: 100dvh !important;
-    max-height: none !important;
+    max-height: 100dvh !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    flex-shrink: 0 !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    padding: clamp(2rem, 4vh, 3rem) 0 clamp(2.5rem, 4vh, 3.5rem) 0 !important;
+    background-color: #ffffff !important;
+  }
+
+  html.is-mobile .scene-program-timeline .program-timeline-container {
+    height: auto !important;
+    min-height: 100% !important;
+    width: 100% !important;
     overflow: visible !important;
-    scroll-snap-align: start !important;
-    scroll-snap-stop: normal !important;
+    padding: 0 clamp(1.25rem, 5vw, 1.75rem) 90px !important;
+    box-sizing: border-box !important;
   }
 
   /* Section 1: Hero Frame */
@@ -7794,31 +7842,35 @@ body.modal-open .floating-chat-anchor {
     line-height: 1.35 !important;
   }
 
-  /* Section 7: Conceptual (<= 768px) - Centered balanced single-column reading block, tight gaps, full bgimage */
+  /* Section 7: Conceptual (<= 768px) - Tall content container with smooth internal scroll */
   .scene-conceptual,
   html.is-mobile .scene-conceptual {
-    display: flex !important;
-    flex-direction: column !important;
+    display: block !important;
+    width: 100% !important;
     height: 100vh !important;
     height: 100dvh !important;
     min-height: 100dvh !important;
     max-height: 100dvh !important;
     padding: clamp(0.375rem, 1.5vw, 0.5rem) !important;
     background-color: #ffffff !important;
-    overflow: hidden !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
     box-sizing: border-box !important;
   }
 
   .scene-conceptual .conceptual-stage,
   html.is-mobile .scene-conceptual .conceptual-stage {
     width: 100% !important;
-    height: 100% !important;
-    flex: 1 !important;
-    min-height: 0 !important;
+    height: auto !important;
+    min-height: 100% !important;
+    flex: none !important;
     border-radius: 18px !important;
     overflow: hidden !important;
-    display: flex !important;
-    flex-direction: column !important;
+    display: block !important;
     position: relative !important;
     background-color: #1a1410 !important;
     box-sizing: border-box !important;
@@ -7982,29 +8034,33 @@ body.modal-open .floating-chat-anchor {
   }
 
   /* Section 13: Program Timeline (Programın içinde neler var?)
-     Doğal dikey akış: Metin bitene kadar serbest scroll edilir, bölümün sonunda bir sonraki bölüme snap eder */
+     Tall content container with smooth internal scroll */
   .scene-program-timeline,
   html.is-mobile .scene-program-timeline {
-    display: flex !important;
-    flex-direction: column !important;
-    height: auto !important;
-    min-height: 100vh !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
     min-height: 100dvh !important;
-    max-height: none !important;
-    overflow: visible !important;
+    max-height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
     padding: clamp(3.5rem, 6vh, 4.5rem) 0 clamp(2.5rem, 4vh, 3.5rem) 0 !important;
     background-color: #ffffff !important;
-    scroll-snap-align: start !important;
-    scroll-snap-stop: normal !important;
+    box-sizing: border-box !important;
   }
 
   .scene-program-timeline .program-timeline-container,
   html.is-mobile .scene-program-timeline .program-timeline-container {
     height: auto !important;
-    min-height: 0 !important;
+    min-height: 100% !important;
     width: 100% !important;
     overflow: visible !important;
-    padding: 0 clamp(1.25rem, 5vw, 1.75rem) !important;
+    padding: 0 clamp(1.25rem, 5vw, 1.75rem) 90px !important;
     box-sizing: border-box !important;
   }
 
@@ -14649,6 +14705,12 @@ html.is-mobile .scene-practical.final-practical-section .practical-left-media {
 .scene-faq-section.is-section-hidden,
 .scene-practical.is-section-hidden,
 .scene-close.is-section-hidden,
+.is-section-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* On mobile container architecture, all sections stay visible & interactive */
 html.is-mobile .is-section-hidden,
 html.is-mobile .hero-frame-wrapper.is-section-hidden,
 html.is-mobile .scene-hero-continuation.is-section-hidden,
@@ -14664,10 +14726,9 @@ html.is-mobile .scene-fit.is-section-hidden,
 html.is-mobile .scene-nilufer.is-section-hidden,
 html.is-mobile .scene-testimonials.is-section-hidden,
 html.is-mobile .scene-faq-section.is-section-hidden,
-html.is-mobile .scene-practical.is-section-hidden,
-.is-section-hidden {
-  opacity: 0 !important;
-  pointer-events: none !important;
+html.is-mobile .scene-practical.is-section-hidden {
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
 body.is-preview-mode .is-section-hidden {
@@ -14895,22 +14956,25 @@ body.is-preview-mode .is-section-hidden {
   /* Section 7: Conceptual Scrollable Section & Typography */
   .scene-conceptual,
   html.is-mobile .scene-conceptual {
-    height: auto !important;
-    min-height: 100vh !important;
+    height: 100vh !important;
+    height: 100dvh !important;
     min-height: 100dvh !important;
-    max-height: none !important;
-    overflow: visible !important;
-    scroll-snap-align: start !important;
-    scroll-snap-stop: normal !important;
+    max-height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
   }
 
   .scene-conceptual .conceptual-stage-container,
   html.is-mobile .scene-conceptual .conceptual-stage-container {
     height: auto !important;
-    min-height: 100dvh !important;
+    min-height: 100% !important;
     overflow: visible !important;
-    padding: clamp(2rem, 5vh, 3.5rem) clamp(1rem, 4vw, 1.5rem) clamp(2.5rem, 5vh, 4rem) !important;
-    padding-bottom: clamp(2.5rem, 5vh, 4rem) !important;
+    padding: clamp(2rem, 5vh, 3.5rem) clamp(1rem, 4vw, 1.5rem) 90px !important;
+    padding-bottom: 90px !important;
   }
 
   .scene-conceptual .conceptual-lead-prose,
@@ -14975,18 +15039,27 @@ body.is-preview-mode .is-section-hidden {
     padding: 2rem 0 !important;
   }
 
-  /* Section 15 / 16: Program Timeline Natural Item-by-Item Scrolling */
+  /* Section 15 / 16: Program Timeline Container with Internal Scrolling */
   .scene-program-timeline,
   html.is-mobile .scene-program-timeline {
-    height: auto !important;
-    overflow: visible !important;
-    scroll-snap-align: start !important;
-    scroll-snap-stop: normal !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
   }
 
   .scene-program-timeline .program-timeline-container,
   html.is-mobile .scene-program-timeline .program-timeline-container {
-    padding-bottom: clamp(2rem, 5vh, 4rem) !important;
+    height: auto !important;
+    min-height: 100% !important;
+    overflow: visible !important;
+    padding-bottom: 90px !important;
   }
 
   .program-timeline-item,
