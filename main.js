@@ -42,6 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
   ));
   window.snapSections = snapSections;
 
+  if (isMobile) {
+    snapSections.forEach(sec => sec.classList.remove('is-section-hidden'));
+  }
+
   const journeyWrapper = document.getElementById('journeyCarouselWrapper');
   if (journeyWrapper) {
     journeyWrapper.classList.remove('is-section-hidden');
@@ -257,12 +261,16 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('load', measureLayout, { passive: true });
   window.addEventListener('resize', () => {
     measureLayout();
-    handleScroll();
+    if (!document.documentElement.classList.contains('is-mobile')) {
+      handleScroll();
+    }
   }, { passive: true });
   window.addEventListener('orientationchange', () => {
     setTimeout(() => {
       measureLayout();
-      handleScroll();
+      if (!document.documentElement.classList.contains('is-mobile')) {
+        handleScroll();
+      }
     }, 150);
   }, { passive: true });
 
@@ -271,6 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const handleScroll = () => {
     if (!header) return;
+    if (document.documentElement.classList.contains('is-mobile')) return;
     const currentScrollY = window.scrollY || window.pageYOffset;
     const vh = window.innerHeight;
     const snapData = cachedMetrics.snapSections;
@@ -550,6 +559,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function goToMobileSection(targetIdx, direction = 'auto') {
     if (targetIdx < 0 || targetIdx >= snapSections.length || isMobileTransitioning) return;
+
+    snapSections.forEach(sec => sec.classList.remove('is-section-hidden'));
 
     const prevIdx = mobileActiveIndex;
     const dir = direction !== 'auto' ? direction : (targetIdx >= prevIdx ? 'forward' : 'backward');
