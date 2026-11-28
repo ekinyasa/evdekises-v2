@@ -105,8 +105,8 @@
       background: transparent;
       border: none;
       color: rgba(255, 255, 255, 0.6);
-      padding: 4px 8px;
-      font-size: 11px;
+      padding: 4px 7px;
+      font-size: 10.5px;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 500;
@@ -467,11 +467,14 @@
 
     <div class="hud-controls">
       <div class="hud-mode-group">
-        <button type="button" class="hud-btn-mode active" id="btnModeFluid" title="Özel Easing ve Akıcı Momentum Kontrolörü">
-          1. Akıcı Easing (JS)
+        <button type="button" class="hud-btn-mode active" id="btnModeExact" title="Butonla birebir aynı kesin ve analitik A-B geçişi">
+          1. Kesin (Analitik)
+        </button>
+        <button type="button" class="hud-btn-mode" id="btnModeFluid" title="Serbest parmak sürükleme ve bırakınca toparlama">
+          2. Serbest
         </button>
         <button type="button" class="hud-btn-mode" id="btnModeSnap" title="CSS scroll-snap-type: y mandatory">
-          2. CSS Snap
+          3. CSS Snap
         </button>
       </div>
 
@@ -838,13 +841,14 @@
       const statY = document.getElementById('statY');
       const statDelta = document.getElementById('statDelta');
       const hudLog = document.getElementById('hudLog');
+      const btnModeExact = document.getElementById('btnModeExact');
       const btnModeFluid = document.getElementById('btnModeFluid');
       const btnModeSnap = document.getElementById('btnModeSnap');
       const btnNavPrev = document.getElementById('btnNavPrev');
       const btnNavNext = document.getElementById('btnNavNext');
       const railTracker = document.getElementById('railTracker');
 
-      let currentMode = 'fluid'; // 'fluid' veya 'css-snap'
+      let currentMode = 'exact'; // 'exact' (buton hassasiyeti), 'fluid' veya 'css-snap'
       let activeIndex = 0;
       let isGliding = false;
       let glideAnimationId = null;
@@ -978,8 +982,8 @@
 
         logMsg(`Swap: [${currentIdx + 1} ➔ ${targetIdx + 1}] (${dir})`);
 
-        if (currentMode === 'fluid') {
-          smoothGlideTo(destinationY, 560, () => {
+        if (currentMode === 'exact' || currentMode === 'fluid') {
+          smoothGlideTo(destinationY, 480, () => {
             activeIndex = targetIdx;
             updateHUD();
           });
@@ -994,95 +998,160 @@
         }
       };
 
-      // ─── 7. MOBİL SWIPE VE DOKUNMATİK HAREKET DENETLEYİCİSİ ───
+      // ─── 7. KESİN & ANALİTİK DOKUNMATİK HAREKET DENETLEYİCİSİ ───
       let touchStartX = 0;
       let touchStartY = 0;
       let touchStartTime = 0;
-      let isTouchInteracting = false;
+      let hasTriggered = false;
+      let isInteractiveTouch = false;
+
+      const isInteractiveElement = (el) => {
+        if (!el) return false;
+        return !!el.closest('button, a, input, select, textarea, .faq-mini-btn, .hud-panel, .rail-tracker');
+      };
 
       window.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
         touchStartTime = performance.now();
-        isTouchInteracting = true;
+        hasTriggered = false;
+        isInteractiveTouch = isInteractiveElement(e.target);
 
-        // Eğer kayma sırasında kullanıcı ekrana dokunursa animasyonu durdur
-        if (glideAnimationId) {
+        // Eğer kayma sırasında kullanıcı ekrana dokunursa (ve buton değilse) animasyonu durdur
+        if (glideAnimationId && !isInteractiveTouch) {
           cancelAnimationFrame(glideAnimationId);
           isGliding = false;
         }
       }, { passive: true });
 
-      window.addEventListener('touchend', (e) => {
-        if (!isTouchInteracting || currentMode !== 'fluid') return;
-        isTouchInteracting = false;
+      // Touchmove: Dokunma hareketi başladığında (passive: false ile gereksiz kaymayı kilitleyip analitik geçiş başlatma)
+      window.addEventListener('touchmove', (e) => {
+        if (!e.touches || e.touches.length !== 1 || isInteractiveTouch) return;
 
-        const touchEndX = e.changedTouches[0].clientX;
-        const touchEndY = e.changedTouches[0].clientY;
-        const deltaX = touchStartX - touchEndX;
-        const deltaY = touchStartY - touchEndY; // deltaY > 0: yukarı parmak çekme (aşağı scroll)
-        const absX = Math.abs(deltaX);
+        // Geçiş animasyonu sırasında sayfa sürüklenmesini önle
+        if (isGliding) {
+          e.preventDefault();
+          return;
+        }
+
+        const deltaY = touchStartY - e.touches[0].clientY; // deltaY > 0: parmak yukarı çekiliyor (aşağı scroll)
+        const deltaX = Math.abs(touchStartX - e.touches[0].clientX);
         const absY = Math.abs(deltaY);
 
         if (statDelta) statDelta.textContent = Math.round(deltaY);
 
-        // Belirgin dikey hareket kontrolü (en az 35px ve yataydan belirgin büyük)
-        if (absY < 35 || absY < absX * 1.15) {
-          return;
-        }
-
-        const scrollY = window.scrollY || window.pageYOffset;
-        const vh = window.innerHeight;
         const curIdx = getActiveIndex();
         const curMeta = sectionMetrics[curIdx];
-
         if (!curMeta) return;
 
-        // ─── SENARYO A: STANDART 100dvh BÖLÜMDEYİZ ───
-        if (!curMeta.isTall) {
-          if (deltaY > 0 && curIdx < totalSections - 1) {
-            // Aşağıya bir sonraki ekrana geç
-            scrollToSection(curIdx + 1, 'forward');
-          } else if (deltaY < 0 && curIdx > 0) {
-            // Yukarıya bir önceki ekrana dön
-            scrollToSection(curIdx - 1, 'backward');
+        // ═══════════════════════════════════════════════════════════
+        // MOD 1: KESİN & ANALİTİK MOD (VARSAYILAN — BUTONLA BİREBİR AYNI)
+        // ═══════════════════════════════════════════════════════════
+        if (currentMode === 'exact') {
+          if (!curMeta.isTall) {
+            // Standart 100dvh ekranda: Tarayıcının serbest kaymasını KİLİTLE!
+            // Tıpkı butona basılmış gibi A noktasından B noktasına kesin geçiş başlat
+            e.preventDefault();
+
+            if (hasTriggered) return;
+
+            // Parmak 20px hareket ettiği an net karar ver ve analitik geçişi başlat
+            if (absY > 20 && absY > deltaX * 1.1) {
+              hasTriggered = true;
+              if (deltaY > 0 && curIdx < totalSections - 1) {
+                logMsg(`Parmakla Kesin Geçiş: [${curIdx + 1} ➔ ${curIdx + 2}] ▼`);
+                scrollToSection(curIdx + 1, 'forward');
+              } else if (deltaY < 0 && curIdx > 0) {
+                logMsg(`Parmakla Kesin Geçiş: [${curIdx + 1} ➔ ${curIdx}] ▲`);
+                scrollToSection(curIdx - 1, 'backward');
+              }
+            }
+          } else {
+            // Uzun Bölüm (Sec 7 veya 15):
+            // İçeride serbestçe okuma scroll'una izin ver (preventDefault çağırma!)
+            const scrollY = window.scrollY || window.pageYOffset;
+            const vh = window.innerHeight;
+            const atBottomBoundary = scrollY + vh >= curMeta.bottom - 30;
+            const atTopBoundary = scrollY <= curMeta.top + 30;
+
+            if (deltaY > 0 && atBottomBoundary) {
+              // Uzun bölümün EN ALTINDAYIZ ve aşağı çekiliyor ➔ Sonraki bölüme analitik swap!
+              e.preventDefault();
+              if (!hasTriggered && absY > 24 && absY > deltaX * 1.1) {
+                hasTriggered = true;
+                if (curIdx < totalSections - 1) {
+                  logMsg(`Uzun Bölüm Çıkışı ➔ Sonraki Ekrana Kesin Swap ▼`);
+                  scrollToSection(curIdx + 1, 'forward');
+                }
+              }
+            } else if (deltaY < 0 && atTopBoundary) {
+              // Uzun bölümün EN BAŞINDAYIZ ve yukarı çekiliyor ➔ Önceki bölüme analitik swap!
+              e.preventDefault();
+              if (!hasTriggered && absY > 24 && absY > deltaX * 1.1) {
+                hasTriggered = true;
+                if (curIdx > 0) {
+                  logMsg(`Uzun Bölüm Başı ➔ Önceki Ekrana Kesin Swap ▲`);
+                  scrollToSection(curIdx - 1, 'backward');
+                }
+              }
+            } else {
+              // İçeride serbest okuma scroll'u akar
+              logMsg(`Uzun Bölüm [${curIdx + 1}] içeriği serbest okunuyor...`);
+            }
           }
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchend', (e) => {
+        if (currentMode === 'exact') {
+          hasTriggered = false;
+          isInteractiveTouch = false;
           return;
         }
 
-        // ─── SENARYO B: UZUN BÖLÜMDEYİZ (>100dvh, Sec 7 veya 15) ───
-        // İçeride serbest scroll yapılır. Yalnızca sınırlara gelindiğinde swap tetiklenir!
-        const atTopBoundary = scrollY <= curMeta.top + 90;
-        const atBottomBoundary = scrollY + vh >= curMeta.bottom - 90;
+        // ═══════════════════════════════════════════════════════════
+        // MOD 2: SERBEST KAYDIR-BIRAK MODU (ESKİ DAVRANIŞ)
+        // ═══════════════════════════════════════════════════════════
+        if (currentMode === 'fluid') {
+          if (!e.changedTouches || e.changedTouches.length === 0 || isInteractiveTouch) return;
+          const touchEndX = e.changedTouches[0].clientX;
+          const touchEndY = e.changedTouches[0].clientY;
+          const deltaX = touchStartX - touchEndX;
+          const deltaY = touchStartY - touchEndY;
+          const absX = Math.abs(deltaX);
+          const absY = Math.abs(deltaY);
 
-        if (deltaY > 0) {
-          // Kullanıcı aşağı doğru kaydırıyor (parmak yukarı çekiliyor)
-          if (atBottomBoundary) {
-            // Uzun bölümün SONUNDAYIZ ➔ Bir sonraki bölüme swap et!
-            if (curIdx < totalSections - 1) {
+          if (absY < 35 || absY < absX * 1.15) return;
+
+          const scrollY = window.scrollY || window.pageYOffset;
+          const vh = window.innerHeight;
+          const curIdx = getActiveIndex();
+          const curMeta = sectionMetrics[curIdx];
+          if (!curMeta) return;
+
+          if (!curMeta.isTall) {
+            if (deltaY > 0 && curIdx < totalSections - 1) {
               scrollToSection(curIdx + 1, 'forward');
-            }
-          } else {
-            logMsg(`Uzun Bölüm [${curIdx + 1}] içinde serbestçe aşağı kaydırılıyor...`);
-          }
-        } else if (deltaY < 0) {
-          // Kullanıcı yukarı doğru kaydırıyor (parmak aşağı çekiliyor)
-          if (atTopBoundary) {
-            // Uzun bölümün BAŞINDAYIZ ➔ Bir önceki bölüme geri dön!
-            if (curIdx > 0) {
+            } else if (deltaY < 0 && curIdx > 0) {
               scrollToSection(curIdx - 1, 'backward');
             }
           } else {
-            logMsg(`Uzun Bölüm [${curIdx + 1}] içinde serbestçe yukarı kaydırılıyor...`);
+            const atTopBoundary = scrollY <= curMeta.top + 90;
+            const atBottomBoundary = scrollY + vh >= curMeta.bottom - 90;
+            if (deltaY > 0 && atBottomBoundary && curIdx < totalSections - 1) {
+              scrollToSection(curIdx + 1, 'forward');
+            } else if (deltaY < 0 && atTopBoundary && curIdx > 0) {
+              scrollToSection(curIdx - 1, 'backward');
+            }
           }
         }
       }, { passive: true });
 
-      // ─── 8. MOUSE WHEEL & DESKTOP KLAVYE DESTEĞİ ───
+      // ─── 8. MOUSE WHEEL & DESKTOP DESTEĞİ ───
       let wheelDebounceTimer = null;
       window.addEventListener('wheel', (e) => {
-        if (currentMode !== 'fluid') return;
+        if (currentMode === 'css-snap') return;
 
         const curIdx = getActiveIndex();
         const curMeta = sectionMetrics[curIdx];
@@ -1093,11 +1162,11 @@
 
         // Standart bölümlerde fare tekerleğiyle de tek hamlede section swap
         if (!curMeta.isTall) {
-          if (Math.abs(e.deltaY) < 25) return;
+          if (Math.abs(e.deltaY) < 18) return;
           e.preventDefault();
 
-          if (wheelDebounceTimer) return;
-          wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 400);
+          if (wheelDebounceTimer || isGliding) return;
+          wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 420);
 
           if (e.deltaY > 0 && curIdx < totalSections - 1) {
             scrollToSection(curIdx + 1, 'forward');
@@ -1109,15 +1178,15 @@
           const atTop = scrollY <= curMeta.top + 20;
           const atBottom = scrollY + vh >= curMeta.bottom - 20;
 
-          if (e.deltaY > 40 && atBottom && curIdx < totalSections - 1) {
+          if (e.deltaY > 30 && atBottom && curIdx < totalSections - 1) {
             e.preventDefault();
-            if (wheelDebounceTimer) return;
-            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 500);
+            if (wheelDebounceTimer || isGliding) return;
+            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 450);
             scrollToSection(curIdx + 1, 'forward');
-          } else if (e.deltaY < -40 && atTop && curIdx > 0) {
+          } else if (e.deltaY < -30 && atTop && curIdx > 0) {
             e.preventDefault();
-            if (wheelDebounceTimer) return;
-            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 500);
+            if (wheelDebounceTimer || isGliding) return;
+            wheelDebounceTimer = setTimeout(() => { wheelDebounceTimer = null; }, 450);
             scrollToSection(curIdx - 1, 'backward');
           }
         }
@@ -1144,22 +1213,29 @@
         if (!isGliding) updateHUD();
       }, { passive: true });
 
-      // ─── 10. MOD SEÇİCİLERİ (FLUID vs CSS SNAP) ───
-      btnModeFluid.addEventListener('click', () => {
-        currentMode = 'fluid';
-        document.documentElement.classList.remove('use-css-snap');
-        btnModeFluid.classList.add('active');
-        btnModeSnap.classList.remove('active');
-        logMsg('1. Akıcı Easing (JS) modu devrede: Sıfır snap çakışması.');
-      });
+      // ─── 10. MOD SEÇİCİLERİ ───
+      function setMode(mode) {
+        currentMode = mode;
+        btnModeExact.classList.toggle('active', mode === 'exact');
+        btnModeFluid.classList.toggle('active', mode === 'fluid');
+        btnModeSnap.classList.toggle('active', mode === 'css-snap');
 
-      btnModeSnap.addEventListener('click', () => {
-        currentMode = 'css-snap';
-        document.documentElement.classList.add('use-css-snap');
-        btnModeSnap.classList.add('active');
-        btnModeFluid.classList.remove('active');
-        logMsg('2. CSS Scroll-Snap modu devrede: scroll-snap-type: y mandatory.');
-      });
+        if (mode === 'css-snap') {
+          document.documentElement.classList.add('use-css-snap');
+          logMsg('Mod 3: CSS Scroll-Snap devrede (scroll-snap-type: y mandatory).');
+        } else {
+          document.documentElement.classList.remove('use-css-snap');
+          if (mode === 'exact') {
+            logMsg('Mod 1: Kesin & Analitik Mod devrede! Parmak kaydırma butonla birebir aynı kesinlikte.');
+          } else {
+            logMsg('Mod 2: Serbest Kaydır-Bırak modu devrede.');
+          }
+        }
+      }
+
+      btnModeExact.addEventListener('click', () => setMode('exact'));
+      btnModeFluid.addEventListener('click', () => setMode('fluid'));
+      btnModeSnap.addEventListener('click', () => setMode('css-snap'));
 
       // HUD Ok Butonları
       btnNavPrev.addEventListener('click', () => {
@@ -1172,6 +1248,7 @@
       });
 
       // İlk başlatma
+      setMode('exact');
       updateHUD();
     })();
 
