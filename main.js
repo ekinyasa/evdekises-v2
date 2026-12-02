@@ -27,6 +27,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (conceptualImg) {
       conceptualImg.src = 'assets/scene-07-mobile.webp';
     }
+
+    // Pre-decode section background images so zero pop-in occurs on first slide
+    document.querySelectorAll(
+      '.recognition-photo, .editorial-photo, .encounter-photo, .conceptual-photo, .journey-slide-photo, .program-ritim-photo, .nilufer-photo'
+    ).forEach(img => {
+      if (img.decode) img.decode().catch(() => {});
+    });
   }
 
   const header = document.getElementById('siteHeader');

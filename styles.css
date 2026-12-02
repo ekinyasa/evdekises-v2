@@ -7742,8 +7742,6 @@ body.modal-open .floating-chat-anchor {
     padding: clamp(1.5rem, 4vh, 2.5rem) clamp(1rem, 4vw, 2rem) !important;
     position: relative !important;
     z-index: 10 !important;
-    transform: translateZ(0) !important;
-    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -7857,8 +7855,6 @@ body.modal-open .floating-chat-anchor {
     margin: 0 auto !important;
     position: relative !important;
     z-index: 10 !important;
-    transform: translateZ(0) !important;
-    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -7964,8 +7960,6 @@ body.modal-open .floating-chat-anchor {
     margin: 0 auto !important;
     position: relative !important;
     z-index: 10 !important;
-    transform: translateZ(0) !important;
-    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -8280,8 +8274,6 @@ body.modal-open .floating-chat-anchor {
     box-sizing: border-box;
     position: relative !important;
     z-index: 10 !important;
-    transform: translateZ(0) !important;
-    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -8296,8 +8288,6 @@ body.modal-open .floating-chat-anchor {
     gap: 0.75rem;
     position: relative !important;
     z-index: 10 !important;
-    transform: translateZ(0) !important;
-    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -8309,8 +8299,6 @@ body.modal-open .floating-chat-anchor {
     justify-content: space-between;
     position: relative !important;
     z-index: 10 !important;
-    transform: translateZ(0) !important;
-    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -13226,7 +13214,7 @@ pointer-events: none;
   .journey-carousel-track #hafta-0 .journey-slide-photo,
   html.is-mobile .journey-carousel-track #hafta-0 .journey-slide-photo {
     object-position: 51% -4.7vh !important;
-    transform: translate3d(0px, 0px, 0px) scale(1.2) !important;
+    transform: scale(1.2) !important;
   }
 
   #hafta-0 .journey-slide-scrim,
@@ -13546,7 +13534,7 @@ html.is-mobile .scene-practical.final-practical-section .practical-left-media {
   .journey-carousel-track .journey-slide-photo,
   .scene-journey-week .journey-slide-photo,
   html.is-mobile .journey-carousel-track .journey-slide-photo {
-    transform: translate3d(0px, 0px, 0px) scale(1) !important;
+    transform: none !important;
   }
 }
 
@@ -13683,7 +13671,7 @@ html.is-mobile .scene-practical.final-practical-section .practical-left-media {
   .journey-carousel-track #hafta-0 .journey-slide-photo,
   html.is-mobile .journey-carousel-track #hafta-0 .journey-slide-photo {
     object-position: 51% -4.7vh !important;
-    transform: translate3d(0px, 0px, 0px) scale(1.2) !important;
+    transform: scale(1.2) !important;
   }
 
   #hafta-0 .journey-slide-scrim,
@@ -13777,7 +13765,7 @@ html.is-mobile .scene-practical.final-practical-section .practical-left-media {
   html.is-mobile .scene-program-ritim .program-frame-photo,
   html.is-mobile .scene-program-ritim img,
   html.is-mobile .scene-program-ritim video {
-    transform: scale(1) !important;
+    transform: none !important;
     opacity: 0.5 !important;
     filter: contrast(0.9) brightness(0.5) !important;
   }
@@ -15091,8 +15079,6 @@ body.is-preview-mode .is-section-hidden {
     overflow: visible !important;
     position: relative !important;
     z-index: 10 !important;
-    transform: translateZ(0) !important;
-    -webkit-transform: translateZ(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     transition: none !important;
@@ -15157,18 +15143,6 @@ body.is-preview-mode .is-section-hidden {
     color: #ffffff !important;
     opacity: 1 !important;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7) !important;
-  }
-
-  html.is-mobile .scene-journey-week .journey-slide-scrim,
-  html.is-mobile .scene-journey-prologue .journey-slide-scrim {
-    background: linear-gradient(
-      to bottom,
-      rgba(8, 10, 12, 0.85) 0%,
-      rgba(8, 10, 12, 0.55) 30%,
-      rgba(8, 10, 12, 0.72) 60%,
-      rgba(8, 10, 12, 0.95) 100%
-    ) !important;
-    opacity: 1 !important;
   }
 
   .journey-carousel-track .journey-week-container,
@@ -15762,19 +15736,64 @@ body.is-preview-mode .is-section-hidden {
     padding: 8px 20px !important;
   }
 
-  /* Definite high-contrast scrim for Week 0 and all carousel weeks on mobile */
-  html.is-mobile #hafta-0 .journey-slide-scrim,
-  html.is-mobile .scene-journey-week .journey-slide-scrim,
-  html.is-mobile .scene-journey-prologue .journey-slide-scrim,
-  html.is-mobile .journey-carousel-track .journey-slide-scrim {
-    background: linear-gradient(
-      to bottom,
-      rgba(8, 10, 12, 0.88) 0%,
-      rgba(8, 10, 12, 0.62) 30%,
-      rgba(8, 10, 12, 0.76) 55%,
-      rgba(8, 10, 12, 0.96) 100%
-    ) !important;
+  /* Option A: Flat, unified WebKit compositing per mobile section (Zero layer-swap / fade glitches) */
+  html.is-mobile .hero-photo-picture,
+  html.is-mobile .hero-photo,
+  html.is-mobile .recognition-picture,
+  html.is-mobile .recognition-photo,
+  html.is-mobile .editorial-picture,
+  html.is-mobile .editorial-photo,
+  html.is-mobile .encounter-picture,
+  html.is-mobile .encounter-photo,
+  html.is-mobile .conceptual-picture,
+  html.is-mobile .conceptual-photo,
+  html.is-mobile .journey-slide-photo,
+  html.is-mobile .program-ritim-picture,
+  html.is-mobile .program-ritim-photo,
+  html.is-mobile .nilufer-photo-picture,
+  html.is-mobile .nilufer-photo {
+    will-change: auto !important;
+    transition: none !important;
+  }
+
+  html.is-mobile .scene-program-ritim .program-frame-media,
+  html.is-mobile .scene-nilufer .program-frame-media {
+    z-index: 1 !important;
+  }
+
+  html.is-mobile .scene-nilufer .nilufer-photo-picture,
+  html.is-mobile .scene-nilufer .nilufer-photo,
+  html.is-mobile .journey-carousel-track .journey-slide-photo {
+    z-index: 1 !important;
+  }
+
+  html.is-mobile .editorial-scrim,
+  html.is-mobile .conceptual-gradient-overlay,
+  html.is-mobile .journey-slide-scrim,
+  html.is-mobile .program-ritim-subtle-gradient,
+  html.is-mobile .nilufer-gradient-overlay {
+    z-index: 2 !important;
+    will-change: auto !important;
     opacity: 1 !important;
     visibility: visible !important;
+    transition: none !important;
+  }
+
+  html.is-mobile .recognition-stage-container,
+  html.is-mobile .editorial-stage-container,
+  html.is-mobile .encounter-stage-container,
+  html.is-mobile .conceptual-stage-container,
+  html.is-mobile .journey-week-container,
+  html.is-mobile .journey-slide-main-col,
+  html.is-mobile .journey-slide-body,
+  html.is-mobile .program-ritim-container,
+  html.is-mobile .nilufer-container,
+  html.is-mobile .scene-nilufer .nilufer-container {
+    position: relative !important;
+    z-index: 10 !important;
+    will-change: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none !important;
   }
 }
