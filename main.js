@@ -520,14 +520,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 2. Theme Light / Dark
-    const isDarkSlide = curSec.getAttribute('data-slide-theme') === 'dark' ||
+    const isDarkSlide = !curSec.classList.contains('scene-program-ritim') && (
+                        curSec.getAttribute('data-slide-theme') === 'dark' ||
                         curSec.classList.contains('journey-carousel-wrapper') ||
                         curSec.classList.contains('scene-nilufer') ||
                         curSec.classList.contains('scene-conceptual') ||
                         curSec.classList.contains('scene-recognition') ||
                         curSec.classList.contains('scene-encounter') ||
-                        curSec.classList.contains('scene-inside-world') ||
-                        curSec.classList.contains('scene-program-ritim');
+                        curSec.classList.contains('scene-inside-world')
+                        );
 
     const metaTheme = document.getElementById('metaThemeColor');
     document.body.style.transition = 'none';
