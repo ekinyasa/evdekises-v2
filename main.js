@@ -988,12 +988,31 @@ document.addEventListener('DOMContentLoaded', () => {
   let isMobileNavOpen = false;
   let savedScrollTop = 0;
 
+  const syncMobileNavTheme = () => {
+    if (!mobileNavOverlay) return;
+    const isLightSurface = Boolean(
+      header &&
+      header.classList.contains('is-on-light') &&
+      !header.classList.contains('is-on-hero')
+    );
+    mobileNavOverlay.classList.toggle('is-theme-light', isLightSurface);
+    document.body.classList.toggle('mobile-nav-light', isLightSurface);
+
+    const activeSec = snapSections[mobileActiveIndex];
+    const activeId = activeSec && activeSec.id ? ('#' + activeSec.id) : '';
+    mobileNavOverlay.querySelectorAll('[data-mobile-nav]').forEach(link => {
+      link.classList.toggle('is-active', link.getAttribute('data-mobile-nav') === activeId);
+    });
+  };
+
   const openMobileNav = () => {
     if (isMobileNavOpen || !mobileNavOverlay) return;
     isMobileNavOpen = true;
 
     // Record exact current scroll position before locking
     savedScrollTop = window.scrollY || window.pageYOffset;
+
+    syncMobileNavTheme();
 
     mobileNavOverlay.classList.add('is-open');
     mobileNavOverlay.setAttribute('aria-hidden', 'false');
@@ -1025,7 +1044,7 @@ document.addEventListener('DOMContentLoaded', () => {
       mobileMenuToggle.setAttribute('aria-label', 'Menüyü aç');
     }
 
-    document.body.classList.remove('mobile-nav-open');
+    document.body.classList.remove('mobile-nav-open', 'mobile-nav-light');
     document.documentElement.classList.remove('mobile-nav-open');
 
     if (options.restoreScroll) {
