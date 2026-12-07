@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Plus+Jakarta+Sans:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=20261204_0032" />
+  <link rel="stylesheet" href="styles.css?v=20261207_001" />
 </head>
 <body>
 
@@ -166,7 +166,7 @@
 
       <!-- 3. Right Action CTA (Revealed in State 2) -->
       <div class="header-action">
-        <a href="javascript:void(0);" class="btn-header-cta js_kt_asset_embed js_kartra_trackable_object" data-open-checkout="true" data-kt-type="pay" data-kt-embed="popup" data-kt-value="bNwAQY6iBtYf" data-kt-owner="XpeN1XAg">
+        <a href="#karar" class="btn-header-cta" data-open-checkout="true">
           <span>Evdeki Ses’e Katıl</span>
         </a>
       </div>
@@ -236,7 +236,7 @@
 
       <!-- PRIMARY ACTION (Acts as visual separator above support/legal) -->
       <div class="mobile-nav-cta-wrap">
-        <a href="javascript:void(0);" class="cta-primary mobile-nav-cta js_kt_asset_embed js_kartra_trackable_object" data-open-checkout="true" data-kt-type="pay" data-kt-embed="popup" data-kt-value="bNwAQY6iBtYf" data-kt-owner="XpeN1XAg">Evdeki Ses’e Katıl</a>
+        <a href="#karar" class="cta-primary mobile-nav-cta" data-open-checkout="true">Evdeki Ses’e Katıl</a>
       </div>
 
       <!-- SUPPORT & LEGAL (Bottom-aligned) -->
@@ -309,8 +309,7 @@
               <p class="hero-subcopy">“Bir gün” dediğin şeyi <span class="hero-subcopy-phrase">altı hafta içinde dünyayla buluştur.</span></p>
 
               <div class="hero-poster-action-wrap">
-                <a href="javascript:void(0);" class="cta-primary hero-cta js_kt_asset_embed js_kartra_trackable_object" data-open-checkout="true" data-kt-type="pay" data-kt-embed="popup" data-kt-value="bNwAQY6iBtYf" data-kt-owner="XpeN1XAg">
-                  
+                <a href="#karar" class="cta-primary hero-cta" data-open-checkout="true">
                   <span>Evdeki Ses’e Katıl</span>
                   <svg class="cta-arrow" viewBox="0 0 20 14" fill="none" aria-hidden="true">
                     <path d="M1 7H18.5M12.5 1L18.5 7L12.5 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1837,7 +1836,7 @@
                 <span class="price-divider"> </span>
                 <span class="price-sub">peşin</span>
                 <span class="price-divider">·</span>
-                <span class="price-installment">2 taksit: 2 × 8.500 TL</span>
+                <span class="price-installment">3 ödemeli plan: 3 × 5.400 TL</span>
               </div>
 
               <p class="purchase-summary">
@@ -1845,16 +1844,7 @@
               </p>
 
               <div class="purchase-cta-wrap">
-
-                <a href="javascript:void(0);" class="btn-purchase-cta js_kt_asset_embed js_kartra_trackable_object" data-kt-type="pay" data-kt-embed="popup" data-kt-value="bNwAQY6iBtYf" data-kt-owner="XpeN1XAg">
-                  <span>EVDEKİ SES’E KATIL</span>
-                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </a>
-                <script type="text/javascript" src="https://app.kartra.com/js/build/front/embed/pay.js"></script>
-
-                <a href="#karar" class="btn-purchase-cta" data-open-checkout="true" style="display: none;">
+                <a href="#karar" class="btn-purchase-cta" data-open-checkout="true">
                   <span>EVDEKİ SES’E KATIL</span>
                   <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2066,9 +2056,9 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════
-       CHECKOUT MODAL (C01–C07 PREVIEW IMPLEMENTATION)
+       CHECKOUT MODAL (EVDEKİ SES — LIVE STRIPE PAYMENT ELEMENT)
        ═══════════════════════════════════════════════════════════ -->
-  <div id="checkoutModal" class="checkout-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle" aria-hidden="true">
+  <div id="checkoutModal" class="checkout-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle" aria-hidden="true" data-public-checkout-enabled="false">
     <div class="checkout-modal-backdrop" data-close-checkout="true"></div>
     <div class="checkout-modal-container">
       <div class="checkout-modal-card">
@@ -2086,9 +2076,9 @@
           </button>
         </div>
 
-        <div class="checkout-modal-body">
+        <div class="checkout-modal-body" id="checkoutModalBody">
 
-          <!-- C01: Satın Alma Özeti -->
+          <!-- Satın Alma Özeti -->
           <div class="checkout-summary-box">
             <div class="checkout-summary-title">Program Özeti</div>
             <p class="checkout-summary-desc">Evdeki Ses · 6 haftalık canlı çevrimiçi grup programı</p>
@@ -2099,159 +2089,211 @@
             </div>
           </div>
 
-          <!-- C06: Ödeme Türü Seçimi -->
-          <div class="checkout-plan-selector">
-            <span class="checkout-section-label">Ödeme Seçeneği:</span>
-            <div class="checkout-plans-grid">
-              <label class="checkout-plan-option is-selected">
-                <input type="radio" name="checkoutPlan" value="pesin" checked>
-                <div class="checkout-plan-content">
-                  <div class="checkout-plan-name">Peşin Ödeme</div>
-                  <div class="checkout-plan-price">15.500 TL</div>
-                  <div class="checkout-plan-sub">Tek çekim · Tüm vergiler dahil</div>
-                </div>
-              </label>
+          <!-- Adım 1: Ödeme Seçeneği & Katılımcı Bilgileri -->
+          <div id="checkoutDetailsStep">
+            <div class="checkout-plan-selector">
+              <span class="checkout-section-label">Ödeme Seçeneği:</span>
+              <div class="checkout-plans-grid">
+                <label class="checkout-plan-option is-selected">
+                  <input type="radio" name="checkoutPlan" value="full" checked>
+                  <div class="checkout-plan-content">
+                    <div class="checkout-plan-name">Peşin ödeme</div>
+                    <div class="checkout-plan-price">15.500 TL</div>
+                    <div class="checkout-plan-sub">Tek ödeme</div>
+                  </div>
+                </label>
 
-              <label class="checkout-plan-option">
-                <input type="radio" name="checkoutPlan" value="taksit">
-                <div class="checkout-plan-content">
-                  <div class="checkout-plan-name">2 Taksit</div>
-                  <div class="checkout-plan-price">2 × 8.500 TL</div>
-                  <div class="checkout-plan-sub">Toplam 17.000 TL · 30 gün arayla</div>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <!-- Müşteri İletişim Formu -->
-          <form id="checkoutPreviewForm" class="checkout-form" novalidate>
-
-
-            <div class="checkout-field-row">
-              <div class="checkout-field">
-                <label for="checkoutName" class="checkout-label">Ad Soyad *</label>
-                <input type="text" id="checkoutName" class="checkout-input" placeholder="Adınız Soyadınız" required>
+                <label class="checkout-plan-option">
+                  <input type="radio" name="checkoutPlan" value="installment_3">
+                  <div class="checkout-plan-content">
+                    <div class="checkout-plan-name">3 ödemeli plan</div>
+                    <div class="checkout-plan-price">3 × 5.400 TL</div>
+                    <div class="checkout-plan-sub">Toplam 16.200 TL · Aylık otomatik ödeme</div>
+                  </div>
+                </label>
               </div>
+            </div>
+
+            <!-- 3 Ödemeli Plan Bilgilendirme ve Açık Onay -->
+            <div id="checkoutInstallmentDisclosure" class="checkout-installment-disclosure" style="display: none;">
+              <div class="checkout-disclosure-title">3 Ödemeli Plan Bilgilendirmesi</div>
+              <p class="checkout-disclosure-text">
+                Bu seçenekte toplam <strong>16.200 TL</strong>, aylık <strong>5.400 TL</strong> olarak tam <strong>3 ödeme</strong> halinde kartından otomatik tahsil edilir ve 3. ödemenin ardından plan otomatik olarak sona erer:
+              </p>
+              <ul class="checkout-disclosure-schedule" id="checkoutInstallmentSchedule">
+                <li><strong>1. ödeme (bugün):</strong> 5.400 TL — kayıt anında</li>
+                <li><strong>2. ödeme (<span id="checkoutInstallmentDate2">1 fatura ayı sonra</span>):</strong> 5.400 TL — otomatik tahsilat</li>
+                <li><strong>3. ödeme (<span id="checkoutInstallmentDate3">2 fatura ayı sonra</span>):</strong> 5.400 TL — son otomatik tahsilat</li>
+              </ul>
+              <label class="checkout-checkbox-label checkout-installment-consent-label">
+                <input type="checkbox" id="checkoutAgreeInstallment" class="checkout-checkbox">
+                <span class="checkout-checkbox-custom"></span>
+                <span class="checkout-checkbox-text">
+                  3 ödemeli plan kapsamında kartımdan bugün 5.400 TL ve takip eden 2 fatura ayında aylık 5.400 TL olmak üzere toplam 16.200 TL otomatik tahsilat yapılacağını, 3. ödeme sonrasında planın otomatik sonlanacağını okudum ve onaylıyorum.*
+                </span>
+              </label>
+              <div id="checkoutInstallmentError" class="checkout-field-error" style="display: none;">Devam etmek için 3 ödemeli plan koşullarını onaylaman gerekiyor.</div>
+            </div>
+
+            <!-- Müşteri Bilgileri Formu -->
+            <form id="checkoutCustomerForm" class="checkout-form" novalidate>
+              <div class="checkout-field-row">
+                <div class="checkout-field">
+                  <label for="checkoutFirstName" class="checkout-label">Ad *</label>
+                  <input type="text" id="checkoutFirstName" name="firstName" class="checkout-input" autocomplete="given-name" placeholder="Adınız" required>
+                </div>
+                <div class="checkout-field">
+                  <label for="checkoutLastName" class="checkout-label">Soyad *</label>
+                  <input type="text" id="checkoutLastName" name="lastName" class="checkout-input" autocomplete="family-name" placeholder="Soyadınız" required>
+                </div>
+              </div>
+
               <div class="checkout-field">
                 <label for="checkoutEmail" class="checkout-label">E-posta Adresi *</label>
-                <input type="email" id="checkoutEmail" class="checkout-input" placeholder="ornek@alanadi.com" required>
+                <input type="email" id="checkoutEmail" name="email" class="checkout-input" autocomplete="email" inputmode="email" placeholder="ornek@alanadi.com" required>
+              </div>
+
+              <!-- Zorunlu Sözleşme Kabulü -->
+              <div class="checkout-consent-group">
+                <label class="checkout-checkbox-label">
+                  <input type="checkbox" id="checkoutAgreeTerms" class="checkout-checkbox" required>
+                  <span class="checkout-checkbox-custom"></span>
+                  <span class="checkout-checkbox-text">
+                    <a href="legal/on-bilgilendirme.html" data-legal="on-bilgilendirme" class="checkout-legal-link">Ön Bilgilendirme Metni</a>, <a href="legal/mesafeli-satis.html" data-legal="mesafeli-satis" class="checkout-legal-link">Mesafeli Satış Sözleşmesi</a> ve <a href="legal/katilim-kosullari.html" data-legal="katilim-kosullari" class="checkout-legal-link">Katılım Koşulları</a> metinlerine erişebildiğimi ve koşulları kabul ettiğimi onaylıyorum.*
+                  </span>
+                </label>
+                <div id="checkoutTermsError" class="checkout-field-error" style="display: none;">Devam etmek için sözleşme ve katılım koşullarını onaylaman gerekiyor.</div>
+              </div>
+
+              <!-- İsteğe Bağlı Pazarlama İzni -->
+              <div class="checkout-consent-group">
+                <label class="checkout-checkbox-label">
+                  <input type="checkbox" id="checkoutAgreeMarketing" class="checkout-checkbox">
+                  <span class="checkout-checkbox-custom"></span>
+                  <span class="checkout-checkbox-text">
+                    <strong>Nilüfer Ormanlı’dan haber almak istiyorum.</strong><br>
+                    Yeni programlar, etkinlikler, içerikler, duyurular ve özel fırsatlar hakkında e-posta almak istiyorum. İznimi dilediğim zaman geri çekebilirim.
+                  </span>
+                </label>
+              </div>
+
+              <!-- Gizlilik Bildirimi -->
+              <p class="checkout-privacy-note">
+                Kişisel verilerinin nasıl işlendiğini <a href="legal/gizlilik.html" data-legal="gizlilik" class="checkout-legal-link">Gizlilik Bildirimi</a>’nde bulabilirsin. Programa ilişkin gerekli bilgilendirme e-postaları, pazarlama izninden bağımsızdır. <button type="button" class="checkout-cookie-pref-link" data-open-cookies="true">Çerez Tercihleri</button>
+              </p>
+
+              <div id="checkoutFormError" class="checkout-alert-error" role="alert" style="display: none;"></div>
+
+              <div class="checkout-actions">
+                <button type="submit" class="btn-checkout-submit" id="checkoutContinueBtn">
+                  <span id="checkoutContinueBtnLabel">Kart Bilgilerine Geç · 15.500 TL</span>
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12L12 4M12 4H6M12 4V10"/>
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Adım 2: Stripe Payment Element -->
+          <div id="checkoutStripeStep" class="checkout-stripe-step" style="display: none;">
+            <div class="checkout-selected-bar">
+              <div class="checkout-selected-info">
+                <span class="checkout-selected-label" id="checkoutSelectedPlanLabel">Peşin ödeme · 15.500 TL — Tek ödeme</span>
+                <span class="checkout-selected-customer" id="checkoutSelectedCustomerMeta"></span>
+              </div>
+              <button type="button" class="checkout-edit-btn" id="checkoutEditDetailsBtn">Düzenle</button>
+            </div>
+
+            <form id="checkoutPaymentForm" class="checkout-form" novalidate>
+              <div class="checkout-payment-element-wrap">
+                <div id="checkoutElementLoading" class="checkout-element-loading">
+                  <span class="checkout-spinner" aria-hidden="true"></span>
+                  <span>Güvenli ödeme alanı hazırlanıyor…</span>
+                </div>
+                <div id="stripePaymentElement"></div>
+              </div>
+
+              <div id="checkoutPaymentError" class="checkout-alert-error" role="alert" style="display: none;"></div>
+
+              <div class="checkout-actions">
+                <button type="submit" class="btn-checkout-submit" id="checkoutPayBtn" disabled>
+                  <span id="checkoutPayBtnLabel">Ödemeyi Onayla · 15.500 TL</span>
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12L12 4M12 4H6M12 4V10"/>
+                  </svg>
+                </button>
+              </div>
+
+              <p class="checkout-security-note">
+                Ödeme bilgilerin 256-bit şifreleme ile doğrudan Stripe güvenli altyapısı üzerinden işlenir; kart bilgilerin sunucularımızda saklanmaz.
+              </p>
+            </form>
+          </div>
+
+          <!-- Doğrulanmış Sunucu Durum Ekranları -->
+          <div id="checkoutStatusBox" class="checkout-success-box" style="display: none;">
+
+            <!-- İşlem Sürüyor / Sunucu Doğrulaması Bekleniyor -->
+            <div id="checkoutStateProcessing" class="checkout-result-state" style="display: none;">
+              <div class="checkout-warning-icon">
+                <span class="checkout-spinner" aria-hidden="true"></span>
+              </div>
+              <h3 class="checkout-warning-title">Ödemen doğrulanıyor</h3>
+              <p class="checkout-warning-p" id="checkoutProcessingText">
+                Ödeme onayın sunucu tarafında doğrulanıyor. Lütfen pencereyi kapatmadan birkaç saniye bekle.
+              </p>
+            </div>
+
+            <!-- Sunucu Tarafından Doğrulanmış Başarılı Kayıt -->
+            <div id="checkoutStateSuccess" class="checkout-result-state" style="display: none;">
+              <div class="checkout-success-icon">✓</div>
+              <h3 class="checkout-success-title">Kaydın tamamlandı.</h3>
+              <p class="checkout-success-p" id="checkoutSuccessText">
+                Ödemen doğrulandı ve Evdeki Ses kaydın oluşturuldu. Program bilgilendirme ve başlangıç detayları e-posta adresine iletilecektir.
+              </p>
+              <p class="checkout-success-sub" id="checkoutSuccessMeta">
+                Program başlangıcı: 11 Kasım 2026, Çarşamba · 19.30–21.30 (TSİ).<br>
+                Program alanına erişim 15 Ocak 2027 saat 23.59’da (TSİ) sona erer.
+              </p>
+              <div class="checkout-result-actions">
+                <button type="button" class="btn-checkout-secondary" data-close-checkout="true">Pencereyi Kapat</button>
               </div>
             </div>
 
-            <!-- Zorunlu Sözleşme Kabulü -->
-            <div class="checkout-consent-group">
-              <label class="checkout-checkbox-label">
-                <input type="checkbox" id="checkoutAgreeTerms" class="checkout-checkbox" required>
-                <span class="checkout-checkbox-custom"></span>
-                <span class="checkout-checkbox-text">
-                  <a href="legal/on-bilgilendirme.html" data-legal="on-bilgilendirme" class="checkout-legal-link">Ön Bilgilendirme Metni</a>, <a href="legal/mesafeli-satis.html" data-legal="mesafeli-satis" class="checkout-legal-link">Mesafeli Satış Sözleşmesi</a> ve <a href="legal/katilim-kosullari.html" data-legal="katilim-kosullari" class="checkout-legal-link">Katılım Koşulları</a> metinlerine erişebildiğimi ve koşulları kabul ettiğimi onaylıyorum.*
-                </span>
-              </label>
-              <div id="checkoutTermsError" class="checkout-field-error" style="display: none;">Devam etmek için sözleşme ve katılım koşullarını onaylaman gerekmektedir.</div>
-            </div>
-
-            <!-- İsteğe Bağlı Pazarlama İzni -->
-            <div class="checkout-consent-group">
-              <label class="checkout-checkbox-label">
-                <input type="checkbox" id="checkoutAgreeMarketing" class="checkout-checkbox">
-                <span class="checkout-checkbox-custom"></span>
-                <span class="checkout-checkbox-text">
-                  <strong>Nilüfer Ormanlı'dan haber almak istiyorum.</strong><br>
-                  Yeni programlar, etkinlikler, içerikler, duyurular ve özel fırsatlar hakkında e-posta almak istiyorum. İznimi dilediğim zaman geri çekebilirim.
-                </span>
-              </label>
-            </div>
-
-            <!-- Gizlilik Bildirimi -->
-            <p class="checkout-privacy-note">
-              Kişisel verilerinin nasıl işlendiğini <a href="legal/gizlilik.html" data-legal="gizlilik" class="checkout-legal-link">Gizlilik Bildirimi</a>'nde bulabilirsin. Programa ilişkin gerekli bilgilendirme e-postaları, pazarlama izninden bağımsızdır. <button type="button" class="checkout-cookie-pref-link" data-open-cookies="true">Çerez Tercihleri</button>
-            </p>
-
-            <!-- CTA Buton (C06) -->
-            <div class="checkout-actions">
-              <button type="submit" class="btn-checkout-submit" id="checkoutSubmitBtn">
-                <span>Önizlemeyi Tamamla</span>
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 12L12 4M12 4H6M12 4V10"/>
-                </svg>
-              </button>
-            </div>
-
-            <!-- C07: Satıcı Kimliği -->
-            <div class="checkout-seller-id">
-              Satıcı: Nilüfer Ormanlı Studio LLC · 131 Continental Dr, Suite 305, Newark, DE 19713, ABD · <a href="mailto:destek@niluferormanli.com">destek@niluferormanli.com</a>
-            </div>
-          </form>
-
-          <!-- T01 & T02: Simüle Edilmiş Sonuç Ekranları -->
-          <div id="checkoutSuccessNotice" class="checkout-success-box" style="display: none;">
-
-            <!-- State 1: Simulated Success (T01) -->
-            <div id="checkoutStateSimSuccess" class="checkout-result-state">
-              <div class="checkout-success-icon">✓</div>
-              <div class="checkout-success-badge">T01 · Başarı Ekranı Örneği (Simülasyon)</div>
-              <h3 class="checkout-success-title">Önizleme tamamlandı.</h3>
-              <p class="checkout-success-p">
-                Bu bir checkout simülasyonudur. Ödeme alınmadı, program kaydı oluşturulmadı ve e-posta gönderilmedi.
-              </p>
-              <p class="checkout-success-sub">
-                Bu ekran, doğrulanmış ödeme sonrasında gösterilecek sonuç için bir yerleşim örneğidir.<br>
-                Program başlangıcı: 11 Kasım 2026, Çarşamba · 19.30–21.30 (TSİ). Program alanına erişim 15 Ocak 2027 saat 23.59’da (TSİ) sona erer.
-              </p>
-            </div>
-
-            <!-- State 2: Processing (T02) -->
-            <div id="checkoutStateProcessing" class="checkout-result-state" style="display: none;">
-              <div class="checkout-warning-icon">⋯</div>
-              <div class="checkout-warning-badge">T02 · İşlem Sürüyor Örneği (Simülasyon)</div>
-              <h3 class="checkout-warning-title">Ödeme durumu kontrol ediliyor</h3>
-              <p class="checkout-warning-p">
-                Bu bir simülasyondur; sağlayıcı ile gerçek bir işlem yürütülmüyor.
-              </p>
-              <p class="checkout-success-sub">
-                Bu ekran, ödeme onayının beklendiği anlar için yerleşim örneğidir. Lütfen sayfayı yenilemeden bekleyin.
-              </p>
-            </div>
-
-            <!-- State 3: Pending Unknown (T02) -->
+            <!-- Doğrulama Gecikmesi / Beklemede -->
             <div id="checkoutStatePending" class="checkout-result-state" style="display: none;">
               <div class="checkout-warning-icon">!</div>
-              <div class="checkout-warning-badge">T02 · Bekleme Ekranı Örneği (Simülasyon)</div>
               <h3 class="checkout-warning-title">Ödeme durumu kontrol bekliyor</h3>
-              <p class="checkout-warning-p">
-                Bu bir simülasyondur; gerçek bir ödeme sorgulanmadı. Gerçek işlemde aynı ödemeyi yeniden yapmadan önce <a href="mailto:destek@niluferormanli.com">destek@niluferormanli.com</a> adresinden destek al.
+              <p class="checkout-warning-p" id="checkoutPendingText">
+                Ödemen işleniyor olabilir. Mükerrer çekim oluşmaması için tekrar ödeme yapmadan önce durumu yeniden kontrol et veya sipariş referansınla <a href="mailto:destek@niluferormanli.com">destek@niluferormanli.com</a> adresinden bize ulaş.
               </p>
-              <p class="checkout-success-sub">
-                Bu ekran, ödeme sonucunun teyit edilemediği durumlar için yerleşim örneğidir.
-              </p>
+              <p class="checkout-order-ref" id="checkoutPendingRef"></p>
+              <div class="checkout-result-actions">
+                <button type="button" class="btn-checkout-submit" id="checkoutRecheckStatusBtn">Durumu Tekrar Kontrol Et</button>
+              </div>
             </div>
 
-            <!-- State 4: Confirmed Failed (T02) -->
+            <!-- Başarısız / Reddedilen Ödeme -->
             <div id="checkoutStateFailed" class="checkout-result-state" style="display: none;">
               <div class="checkout-warning-icon">✕</div>
-              <div class="checkout-warning-badge">T02 · Başarısızlık Ekranı Örneği (Simülasyon)</div>
               <h3 class="checkout-warning-title">Ödeme tamamlanamadı</h3>
-              <p class="checkout-warning-p">
-                Bu bir simülasyondur; kartından gerçek bir çekim yapılmadı veya reddedilmedi.
+              <p class="checkout-warning-p" id="checkoutFailedText">
+                Kart ödemen onaylanmadı. Farklı bir kartla veya kart bilgilerini kontrol ederek yeniden deneyebilirsin.
               </p>
-              <p class="checkout-success-sub">
-                Bu ekran, ödemenin tamamlanamadığı veya kartın reddedildiği durumlar için yerleşim örneğidir.
-              </p>
-            </div>
-
-            <!-- Simülasyon Durum Değiştirici -->
-            <div class="checkout-sim-controls">
-              <button type="button" class="btn-sim-state active" data-sim-state="simulated-success">Başarı (T01)</button>
-              <button type="button" class="btn-sim-state" data-sim-state="processing">İşlemde</button>
-              <button type="button" class="btn-sim-state" data-sim-state="pending">Beklemede (T02)</button>
-              <button type="button" class="btn-sim-state" data-sim-state="failed">Başarısız</button>
-              <button type="button" class="btn-sim-reset" id="btnResetCheckoutForm">Forma Geri Dön</button>
+              <div class="checkout-result-actions">
+                <button type="button" class="btn-checkout-submit" id="checkoutRetryPaymentBtn">Ödemeyi Tekrar Dene</button>
+              </div>
             </div>
 
             <div class="checkout-preview-legal-link">
               <a href="legal/index.html" target="_blank" rel="noopener noreferrer">Yasal Belgeler Merkezini Görüntüle →</a>
             </div>
+          </div>
 
+          <!-- Satıcı Kimliği -->
+          <div class="checkout-seller-id">
+            Satıcı: Nilüfer Ormanlı Studio LLC · 131 Continental Dr, Suite 305, Newark, DE 19713, ABD · <a href="mailto:destek@niluferormanli.com">destek@niluferormanli.com</a>
           </div>
 
         </div>
@@ -2305,7 +2347,7 @@
             <p><strong>2. Program Takvimi:</strong> Başlangıç 11 Kasım 2026, Çarşamba. Canlı buluşmalar 11, 18, 25 Kasım ve 2, 9, 16 Aralık 2026, 19.30–21.30 TSİ. Son kayıt: 10 Kasım 2026, 23.59 TSİ. Platform ve materyal erişimi 15 Ocak 2027 saat 23.59’a kadar sürer.</p>
             <p><strong>3. Katılım Koşulları:</strong> 18 yaşını doldurmuş yetişkinlere yöneliktir. Buluşmalarda kamera ve mikrofonla aktif katılım beklenir (ihtiyaç halinde geçici kapatılabilir). Canlı oturumlar kaydedilmez; kaçırılan oturum telafisi yoktur.</p>
             <p><strong>4. Sınırlar:</strong> Evdeki Ses bir yaratıcı grup çalışmasıdır; psikoterapi veya tıbbi tedavi niteliği taşımaz; belirli bir sonuç garanti edilmez.</p>
-            <p><strong>5. Bedel ve Cayma Hakkı:</strong> 15.500 TL peşin / 2 taksit: 2 × 8.500 TL. 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca 14 günlük yasal cayma hakkı saklıdır. Canlı oturumların başlaması öncesinde yapılan cayma bildirimlerinde ödenen bedel mevzuata uygun olarak iade edilir; ifa başlangıcı ve dijital içerik teslimine ilişkin detaylı cayma koşulları Mesafeli Satış Sözleşmesi metninde düzenlenmektedir.</p>
+            <p><strong>5. Bedel ve Cayma Hakkı:</strong> Peşin ödeme: 15.500 TL (tek ödeme) · 3 ödemeli plan: 3 × 5.400 TL (toplam 16.200 TL). 3 ödemeli plan banka kredi kartı taksitlendirmesi olmayıp; ilk ödeme kayıt anında, ikinci ödeme 1 fatura ayı sonra ve üçüncü ödeme 2 fatura ayı sonra olmak üzere 3 otomatik aylık kart tahsilatı şeklinde işler ve 3. ödeme sonunda otomatik sona erer. 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca 14 günlük yasal cayma hakkı saklıdır. Canlı oturumların başlaması öncesinde yapılan cayma bildirimlerinde ödenen bedel mevzuata uygun olarak iade edilir; ifa başlangıcı ve dijital içerik teslimine ilişkin detaylı cayma koşulları Mesafeli Satış Sözleşmesi metninde düzenlenmektedir.</p>
           </div>
 
           <div class="legal-modal-view" id="legalView-mesafeli-satis">
@@ -2315,6 +2357,7 @@
             <p><strong>Taraflar:</strong> Satıcı Nilüfer Ormanlı Studio LLC ile web sitesi üzerinden satın alma yapan Katılımcı arasındadır.</p>
             <p><strong>Konu:</strong> 6 haftalık Evdeki Ses canlı çevrimiçi programı ve bağlantılı dijital materyallerin satış ve ifası.</p>
             <p><strong>Takvim ve İfa:</strong> Program 11 Kasım 2026’da başlar, 16 Aralık’ta tamamlanır. Kayıtlı materyallere erişim 15 Ocak 2027 saat 23.59’da biter.</p>
+            <p><strong>Bedel ve Ödeme Düzeni:</strong> Peşin ödeme 15.500 TL (tek ödeme); 3 ödemeli plan 3 × 5.400 TL = toplam 16.200 TL’dir. 3 ödemeli plan banka kredi kartı taksiti olmayıp kayıt anında, 1 fatura ayı sonra ve 2 fatura ayı sonra gerçekleştirilen 3 otomatik aylık kart tahsilatıdır ve 3. ödemeden sonra otomatik olarak sona erer.</p>
             <p><strong>Kayıt Yasağı:</strong> Canlı buluşmalar Satıcı tarafından kaydedilmez; katılımcıların da oturumlarda ses, video veya ekran kaydı alması kesinlikle yasaktır.</p>
             <p><strong>Cayma ve İade:</strong> 14 günlük yasal cayma hakkı saklıdır. Program başlangıç tarihi öncesinde yapılan cayma bildirimlerinde ödenen bedel kesintisiz iade edilir. Cayma hakkı bildirimi ve iade süreçlerine ilişkin detaylar için destek@niluferormanli.com adresi üzerinden iletişime geçilebilir.</p>
           </div>
@@ -2519,8 +2562,9 @@
   </aside>
 
   <!-- Scripts -->
+  <script src="https://js.stripe.com/v3/" async></script>
   <script src="testimonials-data.js"></script>
-  <script src="main.js?v=20261204_0032"></script>
+  <script src="main.js?v=20261207_001"></script>
   <script>
     // Precision Viewport Slice Preview Mode for QA Screenshots
     const params = new URLSearchParams(window.location.search);
