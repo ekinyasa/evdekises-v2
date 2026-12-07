@@ -202,6 +202,7 @@ const API_ROUTES = new Map([
   ["/api/webhooks/stripe", path.join(COGNILINK_DIR, "functions/api/webhooks/stripe.js")],
   ["/api/admin/payments", path.join(COGNILINK_DIR, "functions/api/admin/payments.js")],
   ["/api/admin/payments/retry-kartra", path.join(COGNILINK_DIR, "functions/api/admin/payments/retry-kartra.js")],
+  ["/api/admin/payments/checkout-gate", path.join(COGNILINK_DIR, "functions/api/admin/payments/checkout-gate.js")],
   ["/api/admin/health", path.join(COGNILINK_DIR, "functions/api/admin/health.js")],
 ]);
 
