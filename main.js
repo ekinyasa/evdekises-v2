@@ -1745,6 +1745,15 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const waitForStripeJs = async (timeoutMs = 8000) => {
+      if (typeof window.Stripe !== 'function') {
+        const hasTag = Array.from(document.scripts).some(s => (s.src || '').includes('js.stripe.com/v3'));
+        if (!hasTag) {
+          const s = document.createElement('script');
+          s.src = 'https://js.stripe.com/v3/';
+          s.async = true;
+          document.head.appendChild(s);
+        }
+      }
       const start = Date.now();
       while (typeof window.Stripe !== 'function') {
         if (Date.now() - start > timeoutMs) {
