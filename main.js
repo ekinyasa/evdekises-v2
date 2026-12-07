@@ -1509,6 +1509,18 @@ document.addEventListener('DOMContentLoaded', () => {
       return '';
     };
 
+    // Protected admin-only verification token (tab-scoped in-memory/sessionStorage only; never in URL or DOM)
+    const getAdminVerifyToken = () => {
+      if (typeof window.__EVDEKI_SES_ADMIN_VERIFY_TOKEN === 'string' && window.__EVDEKI_SES_ADMIN_VERIFY_TOKEN.trim()) {
+        return window.__EVDEKI_SES_ADMIN_VERIFY_TOKEN.trim();
+      }
+      try {
+        const s = sessionStorage.getItem('eds_admin_verify_token');
+        if (s && s.trim()) return s.trim();
+      } catch {}
+      return '';
+    };
+
     const generateIdempotencyKey = () => {
       if (window.crypto && typeof window.crypto.randomUUID === 'function') {
         return 'eds_' + window.crypto.randomUUID().replace(/-/g, '');
@@ -1709,12 +1721,20 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', syncVisualViewportHeight);
 
     const fetchCheckoutConfig = async () => {
-      if (checkoutConfig && checkoutConfig.configured && checkoutConfig.publishableKey) {
+      const adminToken = getAdminVerifyToken();
+      if (!adminToken && checkoutConfig && checkoutConfig.configured && checkoutConfig.publishableKey) {
         return checkoutConfig;
       }
-      const res = await fetch(`${getApiBase()}/api/checkout/config`, {
+      const headers = { 'Accept': 'application/json' };
+      let url = `${getApiBase()}/api/checkout/config`;
+      if (adminToken) {
+        headers['Authorization'] = `Bearer ${adminToken}`;
+        headers['X-Admin-Checkout-Verify'] = '1';
+        url += '?admin_verify=1';
+      }
+      const res = await fetch(url, {
         method: 'GET',
-        headers: { 'Accept': 'application/json' },
+        headers,
       });
       if (!res.ok) {
         throw new Error('Ödeme yapılandırması alınamadı.');
@@ -1967,15 +1987,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (continueBtnLabel) continueBtnLabel.textContent = 'Güvenli ödeme hazırlanıyor…';
 
         try {
+          const adminToken = getAdminVerifyToken();
           const frontendGateEnabled =
             checkoutModal.getAttribute('data-public-checkout-enabled') === 'true' ||
-            window.EVDEKI_SES_CHECKOUT_ENABLED === true;
+            window.EVDEKI_SES_CHECKOUT_ENABLED === true ||
+            Boolean(adminToken);
           if (!frontendGateEnabled) {
             throw new Error('Kayıt ve ödeme akışı şu an kapalı. Kısa süre içinde aktif edilecektir.');
           }
 
           const cfg = await fetchCheckoutConfig();
-          if (!cfg || cfg.publicCheckoutEnabled === false) {
+          if (!cfg || (cfg.publicCheckoutEnabled === false && !cfg.adminVerificationActive)) {
             throw new Error('Kayıt ve ödeme akışı şu an kapalı. Kısa süre içinde aktif edilecektir.');
           }
           if (!cfg.configured || !cfg.publishableKey) {
@@ -1986,12 +2008,18 @@ document.addEventListener('DOMContentLoaded', () => {
             attemptIdempotencyKey = getOrCreatePersistedIdempotencyKey(plan, email);
           }
 
+          const createHeaders = {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': attemptIdempotencyKey,
+          };
+          if (adminToken) {
+            createHeaders['Authorization'] = `Bearer ${adminToken}`;
+            createHeaders['X-Admin-Checkout-Verify'] = '1';
+          }
+
           const createRes = await fetch(`${getApiBase()}/api/checkout/create-session`, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Idempotency-Key': attemptIdempotencyKey,
-            },
+            headers: createHeaders,
             body: JSON.stringify({
               plan,
               firstName,
