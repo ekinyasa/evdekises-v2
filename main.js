@@ -1423,7 +1423,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ═══════════════════════════════════════════════════════════
   // ═══════════════════════════════════════════════════════════
-  // CHECKOUT MODAL — PRODUCTION STRIPE PAYMENT ELEMENT
+  // CHECKOUT MODAL — SINGLE-STEP HYBRID STRIPE PAYMENT ELEMENT
   // ═══════════════════════════════════════════════════════════
   const initCheckoutModal = () => {
     const checkoutModal = document.getElementById('checkoutModal');
@@ -1434,7 +1434,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalBody = document.getElementById('checkoutModalBody');
 
     const detailsStep = document.getElementById('checkoutDetailsStep');
-    const stripeStep = document.getElementById('checkoutStripeStep');
     const statusBox = document.getElementById('checkoutStatusBox');
 
     const planRadios = document.querySelectorAll('input[name="checkoutPlan"]');
@@ -1452,16 +1451,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const termsError = document.getElementById('checkoutTermsError');
     const agreeMarketing = document.getElementById('checkoutAgreeMarketing');
     const formErrorBox = document.getElementById('checkoutFormError');
-    const continueBtn = document.getElementById('checkoutContinueBtn');
-    const continueBtnLabel = document.getElementById('checkoutContinueBtnLabel');
 
-    const selectedPlanLabel = document.getElementById('checkoutSelectedPlanLabel');
-    const selectedCustomerMeta = document.getElementById('checkoutSelectedCustomerMeta');
-    const editDetailsBtn = document.getElementById('checkoutEditDetailsBtn');
-    const paymentForm = document.getElementById('checkoutPaymentForm');
     const elementLoading = document.getElementById('checkoutElementLoading');
+    const gateNotice = document.getElementById('checkoutGateNotice');
     const stripeElementContainer = document.getElementById('stripePaymentElement');
-    const paymentErrorBox = document.getElementById('checkoutPaymentError');
     const payBtn = document.getElementById('checkoutPayBtn');
     const payBtnLabel = document.getElementById('checkoutPayBtnLabel');
 
@@ -1481,13 +1474,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const PLAN_COPY = {
       full: {
         label: 'Peşin ödeme · 15.500 TL — Tek ödeme',
-        continueCta: 'Kart Bilgilerine Geç · 15.500 TL',
         payCta: 'Ödemeyi Onayla · 15.500 TL',
+        mode: 'payment',
+        amount: 1550000,
       },
       installment_3: {
         label: '3 ödemeli plan · 3 × 5.400 TL — Toplam 16.200 TL',
-        continueCta: 'Kart Bilgilerine Geç · 5.400 TL (1/3)',
         payCta: 'İlk Ödemeyi Onayla · 5.400 TL',
+        mode: 'subscription',
+        amount: 540000,
       },
     };
 
@@ -1496,11 +1491,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let stripeInstance = null;
     let stripeElements = null;
     let paymentElement = null;
+    let isElementReady = false;
+    let isMountingElement = false;
     let activeSession = null; // { orderId, statusToken, clientSecret, plan, firstName, lastName, email }
     let attemptIdempotencyKey = null;
-    let isCreatingSession = false;
-    let isConfirmingPayment = false;
+    let isSubmittingCheckout = false;
     let isPollingStatus = false;
+    let lastFormErrorAt = 0;
 
     const getApiBase = () => {
       if (typeof window.EVDEKI_SES_API_BASE === 'string' && window.EVDEKI_SES_API_BASE.trim()) {
@@ -1508,6 +1505,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       return '';
     };
+
+    const isFrontendGateEnabled = () => (
+      checkoutModal.getAttribute('data-public-checkout-enabled') === 'true' ||
+      window.EVDEKI_SES_CHECKOUT_ENABLED === true
+    );
 
     const generateIdempotencyKey = () => {
       if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -1562,50 +1564,35 @@ document.addEventListener('DOMContentLoaded', () => {
       if (installmentDate3El) installmentDate3El.textContent = formatFutureMonthTr(2);
     };
 
-    const syncPlanUi = () => {
-      const plan = getSelectedPlan();
-      document.querySelectorAll('.checkout-plan-option').forEach(opt => {
-        const radio = opt.querySelector('input[type="radio"]');
-        opt.classList.toggle('is-selected', Boolean(radio && radio.checked));
-      });
-      if (installmentDisclosure) {
-        installmentDisclosure.style.display = plan === 'installment_3' ? 'block' : 'none';
-      }
-      if (plan !== 'installment_3' && installmentError) {
-        installmentError.style.display = 'none';
-      }
-      if (continueBtnLabel) {
-        continueBtnLabel.textContent = PLAN_COPY[plan].continueCta;
-      }
-      // Invalidate previous idempotency key when plan changes
-      attemptIdempotencyKey = null;
-    };
-
     const setFormError = (msg) => {
       if (!formErrorBox) return;
       if (!msg) {
         formErrorBox.textContent = '';
         formErrorBox.style.display = 'none';
       } else {
+        lastFormErrorAt = Date.now();
         formErrorBox.textContent = msg;
         formErrorBox.style.display = 'block';
       }
     };
 
-    const setPaymentError = (msg) => {
-      if (!paymentErrorBox) return;
-      if (!msg) {
-        paymentErrorBox.textContent = '';
-        paymentErrorBox.style.display = 'none';
-      } else {
-        paymentErrorBox.textContent = msg;
-        paymentErrorBox.style.display = 'block';
+    const showGateNotice = (msg) => {
+      if (elementLoading) elementLoading.style.display = 'none';
+      if (gateNotice) {
+        gateNotice.textContent = msg;
+        gateNotice.style.display = 'block';
+      }
+    };
+
+    const hideGateNotice = () => {
+      if (gateNotice) {
+        gateNotice.textContent = '';
+        gateNotice.style.display = 'none';
       }
     };
 
     const showStep = (stepName) => {
       if (detailsStep) detailsStep.style.display = stepName === 'details' ? 'block' : 'none';
-      if (stripeStep) stripeStep.style.display = stepName === 'stripe' ? 'flex' : 'none';
       if (statusBox) statusBox.style.display = stepName === 'status' ? 'block' : 'none';
       if (modalBody) modalBody.scrollTop = 0;
     };
@@ -1625,19 +1612,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const mapStripeErrorTr = (error) => {
       if (!error) return 'Ödeme işlemi tamamlanamadı. Lütfen tekrar dene.';
-      const code = error.decline_code || error.code || '';
       const dict = {
         card_declined: 'Kartın bankan tarafından onaylanmadı. Farklı bir kart deneyebilir veya bankanla iletişime geçebilirsin.',
+        generic_decline: 'Kartın bankan tarafından onaylanmadı. Farklı bir kart deneyebilir veya bankanla iletişime geçebilirsin.',
+        lost_card: 'Kartın bankan tarafından onaylanmadı. Farklı bir kart deneyebilir veya bankanla iletişime geçebilirsin.',
+        stolen_card: 'Kartın bankan tarafından onaylanmadı. Farklı bir kart deneyebilir veya bankanla iletişime geçebilirsin.',
+        fraudulent: 'Kartın bankan tarafından onaylanmadı. Farklı bir kart deneyebilir veya bankanla iletişime geçebilirsin.',
         insufficient_funds: 'Kart limitin veya bakiyen bu işlem için yeterli görünmüyor.',
         expired_card: 'Kartının son kullanma tarihi geçmiş görünüyor.',
         incorrect_cvc: 'Güvenlik kodu (CVC) hatalı. Lütfen kontrol edip tekrar dene.',
         incorrect_number: 'Kart numarası geçersiz görünüyor. Lütfen kontrol et.',
+        incomplete_number: 'Lütfen kart numaranı eksiksiz gir.',
+        incomplete_cvc: 'Lütfen kart güvenlik kodunu (CVC) eksiksiz gir.',
+        incomplete_expiry: 'Lütfen kart son kullanma tarihini eksiksiz gir.',
         authentication_required: 'Bankan 3D Secure doğrulaması talep ediyor. Lütfen doğrulamayı tamamlayıp tekrar dene.',
         payment_intent_authentication_failure: '3D Secure doğrulaması tamamlanamadı. Lütfen tekrar dene.',
         processing_error: 'Kart işlemi sırasında geçici bir hata oluştu. Lütfen birkaç saniye sonra tekrar dene.',
         do_not_honor: 'Bankan bu işlemi onaylamadı. Kartının internet ve yurt dışı/döviz işlemlerine açık olduğundan emin ol.',
       };
-      if (dict[code]) return dict[code];
+      if (error.decline_code && dict[error.decline_code]) return dict[error.decline_code];
+      if (error.code && dict[error.code]) return dict[error.code];
       if (error.message && typeof error.message === 'string') return error.message;
       return 'Ödeme tamamlanamadı. Lütfen kart bilgilerini kontrol edip tekrar dene.';
     };
@@ -1708,13 +1702,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.addEventListener('resize', syncVisualViewportHeight);
 
-    const fetchCheckoutConfig = async () => {
-      if (checkoutConfig && checkoutConfig.configured && checkoutConfig.publishableKey) {
+    const fetchCheckoutConfig = async ({ forceRefresh = false } = {}) => {
+      if (!forceRefresh && checkoutConfig && checkoutConfig.configured && checkoutConfig.publishableKey) {
         return checkoutConfig;
       }
       const res = await fetch(`${getApiBase()}/api/checkout/config`, {
         method: 'GET',
         headers: { 'Accept': 'application/json' },
+        cache: 'no-store',
       });
       if (!res.ok) {
         throw new Error('Ödeme yapılandırması alınamadı.');
@@ -1745,12 +1740,147 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const unmountPaymentElement = () => {
+      isElementReady = false;
       if (paymentElement) {
         try { paymentElement.unmount(); } catch {}
         paymentElement = null;
       }
       stripeElements = null;
       if (stripeElementContainer) stripeElementContainer.innerHTML = '';
+    };
+
+    const ensurePaymentElementMounted = async () => {
+      const plan = getSelectedPlan();
+      const planSpec = PLAN_COPY[plan];
+
+      if (!isFrontendGateEnabled()) {
+        unmountPaymentElement();
+        showGateNotice('Kayıt ve ödeme akışı şu an kapalı. Kısa süre içinde aktif edilecektir.');
+        return false;
+      }
+
+      if (stripeElements && paymentElement) {
+        hideGateNotice();
+        try {
+          stripeElements.update({
+            mode: planSpec.mode,
+            amount: planSpec.amount,
+            appearance: buildStripeAppearance(),
+          });
+        } catch {}
+        return true;
+      }
+
+      if (isMountingElement) return false;
+      isMountingElement = true;
+      hideGateNotice();
+      if (elementLoading) elementLoading.style.display = 'flex';
+
+      try {
+        const cfg = await fetchCheckoutConfig({ forceRefresh: true });
+        if (!cfg || cfg.publicCheckoutEnabled === false) {
+          unmountPaymentElement();
+          showGateNotice('Kayıt ve ödeme akışı şu an kapalı. Kısa süre içinde aktif edilecektir.');
+          return false;
+        }
+        if (!cfg.configured || !cfg.publishableKey) {
+          unmountPaymentElement();
+          showGateNotice('Ödeme altyapısı henüz aktif edilmedi. Lütfen daha sonra tekrar dene.');
+          return false;
+        }
+
+        const StripeFn = await waitForStripeJs();
+        if (!stripeInstance) {
+          stripeInstance = StripeFn(cfg.publishableKey, { locale: 'tr' });
+        }
+
+        unmountPaymentElement();
+        stripeElements = stripeInstance.elements({
+          mode: planSpec.mode,
+          amount: planSpec.amount,
+          currency: 'try',
+          paymentMethodTypes: ['card'],
+          locale: 'tr',
+          appearance: buildStripeAppearance(),
+        });
+
+        paymentElement = stripeElements.create('payment', {
+          layout: 'tabs',
+          wallets: {
+            applePay: 'never',
+            googlePay: 'never',
+            link: 'never',
+          },
+          fields: {
+            billingDetails: {
+              name: 'never',
+              email: 'never',
+            },
+          },
+        });
+
+        paymentElement.on('ready', () => {
+          isElementReady = true;
+          if (elementLoading) elementLoading.style.display = 'none';
+        });
+
+        paymentElement.on('loaderror', () => {
+          isElementReady = false;
+          if (elementLoading) elementLoading.style.display = 'none';
+          setFormError('Kart ödeme alanı yüklenemedi. Lütfen sayfayı yenileyip tekrar dene.');
+        });
+
+        paymentElement.on('change', () => {
+          if (
+            !isSubmittingCheckout &&
+            formErrorBox &&
+            formErrorBox.style.display !== 'none' &&
+            Date.now() - lastFormErrorAt > 1200
+          ) {
+            setFormError('');
+          }
+        });
+
+        paymentElement.mount('#stripePaymentElement');
+        return true;
+      } catch (err) {
+        if (elementLoading) elementLoading.style.display = 'none';
+        showGateNotice(err && err.message ? err.message : 'Güvenli ödeme alanı şu an yüklenemedi.');
+        return false;
+      } finally {
+        isMountingElement = false;
+      }
+    };
+
+    const syncPlanUi = () => {
+      const plan = getSelectedPlan();
+      const planSpec = PLAN_COPY[plan];
+      document.querySelectorAll('.checkout-plan-option').forEach(opt => {
+        const radio = opt.querySelector('input[type="radio"]');
+        opt.classList.toggle('is-selected', Boolean(radio && radio.checked));
+      });
+      if (installmentDisclosure) {
+        installmentDisclosure.style.display = plan === 'installment_3' ? 'block' : 'none';
+      }
+      if (plan !== 'installment_3' && installmentError) {
+        installmentError.style.display = 'none';
+      }
+      if (payBtnLabel && !isSubmittingCheckout) {
+        payBtnLabel.textContent = planSpec.payCta;
+      }
+      if (stripeElements) {
+        try {
+          stripeElements.update({
+            mode: planSpec.mode,
+            amount: planSpec.amount,
+          });
+        } catch {}
+      }
+      if (activeSession && activeSession.plan !== plan) {
+        activeSession = null;
+      }
+      // Invalidate previous idempotency key when plan changes
+      attemptIdempotencyKey = null;
     };
 
     const persistActiveSession = (sess) => {
@@ -1863,6 +1993,11 @@ document.addEventListener('DOMContentLoaded', () => {
       syncPlanUi();
       updateModalScrollLock();
 
+      if (!isPollingStatus && (!statusBox || statusBox.style.display === 'none')) {
+        showStep('details');
+        ensurePaymentElementMounted();
+      }
+
       if (detailsStep && detailsStep.style.display !== 'none' && firstNameInput) {
         setTimeout(() => firstNameInput.focus(), 120);
       }
@@ -1870,7 +2005,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const closeCheckout = (e) => {
       if (e) e.preventDefault();
-      if (isConfirmingPayment || isPollingStatus) return;
+      if (isSubmittingCheckout || isPollingStatus) return;
       checkoutModal.classList.remove('is-open');
       checkoutModal.setAttribute('aria-hidden', 'true');
       checkoutModal.style.removeProperty('--checkout-vvh');
@@ -1897,8 +2032,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!input) return;
       input.addEventListener('input', () => {
         input.classList.remove('has-error');
+        input.removeAttribute('aria-invalid');
         setFormError('');
         attemptIdempotencyKey = null;
+        if (input === emailInput && activeSession && activeSession.email !== input.value.trim().toLowerCase()) {
+          activeSession = null;
+        }
       });
     });
 
@@ -1922,11 +2061,16 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Step 1 submit -> Create server-side Stripe session & mount Payment Element
+    // Single-Step Hybrid Submit:
+    // 1) Validate customer + legal consents
+    // 2) Validate card fields via stripeElements.submit() BEFORE creating server intent
+    // 3) Create or reuse authoritative server PaymentIntent/Subscription (/api/checkout/create-session)
+    // 4) Confirm payment with 3DS support (stripe.confirmPayment)
+    // 5) Poll authoritative server status (/api/checkout/status)
     if (customerForm) {
       customerForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (isCreatingSession) return;
+        if (isSubmittingCheckout) return;
 
         setFormError('');
         const plan = getSelectedPlan();
@@ -1938,15 +2082,24 @@ document.addEventListener('DOMContentLoaded', () => {
         let firstInvalid = null;
 
         if (firstName.length < 2) {
-          if (firstNameInput) firstNameInput.classList.add('has-error');
+          if (firstNameInput) {
+            firstNameInput.classList.add('has-error');
+            firstNameInput.setAttribute('aria-invalid', 'true');
+          }
           firstInvalid = firstInvalid || firstNameInput;
         }
         if (lastName.length < 2) {
-          if (lastNameInput) lastNameInput.classList.add('has-error');
+          if (lastNameInput) {
+            lastNameInput.classList.add('has-error');
+            lastNameInput.setAttribute('aria-invalid', 'true');
+          }
           firstInvalid = firstInvalid || lastNameInput;
         }
         if (!email || !emailRegex.test(email)) {
-          if (emailInput) emailInput.classList.add('has-error');
+          if (emailInput) {
+            emailInput.classList.add('has-error');
+            emailInput.setAttribute('aria-invalid', 'true');
+          }
           firstInvalid = firstInvalid || emailInput;
         }
 
@@ -1971,24 +2124,33 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        isCreatingSession = true;
-        if (continueBtn) continueBtn.disabled = true;
-        if (continueBtnLabel) continueBtnLabel.textContent = 'Güvenli ödeme hazırlanıyor…';
+        if (!isFrontendGateEnabled()) {
+          setFormError('Kayıt ve ödeme akışı şu an kapalı. Kısa süre içinde aktif edilecektir.');
+          return;
+        }
+
+        if (!stripeInstance || !stripeElements || !isElementReady) {
+          const mounted = await ensurePaymentElementMounted();
+          if (!mounted || !stripeInstance || !stripeElements) {
+            setFormError('Kart ödeme alanı henüz hazır değil. Lütfen birkaç saniye bekleyip tekrar dene.');
+            return;
+          }
+          if (!isElementReady) {
+            setFormError('Kart ödeme alanı yükleniyor. Lütfen kart bilgilerini girip tekrar dene.');
+            return;
+          }
+        }
+
+        isSubmittingCheckout = true;
+        if (payBtn) payBtn.disabled = true;
+        if (payBtnLabel) payBtnLabel.textContent = 'Ödeme işleniyor…';
 
         try {
-          const frontendGateEnabled =
-            checkoutModal.getAttribute('data-public-checkout-enabled') === 'true' ||
-            window.EVDEKI_SES_CHECKOUT_ENABLED === true;
-          if (!frontendGateEnabled) {
-            throw new Error('Kayıt ve ödeme akışı şu an kapalı. Kısa süre içinde aktif edilecektir.');
-          }
-
-          const cfg = await fetchCheckoutConfig();
-          if (!cfg || cfg.publicCheckoutEnabled === false) {
-            throw new Error('Kayıt ve ödeme akışı şu an kapalı. Kısa süre içinde aktif edilecektir.');
-          }
-          if (!cfg.configured || !cfg.publishableKey) {
-            throw new Error('Ödeme altyapısı canlı anahtarları henüz aktif edilmedi. Lütfen daha sonra tekrar dene.');
+          // Validate Stripe card fields BEFORE creating any server-side session
+          const { error: submitError } = await stripeElements.submit();
+          if (submitError) {
+            setFormError(mapStripeErrorTr(submitError));
+            return;
           }
 
           if (!attemptIdempotencyKey) {
@@ -2032,89 +2194,6 @@ document.addEventListener('DOMContentLoaded', () => {
           };
           persistActiveSession(activeSession);
 
-          // Switch UI to Stripe Payment Element step
-          if (selectedPlanLabel) selectedPlanLabel.textContent = PLAN_COPY[plan].label;
-          if (selectedCustomerMeta) selectedCustomerMeta.textContent = `${firstName} ${lastName} · ${email}`;
-          if (payBtnLabel) payBtnLabel.textContent = PLAN_COPY[plan].payCta;
-          if (payBtn) payBtn.disabled = true;
-          if (elementLoading) elementLoading.style.display = 'flex';
-          setPaymentError('');
-          showStep('stripe');
-
-          const StripeFn = await waitForStripeJs();
-          if (!stripeInstance) {
-            stripeInstance = StripeFn(cfg.publishableKey, { locale: 'tr' });
-          }
-
-          unmountPaymentElement();
-          stripeElements = stripeInstance.elements({
-            clientSecret: activeSession.clientSecret,
-            locale: 'tr',
-            appearance: buildStripeAppearance(),
-          });
-
-          paymentElement = stripeElements.create('payment', {
-            layout: 'tabs',
-            wallets: {
-              applePay: 'never',
-              googlePay: 'never',
-            },
-            defaultValues: {
-              billingDetails: {
-                name: `${firstName} ${lastName}`.trim(),
-                email,
-              },
-            },
-          });
-
-          paymentElement.on('ready', () => {
-            if (elementLoading) elementLoading.style.display = 'none';
-            if (payBtn) payBtn.disabled = false;
-          });
-
-          paymentElement.on('loaderror', () => {
-            if (elementLoading) elementLoading.style.display = 'none';
-            setPaymentError('Kart ödeme alanı yüklenemedi. Lütfen sayfayı yenileyip tekrar dene.');
-          });
-
-          paymentElement.mount('#stripePaymentElement');
-        } catch (err) {
-          setFormError(err && err.message ? err.message : 'Ödeme oturumu başlatılamadı. Lütfen tekrar dene.');
-          showStep('details');
-        } finally {
-          isCreatingSession = false;
-          if (continueBtn) continueBtn.disabled = false;
-          syncPlanUi();
-        }
-      });
-    }
-
-    // Back to Step 1 (Edit customer info / plan)
-    if (editDetailsBtn) {
-      editDetailsBtn.addEventListener('click', () => {
-        if (isConfirmingPayment) return;
-        unmountPaymentElement();
-        setPaymentError('');
-        attemptIdempotencyKey = null;
-        showStep('details');
-      });
-    }
-
-    // Step 2 submit -> Confirm payment via Stripe Payment Element (supports 3DS)
-    if (paymentForm) {
-      paymentForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (isConfirmingPayment || !stripeInstance || !stripeElements || !activeSession) return;
-
-        isConfirmingPayment = true;
-        setPaymentError('');
-        if (payBtn) payBtn.disabled = true;
-        if (editDetailsBtn) editDetailsBtn.disabled = true;
-        if (payBtnLabel) payBtnLabel.textContent = 'Ödeme işleniyor…';
-
-        try {
-          persistActiveSession(activeSession);
-
           // Clean return_url with ONLY opaque order_id (NEVER customer PII in query params)
           const returnUrl = new URL(window.location.href);
           returnUrl.search = '';
@@ -2122,14 +2201,15 @@ document.addEventListener('DOMContentLoaded', () => {
           returnUrl.searchParams.set('checkout_return', '1');
           returnUrl.searchParams.set('order_id', activeSession.orderId);
 
-          const { error, paymentIntent } = await stripeInstance.confirmPayment({
+          const { error } = await stripeInstance.confirmPayment({
             elements: stripeElements,
+            clientSecret: activeSession.clientSecret,
             confirmParams: {
               return_url: returnUrl.toString(),
               payment_method_data: {
                 billing_details: {
-                  name: `${activeSession.firstName} ${activeSession.lastName}`.trim(),
-                  email: activeSession.email,
+                  name: `${firstName} ${lastName}`.trim(),
+                  email,
                 },
               },
             },
@@ -2137,25 +2217,20 @@ document.addEventListener('DOMContentLoaded', () => {
           });
 
           if (error) {
-            setPaymentError(mapStripeErrorTr(error));
+            setFormError(mapStripeErrorTr(error));
             return;
           }
 
           // NEVER display confirmed success from client-side response alone.
           // Always verify authoritative payment & schedule state via backend status endpoint.
-          if (paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')) {
-            await pollServerOrderStatus(activeSession.orderId, activeSession.statusToken);
-          } else {
-            await pollServerOrderStatus(activeSession.orderId, activeSession.statusToken);
-          }
+          await pollServerOrderStatus(activeSession.orderId, activeSession.statusToken);
         } catch (err) {
-          setPaymentError(err && err.message ? err.message : 'Ödeme onaylanırken bir hata oluştu. Lütfen tekrar dene.');
+          setFormError(err && err.message ? err.message : 'Ödeme onaylanırken bir hata oluştu. Lütfen tekrar dene.');
         } finally {
-          isConfirmingPayment = false;
+          isSubmittingCheckout = false;
           if (payBtn) payBtn.disabled = false;
-          if (editDetailsBtn) editDetailsBtn.disabled = false;
-          if (payBtnLabel && activeSession) {
-            payBtnLabel.textContent = PLAN_COPY[activeSession.plan].payCta;
+          if (payBtnLabel) {
+            payBtnLabel.textContent = PLAN_COPY[getSelectedPlan()].payCta;
           }
         }
       });
@@ -2174,14 +2249,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Retry after failed payment
     if (retryPaymentBtn) {
       retryPaymentBtn.addEventListener('click', () => {
-        setPaymentError('');
+        setFormError('');
         clearPersistedIdempotencyKey();
-        if (paymentElement && activeSession) {
-          showStep('stripe');
-        } else {
-          unmountPaymentElement();
-          showStep('details');
-        }
+        activeSession = null;
+        showStep('details');
+        ensurePaymentElementMounted();
       });
     }
 

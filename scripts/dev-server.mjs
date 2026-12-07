@@ -157,9 +157,34 @@ function createLocalD1(sqlitePath, sqlFiles) {
   return { db, tables, sqlitePath };
 }
 
-function buildLocalEnv(db) {
+function createLocalKvStore() {
+  const store = new Map();
+  return {
+    async get(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    async put(key, val) {
+      store.set(key, String(val));
+    },
+    async delete(key) {
+      store.delete(key);
+    },
+    async list({ prefix = "" } = {}) {
+      const keys = [];
+      for (const k of store.keys()) {
+        if (!prefix || k.startsWith(prefix)) keys.push({ name: k });
+      }
+      return { keys, list_complete: true };
+    },
+  };
+}
+
+function buildLocalEnv(db, appConfigKv) {
   const wranglerVars = parseWranglerVars(path.join(COGNILINK_DIR, "wrangler.toml"));
-  const devVars = parseDotEnvFile(path.join(COGNILINK_DIR, ".dev.vars"));
+  const devVarsFile = process.env.DEV_VARS_FILE
+    ? path.resolve(COGNILINK_DIR, process.env.DEV_VARS_FILE)
+    : path.join(COGNILINK_DIR, ".dev.vars");
+  const devVars = parseDotEnvFile(devVarsFile);
 
   // Allow explicit shell env overrides for known keys without leaking unrelated host env
   const allowedOverrideKeys = [
@@ -191,6 +216,7 @@ function buildLocalEnv(db) {
     ...shellOverrides,
     ENV_NAME: "local-dev",
     DB: db,
+    APP_CONFIG: appConfigKv,
   };
 }
 
@@ -346,6 +372,32 @@ function serveStaticFile(req, res, pathname) {
 
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || "application/octet-stream";
+
+  // Local isolated E2E testing only: enable checkout UI in memory without mutating index.html on disk
+  if (
+    process.env.LOCAL_ENABLE_CHECKOUT_UI === "true" &&
+    (relPath === "/index.html" || filePath.endsWith("/index.html"))
+  ) {
+    const rawHtml = fs.readFileSync(filePath, "utf8").replace(
+      'data-public-checkout-enabled="false"',
+      'data-public-checkout-enabled="true"'
+    );
+    const buf = Buffer.from(rawHtml, "utf8");
+    res.writeHead(200, {
+      "Content-Type": contentType,
+      "Content-Length": buf.byteLength,
+      "Cache-Control": "no-cache, no-store, must-revalidate",
+      "Pragma": "no-cache",
+      "Expires": "0",
+    });
+    if ((req.method || "GET").toUpperCase() === "HEAD") {
+      res.end();
+      return;
+    }
+    res.end(buf);
+    return;
+  }
+
   const stat = fs.statSync(filePath);
 
   res.writeHead(200, {
@@ -383,13 +435,16 @@ if (!fs.existsSync(COGNILINK_DIR)) {
   process.exit(1);
 }
 
-const localD1Path = path.join(COGNILINK_DIR, ".wrangler/state/v3/d1/evdeki-ses-local.sqlite");
+const localD1Path = process.env.LOCAL_D1_PATH
+  ? path.resolve(COGNILINK_DIR, process.env.LOCAL_D1_PATH)
+  : path.join(COGNILINK_DIR, ".wrangler/state/v3/d1/evdeki-ses-local.sqlite");
 const { db, tables } = createLocalD1(localD1Path, [
   path.join(COGNILINK_DIR, "schema.sql"),
   path.join(COGNILINK_DIR, "migrations/001_evdeki_ses_payments.sql"),
 ]);
 
-const env = buildLocalEnv(db);
+const localAppConfigKv = createLocalKvStore();
+const env = buildLocalEnv(db, localAppConfigKv);
 
 const server = http.createServer(async (req, res) => {
   const hostHeader = req.headers.host || `localhost:${PORT}`;

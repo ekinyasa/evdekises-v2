@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Plus+Jakarta+Sans:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=20261207_001" />
+  <link rel="stylesheet" href="styles.css?v=20261208_001" />
 </head>
 <body>
 
@@ -2089,7 +2089,7 @@
             </div>
           </div>
 
-          <!-- Adım 1: Ödeme Seçeneği & Katılımcı Bilgileri -->
+          <!-- Tek Adımlı Hibrit Checkout: Ödeme Seçeneği, Katılımcı & Kart Bilgileri -->
           <div id="checkoutDetailsStep">
             <div class="checkout-plan-selector">
               <span class="checkout-section-label">Ödeme Seçeneği:</span>
@@ -2135,22 +2135,35 @@
               <div id="checkoutInstallmentError" class="checkout-field-error" style="display: none;">Devam etmek için 3 ödemeli plan koşullarını onaylaman gerekiyor.</div>
             </div>
 
-            <!-- Müşteri Bilgileri Formu -->
+            <!-- Tek Adımlı Katılımcı & Ödeme Formu -->
             <form id="checkoutCustomerForm" class="checkout-form" novalidate>
               <div class="checkout-field-row">
                 <div class="checkout-field">
                   <label for="checkoutFirstName" class="checkout-label">Ad *</label>
-                  <input type="text" id="checkoutFirstName" name="firstName" class="checkout-input" autocomplete="given-name" placeholder="Adınız" required>
+                  <input type="text" id="checkoutFirstName" name="firstName" class="checkout-input" autocomplete="given-name" enterkeyhint="next" placeholder="Adınız" required>
                 </div>
                 <div class="checkout-field">
                   <label for="checkoutLastName" class="checkout-label">Soyad *</label>
-                  <input type="text" id="checkoutLastName" name="lastName" class="checkout-input" autocomplete="family-name" placeholder="Soyadınız" required>
+                  <input type="text" id="checkoutLastName" name="lastName" class="checkout-input" autocomplete="family-name" enterkeyhint="next" placeholder="Soyadınız" required>
                 </div>
               </div>
 
               <div class="checkout-field">
                 <label for="checkoutEmail" class="checkout-label">E-posta Adresi *</label>
-                <input type="email" id="checkoutEmail" name="email" class="checkout-input" autocomplete="email" inputmode="email" placeholder="ornek@alanadi.com" required>
+                <input type="email" id="checkoutEmail" name="email" class="checkout-input" autocomplete="email" inputmode="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="ornek@alanadi.com" required>
+              </div>
+
+              <!-- Doğrudan Gömülü Stripe Payment Element (Deferred Intent) -->
+              <div class="checkout-payment-section">
+                <span class="checkout-section-label">Kart Bilgileri *</span>
+                <div class="checkout-payment-element-wrap">
+                  <div id="checkoutElementLoading" class="checkout-element-loading">
+                    <span class="checkout-spinner" aria-hidden="true"></span>
+                    <span>Güvenli ödeme alanı hazırlanıyor…</span>
+                  </div>
+                  <div id="checkoutGateNotice" class="checkout-gate-notice" style="display: none;"></div>
+                  <div id="stripePaymentElement"></div>
+                </div>
               </div>
 
               <!-- Zorunlu Sözleşme Kabulü -->
@@ -2182,42 +2195,10 @@
                 Kişisel verilerinin nasıl işlendiğini <a href="legal/gizlilik.html" data-legal="gizlilik" class="checkout-legal-link">Gizlilik Bildirimi</a>’nde bulabilirsin. Programa ilişkin gerekli bilgilendirme e-postaları, pazarlama izninden bağımsızdır. <button type="button" class="checkout-cookie-pref-link" data-open-cookies="true">Çerez Tercihleri</button>
               </p>
 
-              <div id="checkoutFormError" class="checkout-alert-error" role="alert" style="display: none;"></div>
+              <div id="checkoutFormError" class="checkout-alert-error" role="alert" aria-live="polite" style="display: none;"></div>
 
               <div class="checkout-actions">
-                <button type="submit" class="btn-checkout-submit" id="checkoutContinueBtn">
-                  <span id="checkoutContinueBtnLabel">Kart Bilgilerine Geç · 15.500 TL</span>
-                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 12L12 4M12 4H6M12 4V10"/>
-                  </svg>
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- Adım 2: Stripe Payment Element -->
-          <div id="checkoutStripeStep" class="checkout-stripe-step" style="display: none;">
-            <div class="checkout-selected-bar">
-              <div class="checkout-selected-info">
-                <span class="checkout-selected-label" id="checkoutSelectedPlanLabel">Peşin ödeme · 15.500 TL — Tek ödeme</span>
-                <span class="checkout-selected-customer" id="checkoutSelectedCustomerMeta"></span>
-              </div>
-              <button type="button" class="checkout-edit-btn" id="checkoutEditDetailsBtn">Düzenle</button>
-            </div>
-
-            <form id="checkoutPaymentForm" class="checkout-form" novalidate>
-              <div class="checkout-payment-element-wrap">
-                <div id="checkoutElementLoading" class="checkout-element-loading">
-                  <span class="checkout-spinner" aria-hidden="true"></span>
-                  <span>Güvenli ödeme alanı hazırlanıyor…</span>
-                </div>
-                <div id="stripePaymentElement"></div>
-              </div>
-
-              <div id="checkoutPaymentError" class="checkout-alert-error" role="alert" style="display: none;"></div>
-
-              <div class="checkout-actions">
-                <button type="submit" class="btn-checkout-submit" id="checkoutPayBtn" disabled>
+                <button type="submit" class="btn-checkout-submit" id="checkoutPayBtn">
                   <span id="checkoutPayBtnLabel">Ödemeyi Onayla · 15.500 TL</span>
                   <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 12L12 4M12 4H6M12 4V10"/>
@@ -2564,7 +2545,7 @@
   <!-- Scripts -->
   <script src="https://js.stripe.com/v3/" async></script>
   <script src="testimonials-data.js"></script>
-  <script src="main.js?v=20261207_001"></script>
+  <script src="main.js?v=20261208_001"></script>
   <script>
     // Precision Viewport Slice Preview Mode for QA Screenshots
     const params = new URLSearchParams(window.location.search);
