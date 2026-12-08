@@ -2173,7 +2173,7 @@ document.addEventListener('DOMContentLoaded', () => {
               marketingConsent: Boolean(agreeMarketing && agreeMarketing.checked),
               marketingConsentTextVersion:
                 agreeMarketing && agreeMarketing.checked
-                  ? (agreeMarketing.getAttribute('data-consent-version') || 'eds_mkt_v1_2026_12_08')
+                  ? (agreeMarketing.getAttribute('data-consent-version') || 'eds_mkt_v2_2026_12_08')
                   : null,
               idempotencyKey: attemptIdempotencyKey,
             }),
