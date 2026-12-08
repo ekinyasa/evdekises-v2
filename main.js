@@ -2171,6 +2171,10 @@ document.addEventListener('DOMContentLoaded', () => {
               termsAccepted: true,
               installmentConsentAccepted: plan === 'installment_3',
               marketingConsent: Boolean(agreeMarketing && agreeMarketing.checked),
+              marketingConsentTextVersion:
+                agreeMarketing && agreeMarketing.checked
+                  ? (agreeMarketing.getAttribute('data-consent-version') || 'eds_mkt_v1_2026_12_08')
+                  : null,
               idempotencyKey: attemptIdempotencyKey,
             }),
           });

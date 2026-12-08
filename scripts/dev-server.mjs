@@ -101,7 +101,15 @@ function createLocalD1(sqlitePath, sqlFiles) {
   for (const file of sqlFiles) {
     if (fs.existsSync(file)) {
       const sql = fs.readFileSync(file, "utf8");
-      sqlite.exec(sql);
+      for (const stmt of sql.split(";").map(s => s.trim()).filter(Boolean)) {
+        try {
+          sqlite.exec(stmt + ";");
+        } catch (err) {
+          if (!/duplicate column name/i.test(String(err?.message || err))) {
+            throw err;
+          }
+        }
+      }
     }
   }
 
@@ -441,6 +449,7 @@ const localD1Path = process.env.LOCAL_D1_PATH
 const { db, tables } = createLocalD1(localD1Path, [
   path.join(COGNILINK_DIR, "schema.sql"),
   path.join(COGNILINK_DIR, "migrations/001_evdeki_ses_payments.sql"),
+  path.join(COGNILINK_DIR, "migrations/002_marketing_consent_audit.sql"),
 ]);
 
 const localAppConfigKv = createLocalKvStore();
