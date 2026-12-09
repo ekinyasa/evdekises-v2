@@ -1455,6 +1455,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const elementLoading = document.getElementById('checkoutElementLoading');
     const gateNotice = document.getElementById('checkoutGateNotice');
     const stripeElementContainer = document.getElementById('stripePaymentElement');
+    const installmentMandateNote = document.getElementById('checkoutInstallmentMandateNote');
     const payBtn = document.getElementById('checkoutPayBtn');
     const payBtnLabel = document.getElementById('checkoutPayBtnLabel');
 
@@ -1812,6 +1813,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         paymentElement = stripeElements.create('payment', {
           layout: 'tabs',
+          terms: {
+            // Suppress Stripe's generic indefinite-subscription wording ("iptal edene kadar")
+            // and present our explicit merchant-provided finite 3-payment disclosure + checkbox.
+            card: 'never',
+          },
           wallets: {
             applePay: 'never',
             googlePay: 'never',
@@ -1867,6 +1873,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       if (installmentDisclosure) {
         installmentDisclosure.style.display = plan === 'installment_3' ? 'block' : 'none';
+      }
+      if (installmentMandateNote) {
+        installmentMandateNote.style.display = plan === 'installment_3' ? 'block' : 'none';
       }
       if (plan !== 'installment_3' && installmentError) {
         installmentError.style.display = 'none';
