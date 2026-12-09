@@ -2232,6 +2232,10 @@ document.addEventListener('DOMContentLoaded', () => {
               email,
               termsAccepted: true,
               installmentConsentAccepted: plan === 'installment_3',
+              installmentMandateVersion:
+                plan === 'installment_3'
+                  ? ((installmentMandateNote && installmentMandateNote.getAttribute('data-mandate-version')) || 'eds_inst3_v1_2026_12_09')
+                  : null,
               marketingConsent: Boolean(agreeMarketing && agreeMarketing.checked),
               marketingConsentTextVersion:
                 agreeMarketing && agreeMarketing.checked
