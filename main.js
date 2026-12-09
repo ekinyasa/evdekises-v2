@@ -1463,9 +1463,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const stateSuccess = document.getElementById('checkoutStateSuccess');
     const statePending = document.getElementById('checkoutStatePending');
     const stateFailed = document.getElementById('checkoutStateFailed');
+    const processingTitle = document.getElementById('checkoutProcessingTitle');
     const processingText = document.getElementById('checkoutProcessingText');
+    const processingRef = document.getElementById('checkoutProcessingRef');
+    const successTitle = document.getElementById('checkoutSuccessTitle');
     const successText = document.getElementById('checkoutSuccessText');
+    const successRef = document.getElementById('checkoutSuccessRef');
+    const pendingTitle = document.getElementById('checkoutPendingTitle');
+    const pendingText = document.getElementById('checkoutPendingText');
     const pendingRef = document.getElementById('checkoutPendingRef');
+    const failedTitle = document.getElementById('checkoutFailedTitle');
     const failedText = document.getElementById('checkoutFailedText');
     const recheckStatusBtn = document.getElementById('checkoutRecheckStatusBtn');
     const retryPaymentBtn = document.getElementById('checkoutRetryPaymentBtn');
@@ -1907,6 +1914,8 @@ document.addEventListener('DOMContentLoaded', () => {
             orderId: sess.orderId,
             statusToken: sess.statusToken,
             plan: sess.plan,
+            paymentSubmitted: Boolean(sess.paymentSubmitted),
+            savedAt: sess.savedAt || Date.now(),
           }));
         }
       } catch {}
@@ -1939,12 +1948,24 @@ document.addEventListener('DOMContentLoaded', () => {
       return data;
     };
 
-    const pollServerOrderStatus = async (orderId, statusToken, { maxAttempts = 14, intervalMs = 1500 } = {}) => {
+    const pollServerOrderStatus = async (
+      orderId,
+      statusToken,
+      {
+        maxAttempts = 14,
+        intervalMs = 1500,
+        processingHeading = 'Ödemen doğrulanıyor',
+        processingMessage = 'Ödeme onayın sunucu tarafında doğrulanıyor. Lütfen pencereyi kapatmadan birkaç saniye bekle.',
+      } = {}
+    ) => {
       if (isPollingStatus) return;
       isPollingStatus = true;
       showResultState('processing');
-      if (processingText) {
-        processingText.textContent = 'Ödeme onayın sunucu tarafında doğrulanıyor. Lütfen pencereyi kapatmadan birkaç saniye bekle.';
+      if (processingTitle) processingTitle.textContent = processingHeading;
+      if (processingText) processingText.textContent = processingMessage;
+      if (processingRef) {
+        processingRef.textContent = `Sipariş Referansı: ${orderId}`;
+        processingRef.style.display = 'block';
       }
 
       try {
@@ -1960,16 +1981,25 @@ document.addEventListener('DOMContentLoaded', () => {
             if (st.registrationConfirmed === true) {
               persistActiveSession(null);
               clearPersistedIdempotencyKey();
+              if (successTitle) {
+                successTitle.textContent = 'Ödemen doğrulandı, kaydın alındı.';
+              }
               if (successText) {
                 successText.textContent = st.plan === 'installment_3'
-                  ? 'İlk ödemen (5.400 TL) ve 3 ödemeli planın doğrulandı; Evdeki Ses kaydın oluşturuldu. Program bilgilendirme detayları e-posta adresine iletilecektir.'
-                  : 'Peşin ödemen (15.500 TL) doğrulandı ve Evdeki Ses kaydın oluşturuldu. Program bilgilendirme detayları e-posta adresine iletilecektir.';
+                  ? '5.400 TL tutarındaki ilk ödemen ve 3 ödemeli planın (toplam 16.200 TL) doğrulandı; Evdeki Ses kaydın alındı. Kalan 2 ödeme takip eden fatura aylarında otomatik tahsil edilir ve 3. ödemeden sonra plan otomatik sona erer. Üyelik alanı aktivasyonun ve giriş bilgilerin kontrol sonrasında e-posta adresine ayrıca iletilecektir.'
+                  : '15.500 TL peşin ödemen doğrulandı ve Evdeki Ses kaydın alındı. Üyelik alanı aktivasyonun ve giriş bilgilerin kontrol sonrasında e-posta adresine ayrıca iletilecektir.';
+              }
+              if (successRef) {
+                successRef.textContent = `Sipariş Referansı: ${orderId}`;
+                successRef.style.display = 'block';
               }
               showResultState('success');
               return;
             }
 
             if (st.status === 'failed' || st.status === 'canceled') {
+              persistActiveSession(null);
+              if (failedTitle) failedTitle.textContent = 'Ödeme tamamlanamadı';
               if (failedText) {
                 failedText.textContent = st.failureMessage || 'Kart ödemen onaylanmadı. Farklı bir kartla veya kart bilgilerini kontrol ederek yeniden deneyebilirsin.';
               }
@@ -1983,10 +2013,15 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
-        // Still not confirmed within polling window — NEVER claim success
+        // Still not confirmed within polling window — NEVER claim success or imply a second payment
+        if (pendingTitle) pendingTitle.textContent = 'Ödeme durumu kontrol bekliyor';
+        if (pendingText) {
+          pendingText.innerHTML = 'Ödemen işleniyor olabilir. Mükerrer çekim oluşmaması için tekrar ödeme yapmadan önce durumu yeniden kontrol et veya sipariş referansınla <a href="mailto:destek@niluferormanli.com">destek@niluferormanli.com</a> adresinden bize ulaş.';
+        }
         if (pendingRef) {
           pendingRef.textContent = `Sipariş Referansı: ${orderId}`;
         }
+        if (recheckStatusBtn) recheckStatusBtn.style.display = '';
         showResultState('pending');
       } finally {
         isPollingStatus = false;
@@ -2261,6 +2296,8 @@ document.addEventListener('DOMContentLoaded', () => {
             firstName,
             lastName,
             email,
+            paymentSubmitted: true,
+            savedAt: Date.now(),
           };
           persistActiveSession(activeSession);
 
@@ -2287,6 +2324,9 @@ document.addEventListener('DOMContentLoaded', () => {
           });
 
           if (error) {
+            // Stripe returned an explicit rejection/cancel — safe to retry with same order
+            activeSession.paymentSubmitted = false;
+            persistActiveSession(activeSession);
             setFormError(mapStripeErrorTr(error));
             return;
           }
@@ -2295,7 +2335,18 @@ document.addEventListener('DOMContentLoaded', () => {
           // Always verify authoritative payment & schedule state via backend status endpoint.
           await pollServerOrderStatus(activeSession.orderId, activeSession.statusToken);
         } catch (err) {
-          setFormError(err && err.message ? err.message : 'Ödeme onaylanırken bir hata oluştu. Lütfen tekrar dene.');
+          // If an order session was already created & submitted, NEVER ask the user to pay blindly;
+          // verify authoritative status first so a network drop cannot cause duplicate charges.
+          if (activeSession && activeSession.orderId && activeSession.statusToken && activeSession.paymentSubmitted) {
+            await pollServerOrderStatus(activeSession.orderId, activeSession.statusToken, {
+              maxAttempts: 6,
+              intervalMs: 1500,
+              processingHeading: 'Bağlantı kesildi, durum kontrol ediliyor',
+              processingMessage: 'Bağlantı kesintisi nedeniyle işlemin sonucu sunucudan doğrulanıyor. Mükerrer çekim oluşmaması için lütfen bekle.',
+            });
+          } else {
+            setFormError(err && err.message ? err.message : 'Ödeme onaylanırken bir hata oluştu. Lütfen tekrar dene.');
+          }
         } finally {
           isSubmittingCheckout = false;
           if (payBtn) payBtn.disabled = false;
@@ -2309,6 +2360,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Re-check pending payment status manually
     if (recheckStatusBtn) {
       recheckStatusBtn.addEventListener('click', () => {
+        if (window.EVDEKI_SES_PREVIEW_ONLY === true) {
+          if (pendingText) {
+            pendingText.textContent = 'Önizleme simülasyonu: Gerçek üretimde bu düğme mevcut sipariş referansı üzerinden sunucu durumunu yeniden sorgular ve yeni ödeme başlatmaz.';
+          }
+          return;
+        }
         const sess = activeSession || readPersistedSession();
         if (sess && sess.orderId && sess.statusToken) {
           pollServerOrderStatus(sess.orderId, sess.statusToken, { maxAttempts: 8, intervalMs: 1500 });
@@ -2316,10 +2373,17 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Retry after failed payment
+    // Retry after authoritatively failed/canceled payment
     if (retryPaymentBtn) {
       retryPaymentBtn.addEventListener('click', () => {
         setFormError('');
+        if (window.EVDEKI_SES_PREVIEW_ONLY === true) {
+          clearPreviewScenarioBanner();
+          showStep('details');
+          ensurePaymentElementMounted();
+          return;
+        }
+        persistActiveSession(null);
         clearPersistedIdempotencyKey();
         activeSession = null;
         showStep('details');
@@ -2327,31 +2391,263 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Handle 3D Secure full-page redirect return cleanly on page load
+    // Handle 3D Secure redirect return AND interrupted-session page refresh recovery
     const handle3dsRedirectReturn = () => {
       try {
         const params = new URLSearchParams(window.location.search);
-        if (params.get('checkout_return') !== '1') return;
-
+        const is3dsReturn = params.get('checkout_return') === '1';
         const returnedOrderId = params.get('order_id');
         const saved = readPersistedSession();
 
-        // Remove checkout return query params from URL cleanly
-        const cleanUrl = new URL(window.location.href);
-        cleanUrl.searchParams.delete('checkout_return');
-        cleanUrl.searchParams.delete('order_id');
-        cleanUrl.searchParams.delete('payment_intent');
-        cleanUrl.searchParams.delete('payment_intent_client_secret');
-        cleanUrl.searchParams.delete('redirect_status');
-        window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        if (is3dsReturn) {
+          // Remove checkout return query params from URL cleanly
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('checkout_return');
+          cleanUrl.searchParams.delete('order_id');
+          cleanUrl.searchParams.delete('payment_intent');
+          cleanUrl.searchParams.delete('payment_intent_client_secret');
+          cleanUrl.searchParams.delete('redirect_status');
+          window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
 
-        if (saved && saved.orderId && saved.statusToken && (!returnedOrderId || returnedOrderId === saved.orderId)) {
+          if (saved && saved.orderId && saved.statusToken && (!returnedOrderId || returnedOrderId === saved.orderId)) {
+            activeSession = saved;
+            openCheckout();
+            pollServerOrderStatus(saved.orderId, saved.statusToken, {
+              processingHeading: '3D Secure dönüşü doğrulanıyor',
+              processingMessage: 'Banka doğrulama dönüşün alındı. Ödeme sonucun sunucu tarafından kesinleştiriliyor; lütfen bekle.',
+            });
+            return;
+          }
+
+          if (returnedOrderId) {
+            openCheckout();
+            if (pendingTitle) pendingTitle.textContent = '3D Secure dönüşü kontrol bekliyor';
+            if (pendingText) {
+              pendingText.innerHTML = '3D Secure doğrulamasından döndün ancak bu tarayıcı sekmesinde önceki oturum bilgisi bulunamadı. Mükerrer çekim oluşmaması için tekrar ödeme yapma; sipariş referansınla <a href="mailto:destek@niluferormanli.com">destek@niluferormanli.com</a> adresinden ödeme durumunu teyit et.';
+            }
+            if (pendingRef) pendingRef.textContent = `Sipariş Referansı: ${returnedOrderId}`;
+            if (recheckStatusBtn) recheckStatusBtn.style.display = 'none';
+            showResultState('pending');
+            return;
+          }
+        }
+
+        // Plain page refresh while a submitted payment session is still pending (< 30 min)
+        if (
+          saved &&
+          saved.paymentSubmitted === true &&
+          saved.orderId &&
+          saved.statusToken &&
+          (!saved.savedAt || Date.now() - Number(saved.savedAt) < 30 * 60 * 1000)
+        ) {
           activeSession = saved;
           openCheckout();
-          pollServerOrderStatus(saved.orderId, saved.statusToken);
+          pollServerOrderStatus(saved.orderId, saved.statusToken, {
+            processingHeading: 'Önceki oturum kontrol ediliyor',
+            processingMessage: 'Önceki ödeme oturumun bulundu. Mükerrer çekimi önlemek için mevcut işlemin durumu sunucudan doğrulanıyor; lütfen bekle.',
+          });
         }
       } catch {}
     };
+
+    // Admin-only Customer Experience Preview Scenario Controller
+    // Active STRICTLY when window.EVDEKI_SES_PREVIEW_ONLY === true (injected only on authenticated admin preview).
+    let previewScenarioTag = null;
+    const clearPreviewScenarioBanner = () => {
+      if (previewScenarioTag && previewScenarioTag.parentNode) {
+        previewScenarioTag.parentNode.removeChild(previewScenarioTag);
+      }
+      previewScenarioTag = null;
+    };
+    const setPreviewScenarioBanner = (label) => {
+      clearPreviewScenarioBanner();
+      if (!modalBody || !label) return;
+      const el = document.createElement('div');
+      el.id = 'checkoutPreviewScenarioBadge';
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'margin:0 0 14px;padding:8px 12px;border-radius:8px;border:1px dashed rgba(226,132,74,0.65);background:rgba(226,132,74,0.12);font-size:12px;line-height:1.45;font-weight:600;';
+      el.textContent = `SİMÜLE ÖNİZLEME (Gerçek ödeme/işlem yapılmaz): ${label}`;
+      modalBody.insertBefore(el, modalBody.firstChild);
+      previewScenarioTag = el;
+    };
+
+    if (window.EVDEKI_SES_PREVIEW_ONLY === true) {
+      const SAMPLE_REF = 'ÖNİZLEME-EDS-2026-0001';
+      const setPlanSelection = (planVal) => {
+        const target = checkoutModal.querySelector(`input[name="checkoutPlan"][value="${planVal}"]`);
+        if (target) {
+          target.checked = true;
+          syncPlanUi();
+        }
+      };
+
+      window.__EVDEKI_SES_PREVIEW_API = {
+        applyScenario(scenarioId) {
+          isSubmittingCheckout = false;
+          isPollingStatus = false;
+          setFormError('');
+          hideGateNotice();
+          if (recheckStatusBtn) recheckStatusBtn.style.display = '';
+          if (processingRef) processingRef.style.display = 'none';
+          if (successRef) successRef.style.display = 'none';
+
+          if (!checkoutModal.classList.contains('is-open')) {
+            openCheckout();
+          }
+
+          if (!scenarioId || scenarioId === 'live_form') {
+            clearPreviewScenarioBanner();
+            showStep('details');
+            setPlanSelection('full');
+            ensurePaymentElementMounted();
+            return { ok: true, scenario: 'live_form', simulated: false };
+          }
+
+          switch (scenarioId) {
+            case 'processing':
+              setPreviewScenarioBanner('Ödeme İşleniyor');
+              if (processingTitle) processingTitle.textContent = 'Ödemen doğrulanıyor';
+              if (processingText) processingText.textContent = 'Ödeme onayın sunucu tarafında doğrulanıyor. Lütfen pencereyi kapatmadan birkaç saniye bekle.';
+              if (processingRef) {
+                processingRef.textContent = `Sipariş Referansı: ${SAMPLE_REF}`;
+                processingRef.style.display = 'block';
+              }
+              showResultState('processing');
+              break;
+
+            case 'threeds_transition':
+              setPreviewScenarioBanner('3D Secure Geçiş / Dönüş (Banka ekranı simüle edilmez)');
+              if (processingTitle) processingTitle.textContent = '3D Secure dönüşü doğrulanıyor';
+              if (processingText) processingText.textContent = 'Banka 3D Secure doğrulama dönüşün alındı. Ödeme sonucun sunucu tarafından kesinleştiriliyor; lütfen pencereyi kapatmadan bekle. (Gerçek banka 3DS ekranı banka/Stripe tarafından sunulur.)';
+              if (processingRef) {
+                processingRef.textContent = `Sipariş Referansı: ${SAMPLE_REF}`;
+                processingRef.style.display = 'block';
+              }
+              showResultState('processing');
+              break;
+
+            case 'success_full':
+              setPreviewScenarioBanner('Peşin Ödeme Başarılı (15.500 TL)');
+              if (successTitle) successTitle.textContent = 'Ödemen doğrulandı, kaydın alındı.';
+              if (successText) successText.textContent = '15.500 TL peşin ödemen doğrulandı ve Evdeki Ses kaydın alındı. Üyelik alanı aktivasyonun ve giriş bilgilerin kontrol sonrasında e-posta adresine ayrıca iletilecektir.';
+              if (successRef) {
+                successRef.textContent = `Sipariş Referansı: ${SAMPLE_REF}`;
+                successRef.style.display = 'block';
+              }
+              showResultState('success');
+              break;
+
+            case 'success_installment':
+              setPreviewScenarioBanner('İlk Ödeme Başarılı (5.400 TL · 3 Ödemeli Plan)');
+              if (successTitle) successTitle.textContent = 'Ödemen doğrulandı, kaydın alındı.';
+              if (successText) successText.textContent = '5.400 TL tutarındaki ilk ödemen ve 3 ödemeli planın (toplam 16.200 TL) doğrulandı; Evdeki Ses kaydın alındı. Kalan 2 ödeme takip eden fatura aylarında otomatik tahsil edilir ve 3. ödemeden sonra plan otomatik sona erer. Üyelik alanı aktivasyonun ve giriş bilgilerin kontrol sonrasında e-posta adresine ayrıca iletilecektir.';
+              if (successRef) {
+                successRef.textContent = `Sipariş Referansı: ${SAMPLE_REF}`;
+                successRef.style.display = 'block';
+              }
+              showResultState('success');
+              break;
+
+            case 'paid_activation_pending':
+              setPreviewScenarioBanner('Ödeme Alındı · Manuel Kartra Üyelik Aktivasyonu Bekleniyor');
+              if (successTitle) successTitle.textContent = 'Ödemen alındı — üyelik aktivasyonu hazırlanıyor';
+              if (successText) successText.textContent = '15.500 TL ödemen doğrulandı ve siparişin kaydedildi. Üyelik alanı erişimin manuel kontrol sonrasında aktif edilecek; hoş geldin ve giriş bilgilerin e-posta adresine ayrıca gönderilecektir. Tekrar ödeme yapmana gerek yoktur.';
+              if (successRef) {
+                successRef.textContent = `Sipariş Referansı: ${SAMPLE_REF}`;
+                successRef.style.display = 'block';
+              }
+              showResultState('success');
+              break;
+
+            case 'membership_ready_gap':
+              setPreviewScenarioBanner('Mimari Boşluk: "Üyelik Hazır" Durumu Mevcut Mimaride Desteklenmiyor');
+              if (pendingTitle) pendingTitle.textContent = 'Bu ekran mevcut mimaride üretilmiyor';
+              if (pendingText) {
+                pendingText.textContent = 'Mevcut üretim mimarisinde Kartra üyelik aktivasyonu ödeme sonrasında operatör tarafından manuel EDS-PURCHASED etiketiyle yapılır ve giriş bilgileri e-posta ile iletilir. Checkout modalı canlı Kartra üyelik durumu veya giriş bağlantısı sorgulamaz; bu nedenle kurgusal bir "Üyeliğe Git" ekranı gösterilmemektedir.';
+              }
+              if (pendingRef) pendingRef.textContent = 'Mimari Durum: Ödeme onayı (D1/Stripe) ≠ Anlık üyelik aktivasyonu (Kartra manuel onay)';
+              if (recheckStatusBtn) recheckStatusBtn.style.display = 'none';
+              showResultState('pending');
+              break;
+
+            case 'verification_pending':
+              setPreviewScenarioBanner('Ödeme Doğrulaması Beklemede (Webhook Gecikmesi)');
+              if (pendingTitle) pendingTitle.textContent = 'Ödeme durumu kontrol bekliyor';
+              if (pendingText) {
+                pendingText.innerHTML = 'Ödemen işleniyor olabilir. Mükerrer çekim oluşmaması için tekrar ödeme yapmadan önce durumu yeniden kontrol et veya sipariş referansınla <a href="mailto:destek@niluferormanli.com">destek@niluferormanli.com</a> adresinden bize ulaş.';
+              }
+              if (pendingRef) pendingRef.textContent = `Sipariş Referansı: ${SAMPLE_REF}`;
+              showResultState('pending');
+              break;
+
+            case 'card_declined':
+              setPreviewScenarioBanner('Kart Reddedildi (Tekrar Deneme Güvenli)');
+              if (failedTitle) failedTitle.textContent = 'Ödeme tamamlanamadı';
+              if (failedText) failedText.textContent = 'Kartın bankan tarafından onaylanmadı. Farklı bir kartla veya kartının internet ve yurt dışı işlemlerine açık olduğunu kontrol ederek yeniden deneyebilirsin.';
+              showResultState('failed');
+              break;
+
+            case 'auth_failed':
+              setPreviewScenarioBanner('3D Secure Doğrulaması İptal Edildi veya Başarısız');
+              if (failedTitle) failedTitle.textContent = '3D Secure doğrulaması tamamlanamadı';
+              if (failedText) failedText.textContent = 'Bankanın 3D Secure güvenlik doğrulaması iptal edildi veya onaylanmadı. Kartından tahsilat yapılmadı; doğrulamayı tamamlayarak veya farklı bir kartla tekrar deneyebilirsin.';
+              showResultState('failed');
+              break;
+
+            case 'network_interruption':
+              setPreviewScenarioBanner('Ağ Bağlantısı Kesildi (Mükerrer Çekim Koruması)');
+              if (pendingTitle) pendingTitle.textContent = 'Bağlantı kesildi — ödeme durumu kontrol edilmeli';
+              if (pendingText) {
+                pendingText.innerHTML = 'İnternet bağlantısı kesildiği için ödeme sonucu alınamadı. Mükerrer çekim oluşmaması için yeni bir ödeme başlatmadan önce aşağıdan mevcut sipariş durumunu kontrol et veya <a href="mailto:destek@niluferormanli.com">destek@niluferormanli.com</a> adresine yaz.';
+              }
+              if (pendingRef) pendingRef.textContent = `Sipariş Referansı: ${SAMPLE_REF}`;
+              showResultState('pending');
+              break;
+
+            case 'refresh_recovery':
+              setPreviewScenarioBanner('Sayfa Yenileme / Kesintili Oturum Kurtarma');
+              if (processingTitle) processingTitle.textContent = 'Önceki oturum kontrol ediliyor';
+              if (processingText) processingText.textContent = 'Önceki ödeme oturumun bulundu. Mükerrer çekimi önlemek için mevcut işlemin durumu sunucudan doğrulanıyor; lütfen bekle.';
+              if (processingRef) {
+                processingRef.textContent = `Sipariş Referansı: ${SAMPLE_REF}`;
+                processingRef.style.display = 'block';
+              }
+              showResultState('processing');
+              break;
+
+            case 'duplicate_customer':
+              setPreviewScenarioBanner('Mükerrer / Zaten Kayıtlı Katılımcı (HTTP 409)');
+              showStep('details');
+              setPlanSelection('full');
+              ensurePaymentElementMounted();
+              setFormError('Bu e-posta adresi ile Evdeki Ses için onaylanmış veya işlenmekte olan bir kaydın zaten bulunuyor. Mükerrer ödeme önlendi; yardıma ihtiyacın varsa destek@niluferormanli.com adresinden bize ulaşabilirsin.');
+              if (modalBody) modalBody.scrollTop = modalBody.scrollHeight;
+              break;
+
+            case 'checkout_closed':
+              setPreviewScenarioBanner('Kayıt ve Ödeme Kapalı (Public Gate Kapalı)');
+              showStep('details');
+              unmountPaymentElement();
+              showGateNotice('Kayıt ve ödeme akışı şu an kapalı. Kısa süre içinde aktif edilecektir.');
+              if (modalBody) modalBody.scrollTop = 0;
+              break;
+
+            case 'unexpected_error':
+              setPreviewScenarioBanner('Beklenmeyen Teknik Hata');
+              showStep('details');
+              setPlanSelection('full');
+              ensurePaymentElementMounted();
+              setFormError('Ödeme oturumu oluşturulurken beklenmeyen bir teknik hata oluştu. Lütfen birkaç saniye sonra tekrar dene; sorun devam ederse destek@niluferormanli.com adresinden bize ulaş.');
+              if (modalBody) modalBody.scrollTop = modalBody.scrollHeight;
+              break;
+
+            default:
+              return { ok: false, error: 'Unknown scenario' };
+          }
+          return { ok: true, scenario: scenarioId, simulated: true };
+        },
+      };
+    }
 
     updateInstallmentScheduleDates();
     syncPlanUi();

@@ -2223,19 +2223,21 @@
               <div class="checkout-warning-icon">
                 <span class="checkout-spinner" aria-hidden="true"></span>
               </div>
-              <h3 class="checkout-warning-title">Ödemen doğrulanıyor</h3>
+              <h3 class="checkout-warning-title" id="checkoutProcessingTitle">Ödemen doğrulanıyor</h3>
               <p class="checkout-warning-p" id="checkoutProcessingText">
                 Ödeme onayın sunucu tarafında doğrulanıyor. Lütfen pencereyi kapatmadan birkaç saniye bekle.
               </p>
+              <p class="checkout-order-ref" id="checkoutProcessingRef" style="display: none;"></p>
             </div>
 
             <!-- Sunucu Tarafından Doğrulanmış Başarılı Kayıt -->
             <div id="checkoutStateSuccess" class="checkout-result-state" style="display: none;">
               <div class="checkout-success-icon">✓</div>
-              <h3 class="checkout-success-title">Kaydın tamamlandı.</h3>
+              <h3 class="checkout-success-title" id="checkoutSuccessTitle">Ödemen doğrulandı, kaydın alındı.</h3>
               <p class="checkout-success-p" id="checkoutSuccessText">
-                Ödemen doğrulandı ve Evdeki Ses kaydın oluşturuldu. Program bilgilendirme ve başlangıç detayları e-posta adresine iletilecektir.
+                Ödemen doğrulandı ve Evdeki Ses kaydın oluşturuldu. Üyelik alanı aktivasyonun ve giriş bilgilerin kontrol sonrasında e-posta adresine ayrıca iletilecektir.
               </p>
+              <p class="checkout-order-ref" id="checkoutSuccessRef" style="display: none;"></p>
               <p class="checkout-success-sub" id="checkoutSuccessMeta">
                 Program başlangıcı: <!-- COHORT:start_full -->20 Ocak 2027, Çarşamba<!-- /COHORT --> · <!-- COHORT:session_hours -->20.00–22.00<!-- /COHORT --> (TSİ).<br>
                 Program alanına erişim <!-- COHORT:access_end_saat -->31 Mart 2027 saat 23.59<!-- /COHORT -->’da (TSİ) sona erer.
@@ -2248,7 +2250,7 @@
             <!-- Doğrulama Gecikmesi / Beklemede -->
             <div id="checkoutStatePending" class="checkout-result-state" style="display: none;">
               <div class="checkout-warning-icon">!</div>
-              <h3 class="checkout-warning-title">Ödeme durumu kontrol bekliyor</h3>
+              <h3 class="checkout-warning-title" id="checkoutPendingTitle">Ödeme durumu kontrol bekliyor</h3>
               <p class="checkout-warning-p" id="checkoutPendingText">
                 Ödemen işleniyor olabilir. Mükerrer çekim oluşmaması için tekrar ödeme yapmadan önce durumu yeniden kontrol et veya sipariş referansınla <a href="mailto:destek@niluferormanli.com">destek@niluferormanli.com</a> adresinden bize ulaş.
               </p>
@@ -2261,7 +2263,7 @@
             <!-- Başarısız / Reddedilen Ödeme -->
             <div id="checkoutStateFailed" class="checkout-result-state" style="display: none;">
               <div class="checkout-warning-icon">✕</div>
-              <h3 class="checkout-warning-title">Ödeme tamamlanamadı</h3>
+              <h3 class="checkout-warning-title" id="checkoutFailedTitle">Ödeme tamamlanamadı</h3>
               <p class="checkout-warning-p" id="checkoutFailedText">
                 Kart ödemen onaylanmadı. Farklı bir kartla veya kart bilgilerini kontrol ederek yeniden deneyebilirsin.
               </p>
@@ -2548,7 +2550,7 @@
   <!-- Scripts -->
   <script src="https://js.stripe.com/v3/" async></script>
   <script src="testimonials-data.js"></script>
-  <script src="main.js?v=20261209_003"></script>
+  <script src="main.js?v=20261209_004"></script>
   <script>
     // Precision Viewport Slice Preview Mode for QA Screenshots
     const params = new URLSearchParams(window.location.search);
