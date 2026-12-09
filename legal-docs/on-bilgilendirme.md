@@ -24,10 +24,10 @@
 
 * **Program Adı:** Evdeki Ses
 * **Format:** Altı haftalık canlı çevrimiçi grup çalışması, haftalık kayıtlı video dersler, rehberli ses/beden pratikleri, Günlük Akort ses kayıtları, dijital çalışma materyalleri (Workbook ve Yaratıcı Ses Haritası), haftalık eşleşmeli partner buluşmaları ve isteğe bağlı Evdeki Ses yapay zekâ asistanı.
-* **Başlangıç Tarihi:** 11 Kasım 2026, Çarşamba (L01)
-* **Canlı Buluşma Takvimi:** 11 Kasım, 18 Kasım, 25 Kasım, 2 Aralık, 9 Aralık ve 16 Aralık 2026 (Toplam 6 canlı buluşma, her Çarşamba 19.30–21.30 Türkiye saati) (L01)
-* **Kayıt Kapanış Tarihi:** 10 Kasım 2026, 23.59 Türkiye saati (Kontenjan dolarsa erken kapanır) (L01)
-* **Platform ve Materyal Erişim Süresi:** Program 11 Kasım 2026’da başlar. Üyelik alanı, ders materyalleri ve AI asistan bu tarihten önce açılmaz. Tüm kayıtlı ders ve materyallere erişim **15 Ocak 2027 saat 23.59’a (Türkiye saati)** kadar devam eder; bu tarihten sonra platform erişimi sona erer. (L04)
+* **Başlangıç Tarihi:** <!-- COHORT:start_full -->20 Ocak 2027, Çarşamba<!-- /COHORT --> (L01)
+* **Canlı Buluşma Takvimi:** <!-- COHORT:live_sessions_expanded -->20 Ocak, 27 Ocak, 3 Şubat, 10 Şubat, 17 Şubat ve 24 Şubat 2027<!-- /COHORT --> (Toplam 6 canlı buluşma, her <!-- COHORT:session_weekday_title -->Çarşamba<!-- /COHORT --> <!-- COHORT:session_hours -->20.00–22.00<!-- /COHORT --> Türkiye saati) (L01)
+* **Kayıt Kapanış Tarihi:** <!-- COHORT:reg_deadline_datetime -->19 Ocak 2027, 23.59<!-- /COHORT --> Türkiye saati (Kontenjan dolarsa erken kapanır) (L01)
+* **Platform ve Materyal Erişim Süresi:** Program <!-- COHORT:start_date_loc -->20 Ocak 2027’de<!-- /COHORT --> başlar. Üyelik alanı, ders materyalleri ve AI asistan bu tarihten önce açılmaz. Tüm kayıtlı ders ve materyallere erişim **<!-- COHORT:access_end_saat -->31 Mart 2027 saat 23.59<!-- /COHORT -->’a (Türkiye saati)** kadar devam eder; bu tarihten sonra platform erişimi sona erer. (L04)
 * **Kontenjan:** Maksimum 10 kişi.
 
 ---
@@ -55,10 +55,10 @@
 1. **Yasal Süre:** Katılımcı, mesafeli sözleşmenin kurulduğu (ödeme işleminin tamamlandığı) tarihten itibaren 14 (on dört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin cayma hakkına sahiptir.
 2. **Cayma Hakkının Kullanımı:** Cayma hakkının kullanılması için bu süre içinde Satıcı’ya `hello@niluferormanli.studio` e-posta adresinden açık bir yazılı bildirimde bulunulması yeterlidir.
 3. **İfa Başlaması ve İstisnalar [AÇIK KARAR / HUKUKÇU İNCELEMESİ]:**
-   * Program canlı oturumları 11 Kasım 2026 tarihinde başlar.
+   * Program canlı oturumları <!-- COHORT:start_date -->20 Ocak 2027<!-- /COHORT --> tarihinde başlar.
    * Mesafeli Sözleşmeler Yönetmeliği m. 15/1-(h) uyarınca, tüketicinin onayı ile cayma hakkı süresi sona ermeden önce ifasına başlanan hizmetler ile m. 15/1-(ğ) uyarınca elektronik ortamda anında ifa edilen hizmetlerde cayma hakkı istisnası uygulanabilmektedir.
-   * 11 Kasım 2026’da canlı oturumların başlaması, oturumlara katılım ve dijital materyal ifasına ilişkin cayma hakkı kapsamı ve istisnaları hukuk danışmanı nihai onayına tabidir.
-   * 14 günlük yasal süresi 11 Kasım 2026 öncesinde dolmayan alımlarda, canlı hizmet başlamadan önce cayma bildiriminde bulunulması halinde ödenen bedel mevzuata uygun olarak 14 gün içinde kesintisiz olarak iade edilir.
+   * <!-- COHORT:start_date_loc -->20 Ocak 2027’de<!-- /COHORT --> canlı oturumların başlaması, oturumlara katılım ve dijital materyal ifasına ilişkin cayma hakkı kapsamı ve istisnaları hukuk danışmanı nihai onayına tabidir.
+   * 14 günlük yasal süresi <!-- COHORT:start_date -->20 Ocak 2027<!-- /COHORT --> öncesinde dolmayan alımlarda, canlı hizmet başlamadan önce cayma bildiriminde bulunulması halinde ödenen bedel mevzuata uygun olarak 14 gün içinde kesintisiz olarak iade edilir.
 4. **İade Usulü:** İadeler, Katılımcı’nın ödeme yaptığı yöntem ve araca uygun olarak (kredi kartına iade şeklinde) gerçekleştirilir.
 
 ---

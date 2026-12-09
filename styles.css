@@ -9611,6 +9611,11 @@ pointer-events: none;
   background: rgba(226, 132, 74, 0.08);
 }
 
+.checkout-plan-option input:focus-visible + .checkout-plan-content {
+  outline: 2px solid #e2844a;
+  outline-offset: 2px;
+}
+
 .checkout-plan-name {
   font-size: 13.5px;
   color: rgba(255, 255, 255, 0.7);
@@ -9708,6 +9713,11 @@ pointer-events: none;
   border-color: #e2844a;
 }
 
+.checkout-checkbox:focus-visible + .checkout-checkbox-custom {
+  outline: 2px solid #e2844a;
+  outline-offset: 2px;
+}
+
 .checkout-checkbox:checked + .checkout-checkbox-custom::after {
   content: "";
   width: 4px;
@@ -9773,6 +9783,26 @@ pointer-events: none;
   opacity: 0.58;
   cursor: not-allowed;
   transform: none;
+}
+
+.btn-checkout-submit:focus-visible,
+.btn-checkout-secondary:focus-visible,
+.checkout-modal-close:focus-visible,
+.checkout-legal-link:focus-visible {
+  outline: 2px solid #e2844a;
+  outline-offset: 2px;
+}
+
+.checkout-alert-error.is-preview-info {
+  background: rgba(226, 132, 74, 0.14);
+  border-color: rgba(226, 132, 74, 0.45);
+  color: #f6d5bc;
+}
+
+.checkout-modal-overlay[data-modal-theme="light"] .checkout-alert-error.is-preview-info {
+  background: rgba(192, 127, 83, 0.12);
+  border-color: rgba(192, 127, 83, 0.42);
+  color: #5b3316;
 }
 
 .btn-checkout-secondary {
@@ -9995,6 +10025,10 @@ pointer-events: none;
 
   .checkout-modal-body {
     padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .checkout-input {
+    font-size: 16px;
   }
 }
 

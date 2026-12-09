@@ -19,7 +19,26 @@ Do not invent resolutions for pending items.
 - **Production CRM Verification & Consent Policy:**
   - Production keeps `submitted_unverified` (`manualVerificationRequired: true`) for HTTP `200`/`303` responses from Kartra; HTTP `303` is never treated as proof of verified CRM registration.
   - Code enforces a 15-minute contemporaneous freshness window for `custom_3[]=4` (`shouldTransmitMarketingConsent`), suppresses historical consent on delayed/retried webhooks, recurring installments (#2/#3), and manual retries, and blocks `refunded`/`disputed` orders across all Kartra and admin verification paths.
-- **Pending Before Public Activation:** Approved cohort program dates across landing/checkout/legal docs (current docs still list Nov 2026 / Jan 2027), final confirmation of Turkish membership email subject/localization (`"Your login information"`), publishing local landing updates (`eds_mkt_v2_2026_12_08` + final dates) to Cognilink KV, and final activation approval.
+- **Pending Before Public Activation:** Approved cohort program dates (provisional placeholders currently centralized in `cohort-schedule.json` — NOT approved for public launch), final confirmation of Turkish membership email subject/localization (`"Your login information"`), publishing approved landing HTML to Cognilink KV (`campaign:evdeki-ses-evdeki-ses`), and final launch approval to enable `PUBLIC_CHECKOUT_ENABLED` + `data-public-checkout-enabled="true"`.
+
+## Provisional Cohort Schedule, Checkout Polish & Private Preview (2026-12-09)
+- **Provisional Schedule (DEVELOPMENT PLACEHOLDER ONLY — NOT APPROVED PUBLIC LAUNCH DATES):**
+  - Centralized in `cohort-schedule.json` (`status: "PROVISIONAL_PLACEHOLDER"`, `timezone: "Europe/Istanbul"`):
+    - Registration deadline: `19 Ocak 2027, 23.59` (TSİ)
+    - Program start: `20 Ocak 2027, Çarşamba`
+    - Live sessions (6 weeks): `20, 27 Ocak ve 3, 10, 17, 24 Şubat 2027`, `20.00–22.00` (TSİ)
+    - Content access ends: `31 Mart 2027, 23.59` (TSİ)
+  - Synchronized across 8 files (`index.html`, `legal/on-bilgilendirme.html`, `legal/mesafeli-satis.html`, `legal/katilim-kosullari.html`, `legal/iptal-iade.html`, `legal-docs/on-bilgilendirme.md`, `legal-docs/mesafeli-satis-sozlesmesi.md`, `legal-docs/katilim-kosullari.md`; 75 `<!-- COHORT:... -->` markers verified via `node scripts/sync-cohort-dates.mjs --check`). Legal document revision dates (`26 Ekim 2026`, `25 Ekim 2026 v1 Handoff`) are preserved untouched.
+  - **Public KV Untouched:** Provisional dates are committed in Git ONLY and have **NOT** been published to public production KV (`campaign:evdeki-ses-evdeki-ses`).
+- **Exact Procedure to Replace Provisional Schedule Later:**
+  1. Edit `cohort-schedule.json`: update `status` to `"APPROVED_LAUNCH"`, update the ISO dates (`registrationDeadline`, `startDate`, `liveSessionDates`, `accessEndsDate`) and `sessionHours`.
+  2. Run `node scripts/sync-cohort-dates.mjs --apply && node scripts/sync-cohort-dates.mjs --check` to deterministically regenerate all 75 Turkish date/time/locative-suffix markers across landing, checkout, inline legal modals, standalone legal HTML, and legal Markdown while verifying zero stale dates remain and legal revision dates stay intact.
+  3. Review `git diff`, commit & push the landing repo, update `DEFAULT_PREVIEW_LANDING_SHA` in Cognilink if using preview, and (only upon final launch approval) publish the landing HTML with `data-public-checkout-enabled="true"` to production KV (`campaign:evdeki-ses-evdeki-ses`).
+- **Checkout Polish & Real-Browser Pre-Launch QA (PASS):**
+  - Fixed global `Tab` blocker so keyboard navigation + `Tab`/`Shift+Tab` focus trapping work inside `#checkoutModal`, fixed stacked `#legalModal` + `#checkoutModal` `Escape` handling (closing legal modal without closing checkout underneath and never aborting active submission/polling), added visible `:focus-visible` outlines, set mobile `.checkout-input` to `16px` (preventing iOS Safari auto-zoom), and added autofill-safe error clearing on resubmit.
+  - Verified in headless Chrome across `1440×900` (desktop), `390×844` (mobile + virtual keyboard `--checkout-vvh`), and `375×667` (compact mobile): all 4 CTAs, both plans (`15.500 TL` / `3 × 5.400 TL = 16.200 TL`), recurring disclosure, validation + focus routing, optional unchecked marketing consent (`Nilüfer Ormanlı Studio LLC`, `eds_mkt_v2_2026_12_08`), zero horizontal overflow, zero uncaught JS exceptions, and preview-only guard (`0` calls to `/api/checkout/create-session`).
+- **Private Admin-Authenticated Production Preview:**
+  - Hosted exclusively at `https://login.niluferormanli.com/admin/evdeki-ses-checkout-preview` behind Cognilink `verifyToken` (`admin_session` cookie). Mounts the real live Stripe Payment Element via Deferred Intent using authenticated `GET /api/admin/payments?action=preview_config`, while keeping `PUBLIC_CHECKOUT_ENABLED=false` and `POST /api/checkout/create-session` returning `503 public_checkout_disabled` (zero live PaymentIntents, subscriptions, orders, charges, or Kartra submissions).
 
 ---
 

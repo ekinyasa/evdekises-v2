@@ -21,7 +21,7 @@ Evdeki Ses yalnızca 18 yaşını doldurmuş yetişkinlerin katılımına açık
 
 ### 3. CANLI BULUŞMALAR VE AKTİF KATILIM (L02, L05)
 
-* **Canlı Takvim:** 11 Kasım 2026’da başlar. Buluşmalar 11, 18, 25 Kasım ve 2, 9, 16 Aralık 2026 tarihlerinde, her Çarşamba 19.30–21.30 (Türkiye saati) arasında Zoom üzerinden canlı olarak gerçekleştirilir.
+* **Canlı Takvim:** <!-- COHORT:start_date_loc -->20 Ocak 2027’de<!-- /COHORT --> başlar. Buluşmalar <!-- COHORT:live_sessions_compact -->20, 27 Ocak ve 3, 10, 17, 24 Şubat 2027<!-- /COHORT --> tarihlerinde, her <!-- COHORT:session_weekday_title -->Çarşamba<!-- /COHORT --> <!-- COHORT:session_hours -->20.00–22.00<!-- /COHORT --> (Türkiye saati) arasında Zoom üzerinden canlı olarak gerçekleştirilir.
 * **Kamera ve Mikrofon:** Evdeki Ses izleyici olarak takip edilen pasif bir seminer değildir. Katılımcıların canlı oturumlara kamera ve mikrofonları açık olarak aktif katılması beklenir.
 * **Baskı Yokluğu ve Mahremiyet:** Katılımcı hiçbir oturumda kişisel deneyimlerini, anılarını veya hassas duygu durumlarını anlatmaya zorlanmaz. İhtiyaç duyduğunda kamerasını veya mikrofonunu geçici olarak kapatabilir.
 * **Kayıt Tutulmaması ve Telafi:** Canlı grup buluşmaları kaydedilmez. Bir oturumu kaçıran katılımcıya oturum kaydı veya bireysel telafi hakkı sağlanmaz. Katılımcı sürecine platformdaki dersler, günlük akortlar ve partner çalışmasıyla devam eder.
@@ -57,5 +57,5 @@ Evdeki Ses yalnızca 18 yaşını doldurmuş yetişkinlerin katılımına açık
 
 ### 7. ERİŞİM SÜRESİ VE KULLANIM HAKKI (L04)
 
-* **Erişim Sonu:** Kayıtlı video dersler, pratik sesleri ve çalışma şablonlarına erişim **15 Ocak 2027 saat 23.59 (TSİ)** itibarıyla kapanır.
+* **Erişim Sonu:** Kayıtlı video dersler, pratik sesleri ve çalışma şablonlarına erişim **<!-- COHORT:access_end_saat -->31 Mart 2027 saat 23.59<!-- /COHORT --> (TSİ)** itibarıyla kapanır.
 * **Materyal Mülkiyeti:** Program dokümanları katılımcının şahsi kullanımı içindir; izinsiz olarak üçüncü kişilerle paylaşılamaz veya ticari amaçla devredilemez.

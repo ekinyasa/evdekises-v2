@@ -1,0 +1,19 @@
+{
+  "status": "PROVISIONAL_PLACEHOLDER",
+  "note": "Temporary development placeholder schedule (Europe/Istanbul). NOT approved public launch dates. Edit only the ISO dates and sessionHours below, then run: node scripts/sync-cohort-dates.mjs --apply && node scripts/sync-cohort-dates.mjs --check",
+  "timezone": "Europe/Istanbul",
+  "registrationDeadline": "2027-01-19",
+  "registrationDeadlineTime": "23.59",
+  "startDate": "2027-01-20",
+  "liveSessionDates": [
+    "2027-01-20",
+    "2027-01-27",
+    "2027-02-03",
+    "2027-02-10",
+    "2027-02-17",
+    "2027-02-24"
+  ],
+  "sessionHours": "20.00–22.00",
+  "accessEndsDate": "2027-03-31",
+  "accessEndsTime": "23.59"
+}

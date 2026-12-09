@@ -30,10 +30,10 @@
 
 1. **Hizmet Tanımı:** Evdeki Ses; 6 adet canlı çevrimiçi Zoom oturumu, haftalık kayıtlı video dersler, rehberli ses/beden pratikleri, günlük rehberli ses kayıtları (Günlük Akort), dijital çalışma defteri ve harita materyalleri, partner buluşmaları ve isteğe bağlı AI asistan desteğini kapsayan hibrit bir yaratıcı grup çalışmasıdır.
 2. **Takvim (L01):**
-   * Başlangıç: 11 Kasım 2026, Çarşamba
-   * Canlı Buluşmalar: 11, 18, 25 Kasım ve 2, 9, 16 Aralık 2026 (Çarşamba günleri 19.30–21.30 TSİ)
-   * Kayıt Kapanış: 10 Kasım 2026, 23.59 TSİ (veya 10 kişilik kontenjan dolduğunda)
-3. **Erişim Süresi (L04):** Üyelik alanı ve materyaller 11 Kasım 2026 tarihinden önce açılmaz. Alıcı’nın kayıtlı video derslere ve dijital materyallere erişimi **15 Ocak 2027 saat 23.59 (TSİ)** itibarıyla otomatik olarak sona erer.
+   * Başlangıç: <!-- COHORT:start_full -->20 Ocak 2027, Çarşamba<!-- /COHORT -->
+   * Canlı Buluşmalar: <!-- COHORT:live_sessions_compact -->20, 27 Ocak ve 3, 10, 17, 24 Şubat 2027<!-- /COHORT --> (<!-- COHORT:session_weekday_title -->Çarşamba<!-- /COHORT --> günleri <!-- COHORT:session_hours -->20.00–22.00<!-- /COHORT --> TSİ)
+   * Kayıt Kapanış: <!-- COHORT:reg_deadline_datetime -->19 Ocak 2027, 23.59<!-- /COHORT --> TSİ (veya 10 kişilik kontenjan dolduğunda)
+3. **Erişim Süresi (L04):** Üyelik alanı ve materyaller <!-- COHORT:start_date -->20 Ocak 2027<!-- /COHORT --> tarihinden önce açılmaz. Alıcı’nın kayıtlı video derslere ve dijital materyallere erişimi **<!-- COHORT:access_end_saat -->31 Mart 2027 saat 23.59<!-- /COHORT --> (TSİ)** itibarıyla otomatik olarak sona erer.
 
 ---
 
@@ -62,7 +62,7 @@
 1. **Genel Kural:** Alıcı, işbu Sözleşme’nin kurulduğu tarihten itibaren 14 (on dört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkına sahiptir.
 2. **Cayma Bildirimi:** Cayma hakkının kullanıldığına dair bildirimin `hello@niluferormanli.studio` adresine yazılı olarak yapılması şarttır.
 3. **Cayma Hakkının Sona Ermesi ve İstisnalar [AÇIK KARAR / HUKUKÇU İNCELEMESİ]:**
-   * Canlı buluşmalar 11 Kasım 2026 tarihinde başlayacaktır. Alıcı, 11 Kasım 2026 öncesinde cayma bildiriminde bulunduğunda tahsil edilen tüm bedel mevzuata uygun olarak 14 gün içinde kesintisiz olarak Alıcı’nın kartına iade edilir.
+   * Canlı buluşmalar <!-- COHORT:start_date -->20 Ocak 2027<!-- /COHORT --> tarihinde başlayacaktır. Alıcı, <!-- COHORT:start_date -->20 Ocak 2027<!-- /COHORT --> öncesinde cayma bildiriminde bulunduğunda tahsil edilen tüm bedel mevzuata uygun olarak 14 gün içinde kesintisiz olarak Alıcı’nın kartına iade edilir.
    * Canlı oturumların başlaması, oturumlara katılım ve dijital materyal ifasına ilişkin cayma hakkı istisnaları Mesafeli Sözleşmeler Yönetmeliği hükümleri doğrultusunda nihai sözleşme onayında kesinleştirilecektir.
 
 ---

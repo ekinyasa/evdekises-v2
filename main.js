@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Ensure mobile source images are cleanly loaded on mobile devices
     const conceptualImg = document.querySelector('.conceptual-photo');
     if (conceptualImg) {
-      conceptualImg.src = 'assets/scene-07-mobile.webp';
+      conceptualImg.src = `${window.EVDEKI_SES_ASSET_BASE || ''}assets/scene-07-mobile.webp`;
     }
 
     // Pre-decode section background images so zero pop-in occurs on first slide
@@ -1564,8 +1564,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (installmentDate3El) installmentDate3El.textContent = formatFutureMonthTr(2);
     };
 
-    const setFormError = (msg) => {
+    const setFormError = (msg, { isPreviewInfo = false } = {}) => {
       if (!formErrorBox) return;
+      formErrorBox.classList.toggle('is-preview-info', Boolean(msg && isPreviewInfo));
       if (!msg) {
         formErrorBox.textContent = '';
         formErrorBox.style.display = 'none';
@@ -1706,9 +1707,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!forceRefresh && checkoutConfig && checkoutConfig.configured && checkoutConfig.publishableKey) {
         return checkoutConfig;
       }
-      const res = await fetch(`${getApiBase()}/api/checkout/config`, {
+      const configUrl =
+        typeof window.EVDEKI_SES_CONFIG_ENDPOINT === 'string' && window.EVDEKI_SES_CONFIG_ENDPOINT.trim()
+          ? window.EVDEKI_SES_CONFIG_ENDPOINT.trim()
+          : `${getApiBase()}/api/checkout/config`;
+      const res = await fetch(configUrl, {
         method: 'GET',
         headers: { 'Accept': 'application/json' },
+        credentials: 'same-origin',
         cache: 'no-store',
       });
       if (!res.ok) {
@@ -2019,8 +2025,37 @@ document.addEventListener('DOMContentLoaded', () => {
     closeTriggers.forEach(btn => btn.addEventListener('click', closeCheckout));
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && checkoutModal.classList.contains('is-open')) {
+      if (!checkoutModal.classList.contains('is-open')) return;
+      const legalModalEl = document.getElementById('legalModal');
+      const cookieModalEl = document.getElementById('cookieModal');
+      const hasTopModal =
+        (legalModalEl && legalModalEl.classList.contains('is-open')) ||
+        (cookieModalEl && cookieModalEl.classList.contains('is-open'));
+
+      if (e.key === 'Escape' && !hasTopModal) {
+        e.stopImmediatePropagation();
         closeCheckout();
+        return;
+      }
+
+      if (e.key === 'Tab' && !hasTopModal) {
+        const focusable = Array.from(
+          checkoutModal.querySelectorAll(
+            'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter(el => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const firstEl = focusable[0];
+        const lastEl = focusable[focusable.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === firstEl || !checkoutModal.contains(document.activeElement)) {
+            e.preventDefault();
+            lastEl.focus();
+          }
+        } else if (document.activeElement === lastEl) {
+          e.preventDefault();
+          firstEl.focus();
+        }
       }
     });
 
@@ -2081,6 +2116,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let firstInvalid = null;
 
+        [firstNameInput, lastNameInput, emailInput].forEach(inp => {
+          if (!inp) return;
+          inp.classList.remove('has-error');
+          inp.removeAttribute('aria-invalid');
+        });
+
         if (firstName.length < 2) {
           if (firstNameInput) {
             firstNameInput.classList.add('has-error');
@@ -2114,6 +2155,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const lbl = agreeInstallment ? agreeInstallment.closest('.checkout-checkbox-label') : null;
           if (lbl) lbl.classList.add('has-error');
           if (installmentDisclosure) installmentDisclosure.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (agreeInstallment) agreeInstallment.focus();
           return;
         }
 
@@ -2121,6 +2163,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (termsError) termsError.style.display = 'block';
           const lbl = agreeTerms ? agreeTerms.closest('.checkout-checkbox-label') : null;
           if (lbl) lbl.classList.add('has-error');
+          if (agreeTerms) agreeTerms.focus();
           return;
         }
 
@@ -2150,6 +2193,16 @@ document.addEventListener('DOMContentLoaded', () => {
           const { error: submitError } = await stripeElements.submit();
           if (submitError) {
             setFormError(mapStripeErrorTr(submitError));
+            return;
+          }
+
+          // Authenticated admin preview guard: validate form + live Stripe Element only,
+          // NEVER create a live PaymentIntent, Subscription, D1 order, or Kartra submission.
+          if (window.EVDEKI_SES_PREVIEW_ONLY === true) {
+            setFormError(
+              'Önizleme modu: Form bilgileri, onaylar ve canlı Stripe kart alanları doğrulandı. Canlı ödeme, abonelik ve sipariş oluşturma bu önizlemede devre dışıdır.',
+              { isPreviewInfo: true }
+            );
             return;
           }
 
@@ -2330,7 +2383,10 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (extLink && docUrls[canonicalKey]) {
-        extLink.href = docUrls[canonicalKey];
+        extLink.href =
+          typeof window.EVDEKI_SES_LEGAL_PREVIEW_BASE === 'string' && window.EVDEKI_SES_LEGAL_PREVIEW_BASE
+            ? `${window.EVDEKI_SES_LEGAL_PREVIEW_BASE}${encodeURIComponent(canonicalKey)}`
+            : docUrls[canonicalKey];
       }
 
       // Scroll modal body to top on tab change
@@ -2528,6 +2584,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // ═══════════════════════════════════════════════════════════
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') {
+      const hasOpenDialog = Boolean(
+        document.querySelector('#checkoutModal.is-open, #legalModal.is-open, #cookieModal.is-open, #faqModal.is-open')
+      );
+      if (hasOpenDialog) return;
       const isInput = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
       if (!isInput) {
         e.preventDefault();
@@ -2565,10 +2625,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (checkoutModal && checkoutModal.classList.contains('is-open')) {
-      checkoutModal.classList.remove('is-open');
-      checkoutModal.setAttribute('aria-hidden', 'true');
-      updateModalScrollLock();
-      e.stopImmediatePropagation();
+      // Handled by initCheckoutModal so active submission/polling cannot be bypassed via Escape
       return;
     }
 
